@@ -92,6 +92,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 75 | 3 Ara 17:00 | How Do Astronauts Wash Their Hair? 🧴 | hair washing in space | planlı (Metricool 436173400; 20 Kas 22:44 24 Kas 21:00'den taşındı) |
 | 76 | 6 Ara 17:00 | Same Timer on 4 Worlds: How Long on Pluto? ⏳ | sand timer on planets | planlı (Metricool 436173904; 20 Kas 22:44 25 Kas 21:00'den taşındı) |
 | 77 | 8 Ara 17:00 | What If You Stood on Titan? 🪐 | titan surface conditions | planlı (Metricool 436174393; 20 Kas 22:44 26 Kas 21:00'den taşındı) |
+| 78 | 10 Ara 17:00 | How Much Radiation Hits You on the Moon? ☢️ | space radiation dose | planlı (yt-0910-1208) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -124,3 +125,4 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - hair washing in space = shampoo in space = astronaut hygiene hair (su geri dönüşümü yalnız sonuç olarak anıldı)
 - sand timer on planets = hourglass on planets = granular flow in low gravity (aynı deney 4 dünyada serisi: kum saati KULLANILDI)
 - titan surface conditions = standing on titan = human flight on titan (Titan'ın atmosferi/yerçekimi/insan uçuşu KULLANILDI; Dragonfly görevi ayrı konu sayılabilir ama önce kontrol et)
+- space radiation dose = cosmic rays on the moon/mars/iss = radiation per day in space = 'days of earth radiation' (Ay, Mars, ISS, Dünya dozu KULLANILDI; güneş fırtınası/van allen kuşakları ayrı konu sayılabilir ama önce kontrol et)
