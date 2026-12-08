@@ -102,13 +102,13 @@ function clock(u){// shared day clock where the four cells meet
  const a=1-PZ;if(a<=0.01)return;const cx=500,cy=995,r=52;const f=dayFrac(u);
  x.save();x.globalAlpha=a;x.fillStyle='rgba(10,14,24,.92)';x.beginPath();x.arc(cx,cy,r+8,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=10;x.beginPath();x.arc(cx,cy,r-6,0,7);x.stroke();
  x.strokeStyle=u>=DAYEND?'#7dffa8':'#ffd166';x.beginPath();x.arc(cx,cy,r-6,-Math.PI/2,-Math.PI/2+f*Math.PI*2);x.stroke();x.restore();
- const hh=Math.min(24,Math.floor(f*24));txt(u>=DAYEND?'1 DAY':hh+' H',cx,cy+(u>=DAYEND?11:13),u>=DAYEND?27:36,'#fff',a)}
+ const hh=Math.min(24,Math.ceil(f*24));txt(u>=DAYEND?'1 DAY':hh+' H',cx,cy+(u>=DAYEND?11:13),u>=DAYEND?27:36,'#fff',a)}
 function chips(u){if(u<16.1||u>=REVEAL+1.0)return;const a=Math.min(ease((u-16.1)/.3),ease((REVEAL+1.0-u)/.3));const L=[['1 MONTH',255],['3 MONTHS',495],['5+ MONTHS',735]];
  for(let i=0;i<3;i++){const [s,cx]=L[i];const ai=a*ease((u-16.3-i*0.6)/.25);if(ai<=0.01)continue;const win=i==2&&u>=REVEAL;const lose=i!=2&&u>=REVEAL;
   x.save();x.globalAlpha=ai*(lose?0.35:1);x.fillStyle=win?'#1f9d55':'rgba(20,24,32,.88)';x.beginPath();x.roundRect(cx-112,470,224,92,22);x.fill();x.strokeStyle=win?'#8dffb8':'#ffd166';x.lineWidth=5;x.stroke();x.restore();
   txt(s,cx,536,fit(s,54,196),'#fff',ai*(lose?0.35:1))}}
 const CARDS=[[-1,4.8,'ONE DAY, 4 PLACES','WHO GETS THE MOST RADIATION?'],[4.8,8.2,'EARTH: AIR + MAGNETIC FIELD','PROTECT YOU'],[8.2,12.6,'SPACE STATION:','ABOUT 3 MONTHS'],
- [12.6,15.2,'MARS:','ABOUT 2.5 MONTHS'],[15.2,REVEAL,'THE MOON: GUESS!',''],[REVEAL,23.3,'OVER 5 MONTHS','IN ONE DAY!'],[23.3,27.8,'NO AIR, NO MAGNETIC FIELD','NOTHING STOPS COSMIC RAYS'],
+ [12.6,15.2,'MARS:','ABOUT 2.5 MONTHS'],[15.2,REVEAL,'THE MOON: GUESS!',''],[REVEAL,23.3,'OVER 5 MONTHS','IN ONE DAY!'],[23.3,27.8,'NO AIR, NO MAGNETIC FIELD','NO SHIELD FROM COSMIC RAYS'],
  [27.8,31.6,'1 WEEK THERE','= 3+ YEARS ON EARTH'],[31.6,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'ONE DAY, 4 PLACES','WHO GETS THE MOST RADIATION?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,80,840),l2?fit(l2,80,840):80);const y0=a==15.2||a==REVEAL?330:320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);

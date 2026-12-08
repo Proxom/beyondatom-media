@@ -7,14 +7,14 @@ Earth: about 3.0 mSv a year from natural sources (worldwide average), so about 8
 Space station: about 731 µSv a day, measured inside the ISS = about 89 days (about 3 months) of Earth radiation in one day.
 Mars surface: about 640 µSv a day, measured by the Curiosity rover = about 78 days (about 2.5 months).
 Moon surface: about 1,369 µSv a day, measured by China's Chang'e 4 lander = about 167 days: over 5 months of Earth radiation in a single day.
-The Moon has no air and no global magnetic field, so cosmic rays hit the surface directly. One week there = about 1,170 days, over 3 years of Earth radiation.
+The Moon has no air and no global magnetic field, so nothing shields you from cosmic rays (only the Moon itself blocks the half of the sky below you). One week there = about 1,170 days, over 3 years of Earth radiation.
 
 About the numbers: these are measured dose equivalent rates. The Moon and ISS values were measured at the same time (Jan-Feb 2019, a quiet Sun, so near the high end for cosmic rays); the Mars value was measured in 2012-13, near a solar maximum. Real doses change with the solar cycle, shielding and solar storms.
 About the video: an original animation. The people, the streaks and Earth's shield are illustrations (the number of streaks follows the measured dose; radiation itself is invisible).
 
 Sources:
 Zhang et al., "First measurements of the radiation dose on the lunar surface", Science Advances 6, eaaz1334 (2020) (Moon 1369 µSv/day; ISS 731 µSv/day for the same period): https://www.science.org/doi/10.1126/sciadv.aaz1334
-DLR, How intense and dangerous is cosmic radiation on the Moon? (about 60 µSv per hour on the Moon, some 200 times more than on Earth's surface): https://www.dlr.de/en/latest/news/2020/03/20200925_how-intense-and-dangerous-is-cosmic-radiation-on-the-moon
+DLR, How intense and dangerous is cosmic radiation on the Moon? (about 60 µSv per hour on the Moon, a good indication of the dose inside a spacesuit): https://www.dlr.de/en/latest/news/2020/03/20200925_how-intense-and-dangerous-is-cosmic-radiation-on-the-moon
 Hassler et al., "Mars' Surface Radiation Environment Measured with the Mars Science Laboratory's Curiosity Rover", Science 343 (2014), Table 1 (Mars surface 0.64 mSv/day): https://www.science.org/doi/10.1126/science.1244797
 UNSCEAR 2024 Report, Annex B (worldwide average annual dose from natural sources 3.0 mSv): https://www.unscear.org/unscear/uploads/documents/publications/UNSCEAR_2024_Annex-B.pdf
 

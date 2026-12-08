@@ -8,7 +8,7 @@ L = {
  'l4': "Mars: about two and a half months.",
  'l5': "And one day on the Moon? Guess: one, three, or five months?",
  'l6': "Over five months, in a single day!",
- 'l7': "No air, no magnetic field. Nothing stops the cosmic rays.",
+ 'l7': "No air, no magnetic field. Nothing shields you from the cosmic rays.",
  'l8': "One week there is over three years on Earth. Would you go?",
 }
 for n, s in L.items():
