@@ -1,0 +1,25 @@
+TITLE: Could Jupiter Become a Star? ⭐
+
+Guess before the end: 2, 10 or 80 Jupiters? 👇
+
+Jupiter is the biggest planet, but it is not a star: a star shines because its core is squeezed hard enough for nuclear fusion.
+Add more mass and Jupiter gets much heavier but not much bigger: brown dwarfs, with up to 80 times Jupiter's mass, are about the same diameter as Jupiter.
+About 13 Jupiters: a brown dwarf. Brown dwarfs generally have 13 to 80 times the mass of Jupiter: more massive than planets, but not quite as massive as stars.
+About 80 Jupiters: a brown dwarf becomes a star if its core pressure gets high enough to start nuclear fusion. That is roughly the line (the exact number is uncertain; under about 8% of the Sun's mass is not enough to keep fusion going).
+And even then it would be a small, dim star: the Sun is about 1,048 times Jupiter's mass, so it would still be about 13 times heavier (1,048 / 80 = 13.1), and about 10 times wider.
+
+About the video: the Jupiter picture is real (Cassini). Adding Jupiters, the brown-dwarf and star colors and the glow are illustrations. The new star is drawn Jupiter-sized; the Sun and the new star are drawn to scale with each other (distances are not to scale).
+
+Sources:
+NASA Science Photojournal, What is a Brown Dwarf? (brown dwarfs generally have between 13 and 80 times the mass of Jupiter; more massive than planets but not quite as massive as stars; a brown dwarf becomes a star if its core pressure gets high enough to start nuclear fusion): https://science.nasa.gov/photojournal/what-is-a-brown-dwarf/
+NASA/JPL, PIA12462 Brown Dwarf Comparison (diameters about the same as Jupiter's, but up to 80 times more mass; less than 8 percent of the mass of the Sun is not enough to sustain fusion; stars with less mass than the Sun are smaller, cooler and much fainter): https://www.jpl.nasa.gov/images/pia12462-brown-dwarf-comparison/
+NASA NSSDC, Sun Fact Sheet (mass 1,988,400 x 10^24 kg; radius 695,700 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html
+NASA NSSDC, Jupiter Fact Sheet (mass 1,898.13 x 10^24 kg; radius 69,911 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html
+
+Footage: Jupiter image "PIA02873: Cassini's True Color Portrait of Jupiter", NASA/JPL/University of Arizona (public domain): https://images.nasa.gov/details/PIA02873 . Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #jupiter #stars #shorts

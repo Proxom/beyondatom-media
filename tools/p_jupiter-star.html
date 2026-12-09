@@ -1,0 +1,119 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- jupiter-star (series "What If…?"): how many Jupiters would it take to make a star?
+     Facts:
+       NASA Photojournal, What is a Brown Dwarf?: brown dwarfs generally have 13 to 80 times the mass of Jupiter; a brown dwarf becomes a star
+         if its core pressure gets high enough to start nuclear fusion.
+       NASA/JPL PIA12462 Brown Dwarf Comparison: brown dwarf diameters are about the same as Jupiter's, but they can have up to 80 times more mass;
+         less than 8 % of the Sun's mass is not enough to sustain fusion; stars with less mass than the Sun are smaller, cooler, much fainter.
+       NSSDC fact sheets: Sun 1,988,400e24 kg, Jupiter 1,898.13e24 kg -> Sun = 1,047.6 Jupiters; 1047.6 / 80 = 13.1 -> "13 times heavier".
+       Diameters: Sun 1,392,700 km, Jupiter 142,984 km -> 9.74 (the final view is drawn with this ratio; the new star is drawn Jupiter-sized).
+     Picture: Jupiter = NASA/JPL/University of Arizona, Cassini, PIA02873 (public domain). Brown dwarf / star colours, incoming Jupiters, glow = illustration. -->
+<script>
+const W=1080,H=1920,FPS=30,D=35.5;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(11);const STARS=[];for(let i=0;i<260;i++)STARS.push([R()*W,R()*H,R()*1.8+.4,R()]);
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=24;x.fillText(s,px,py);x.shadowBlur=7;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const TX=495;// text centre (safe area 60..930)
+const IM=new Image();IM.onload=()=>Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});IM.src='img/jupiter-pia02873.jpg';
+// ---- timeline ----
+const T_ADD=6.2,T_BD=14.0,T_IGN=26.6,T_SUN=31.9,T_END=34.9;
+// mass counter (Jupiter masses) over time
+function mass(t){if(t<T_ADD)return 1;
+ if(t<T_BD)return 1+12*Math.pow(cl((t-T_ADD)/(T_BD-T_ADD)),1.6);
+ if(t<T_BD+4.6)return 13;
+ if(t<T_IGN)return 13+66*cl((t-T_BD-4.6)/(T_IGN-T_BD-4.6));
+ return 80}
+// incoming Jupiters: one per added Jupiter mass (times when the counter crosses each integer)
+const ARR=[];(function(){let k=2;for(let t=T_ADD-1;t<T_IGN;t+=1/120){while(mass(t)>=k&&k<=80){ARR.push({t,a:-1.9+((k*2.39996)%(Math.PI*2)),k});k++}}})();
+function disk(cx,cy,r,mode,heat,t){// mode 0 = Jupiter, 1 = brown dwarf mix, 2 = star mix
+ const bd=cl(mode),st=cl(mode-1);
+ // outer glow (illustration)
+ const gl=bd*0.35+st*1.0;
+ if(gl>0.01){const g=x.createRadialGradient(cx,cy,r*0.9,cx,cy,r*(1.7+st*1.3));
+  g.addColorStop(0,`rgba(${Math.round(lerp(150,255,st))},${Math.round(lerp(50,120,st))},${Math.round(lerp(90,40,st))},${0.55*gl})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r*3.2,cy-r*3.2,r*6.4,r*6.4)}
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+ const s=r*2/1000;// disk in image: radius ~511 of 1032
+ x.translate(cx,cy);x.rotate(0.0);x.drawImage(IM,-516*s*1.0,-516*s*1.0,1032*s,1032*s);x.setTransform(1,0,0,1,0,0);
+ if(bd>0){x.globalCompositeOperation='multiply';x.globalAlpha=bd*(1-st);x.fillStyle='#8a4a6a';x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  const g=x.createRadialGradient(cx,cy,r*0.2,cx,cy,r);g.addColorStop(0,`rgba(255,90,60,${0.18*bd*(1-st)+0.5*heat})`);g.addColorStop(1,'rgba(120,20,40,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}
+ if(st>0){x.globalCompositeOperation='multiply';x.globalAlpha=st;x.fillStyle='#ff7a3a';x.fillRect(cx-r,cy-r,2*r,2*r);x.globalCompositeOperation='screen';
+  const g=x.createRadialGradient(cx-r*.1,cy-r*.1,0,cx,cy,r);g.addColorStop(0,'rgba(255,230,170,1)');g.addColorStop(.6,'rgba(255,140,60,.85)');g.addColorStop(1,'rgba(200,50,20,.6)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);
+  x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+ // limb shading
+ const lg=x.createRadialGradient(cx,cy,r*0.55,cx,cy,r);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,`rgba(${st>0?'120,20,0':'0,0,0'},${0.45-0.2*st})`);x.fillStyle=lg;x.fillRect(cx-r,cy-r,2*r,2*r);
+ x.restore()}
+function bg(t,shake){x.fillStyle='#02030a';x.fillRect(0,0,W,H);
+ for(const s of STARS){const tw=.6+.4*Math.sin(t*1.7+s[3]*20);x.fillStyle=`rgba(220,230,255,${.55*tw})`;x.beginPath();x.arc((s[0]+shake*.3)%W,s[1],s[2],0,7);x.fill()}}
+function scene(t){
+ const m=mass(t);
+ // camera: slow push-in during the hook, slight shake as mass builds before ignition
+ const push=1+0.06*ease(t/T_ADD);
+ const pre=cl((t-(T_IGN-4))/4);const shake=t<T_IGN?pre*pre*9*Math.sin(t*61):0;
+ const ign=cl((t-T_IGN)/0.5);
+ // pull-back to the Sun view
+ const pb=ease((t-T_SUN)/1.6);
+ const r0=455*push*(1+0.015*Math.sin(t*0.8));
+ const r=lerp(r0,62,pb),cx=lerp(540,300,pb)+shake,cy=lerp(1010,820,pb)+shake*.6;
+ bg(t,shake);
+ // the Sun (to scale: diameter 9.74 x the new star)
+ if(pb>0){const sr=r*9.74,sx=cx+r*1.6+sr,sy=cy+sr*0.38;
+  const g=x.createRadialGradient(sx,sy,sr*.97,sx,sy,sr*1.25);g.addColorStop(0,`rgba(255,200,90,${.6*pb})`);g.addColorStop(1,'rgba(255,120,0,0)');x.fillStyle=g;x.beginPath();x.arc(sx,sy,sr*1.25,0,7);x.fill();
+  const g2=x.createRadialGradient(sx-sr*.2,sy-sr*.2,0,sx,sy,sr);g2.addColorStop(0,`rgba(255,250,215,${pb})`);g2.addColorStop(.75,`rgba(255,205,100,${pb})`);g2.addColorStop(1,`rgba(240,130,30,${pb})`);x.fillStyle=g2;x.beginPath();x.arc(sx,sy,sr,0,7);x.fill();
+  // granulation hint
+  x.save();x.beginPath();x.arc(sx,sy,sr,0,7);x.clip();const rr=rnd(5);x.globalAlpha=.10*pb;for(let i=0;i<500;i++){const a=rr()*7,d=Math.sqrt(rr())*sr;x.fillStyle=rr()<.5?'#fff3c4':'#d9781e';x.beginPath();x.arc(sx+Math.cos(a)*d,sy+Math.sin(a)*d,8+rr()*16,0,7);x.fill()}x.restore()}
+ // incoming Jupiters (illustration of adding mass)
+ if(t<T_IGN+0.3&&pb<=0){for(const a of ARR){const u=(t-a.t+0.9)/0.9;if(u<0||u>1.25)continue;
+   if(u<=1){const d=lerp(1300,r*0.6,ease(u)),px=cx+Math.cos(a.a)*d,py=cy+Math.sin(a.a)*d*1.1,sr=lerp(105,40,u);
+    x.save();x.globalAlpha=cl(u*3);x.beginPath();x.arc(px,py,sr,0,7);x.clip();x.drawImage(IM,px-sr*1.032,py-sr*1.032,sr*2.064,sr*2.064);x.restore();
+    const tl=x.createLinearGradient(px,py,px+Math.cos(a.a)*sr*3,py+Math.sin(a.a)*sr*3);tl.addColorStop(0,'rgba(255,220,170,.35)');tl.addColorStop(1,'rgba(255,220,170,0)');x.strokeStyle=tl;x.lineWidth=sr*.9;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a.a)*sr*3,py+Math.sin(a.a)*sr*3);x.stroke()}
+   else{const f=1-(u-1)/.25,px=cx+Math.cos(a.a)*r*.95,py=cy+Math.sin(a.a)*r*.95;x.fillStyle=`rgba(255,230,190,${.55*f})`;x.beginPath();x.arc(px,py,60+80*(u-1),0,7);x.fill()}}}
+ // main body
+ const mode=t<T_BD-0.6?0:t<T_IGN?ease((t-T_BD+0.6)/1.2):1+ign;
+ const heat=t<T_IGN?0.6*pre:0;
+ disk(cx,cy,r,mode,heat,t);
+ // ignition flash
+ if(t>=T_IGN-0.05&&t<T_IGN+1.6){const f=Math.exp(-(t-T_IGN)*2.4);const g=x.createRadialGradient(cx,cy,0,cx,cy,r*3.4);g.addColorStop(0,`rgba(255,245,220,${.95*f})`);g.addColorStop(.4,`rgba(255,170,80,${.5*f})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ // original-size ring ("same size") during the add phase
+ const ringA=cl((t-9.2)/.5)*cl((T_BD+3.5-t)/.6);
+ if(ringA>0&&pb<=0){x.save();x.globalAlpha=ringA*.85;x.setLineDash([22,16]);x.lineWidth=6;x.strokeStyle='#7df9ff';x.beginPath();x.arc(cx,cy,r0+18,0,7);x.stroke();x.restore()}
+ return {m,pb,cx,cy,r}}
+function draw(t){
+ GA=1;
+ // loop: the last 0.6 s fade back into the opening frame
+ const lf=cl((t-T_END)/0.6);
+ const st=scene(t);
+ if(lf>0){const a=ease(lf);x.globalAlpha=1;// draw the opening frame over with alpha
+  x.save();x.globalAlpha=a;bg(0,0);x.restore();x.save();x.globalAlpha=a;disk(540,1010,455,0,0,0);x.restore();x.globalAlpha=1}
+ const t2=t;
+ // ---- text ----
+ // hook (first frame): question
+ if(t2<6.0||lf>0){const a=lf>0?ease(lf):cl((6.0-t2)/.35);
+  txt('COULD JUPITER',TX,470,fit('COULD JUPITER',118,840),'#fff',a);txt('BECOME A STAR?',TX,600,fit('BECOME A STAR?',118,840),'#ffd36b',a);
+  const g=cl((t2-2.4)/.3)*(lf>0?0:1);txt('GUESS: 2, 10 OR 80 JUPITERS?',TX,1395,fit('GUESS: 2, 10 OR 80 JUPITERS?',72,850),'#fff',g*a)}
+ // counter
+ if(t2>=T_ADD-0.2&&t2<T_SUN+0.2){const a=cl((t2-T_ADD+0.2)/.3)*cl((T_SUN+0.2-t2)/.4);let n=Math.floor(st.m+1e-6);
+  const big=t2>=T_IGN;const lab=(big?'ABOUT ':'')+n+(n==1?' JUPITER':' JUPITERS');
+  const pulse=1+0.08*Math.exp(-(((t2-T_IGN)*6)**2))+(t2<T_IGN?0.03*Math.exp(-(((st.m%1))*5)):0);
+  txt(lab,TX,520,fit(lab,128*pulse,850),big?'#ffd36b':'#fff',a);
+  txt('OF MASS',TX,590,46,'#cfd8e8',a,'Mont')}
+ // phase cards (one at a time, lower area)
+ const card=(s,col,t0,t1,y)=>{const a=cl((t2-t0)/.3)*cl((t1-t2)/.3);if(a>0)txt(s,TX,y||1395,fit(s,86,850),col,a)};
+ card('HEAVIER, BUT NOT BIGGER','#7df9ff',9.3,13.8);
+ card('13: A BROWN DWARF','#e7a0d0',T_BD+0.1,T_BD+3.3);
+ card('STILL NOT A STAR','#e7a0d0',T_BD+3.4,T_BD+5.4);
+ card('STILL NOT A STAR...','#fff',T_BD+7.4,T_IGN-0.2);
+ card('FUSION: A STAR IS BORN!','#ffd36b',T_IGN+0.4,T_SUN-0.1);
+ if(t2>=T_SUN+0.5&&t2<T_END+0.3){const a=cl((t2-T_SUN-0.5)/.35)*cl((T_END+0.3-t2)/.3);
+  txt('THE NEW STAR',300,700,56,'#ffd36b',a*1.0);
+  txt('THE SUN IS STILL',TX,460,fit('THE SUN IS STILL',104,840),'#fff',a);txt('13 TIMES HEAVIER',TX,580,fit('13 TIMES HEAVIER',112,840),'#ffd36b',a)}
+ // follow line
+ const fa=cl((t2-(T_END-0.9))/.25)*cl((T_END+0.35-t2)/.25);if(fa>0)txt('FOLLOW → A NEW ONE TOMORROW',TX,1400,44,'#fff',fa,'Mont');
+}
+</script>
