@@ -93,7 +93,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 76 | 6 Ara 17:00 | Same Timer on 4 Worlds: How Long on Pluto? ⏳ | sand timer on planets | planlı (Metricool 436173904; 20 Kas 22:44 25 Kas 21:00'den taşındı) |
 | 77 | 8 Ara 17:00 | What If You Stood on Titan? 🪐 | titan surface conditions | planlı (Metricool 436174393; 20 Kas 22:44 26 Kas 21:00'den taşındı) |
 | 78 | 10 Ara 17:00 | How Much Radiation Hits You on the Moon? ☢️ | space radiation dose | planlı (yt-0910-1208) |
-| 79 | 11 Ara 17:00 | Could Jupiter Become a Star? ⭐ | jupiter becoming a star | planlı (yt-0910-1209) |
+| 79 | 11 Ara 17:00 | Could Jupiter Become a Star? ⭐ | jupiter becoming a star | planlı (Metricool 460531993) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
