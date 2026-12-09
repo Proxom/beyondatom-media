@@ -31,7 +31,7 @@ function mass(t){if(t<T_ADD)return 1;
  if(t<T_IGN)return 13+66*cl((t-T_BD-4.6)/(T_IGN-T_BD-4.6));
  return 80}
 // incoming Jupiters: one per added Jupiter mass (times when the counter crosses each integer)
-const ARR=[];(function(){let k=2;for(let t=T_ADD-1;t<T_IGN;t+=1/120){while(mass(t)>=k&&k<=80){ARR.push({t,a:-1.9+((k*2.39996)%(Math.PI*2)),k});k++}}})();
+const ARR=[];(function(){let k=2;for(let t=T_ADD-1;t<T_IGN;t+=1/120){while(mass(t)>=k&&k<=80){ARR.push({t,a:k==2?2.45:k==3?0.7:-1.9+((k*2.39996)%(Math.PI*2)),k});k++}}})();
 function disk(cx,cy,r,mode,heat,t){// mode 0 = Jupiter, 1 = brown dwarf mix, 2 = star mix
  const bd=cl(mode),st=cl(mode-1);
  // outer glow (illustration)
@@ -40,7 +40,10 @@ function disk(cx,cy,r,mode,heat,t){// mode 0 = Jupiter, 1 = brown dwarf mix, 2 =
   g.addColorStop(0,`rgba(${Math.round(lerp(150,255,st))},${Math.round(lerp(50,120,st))},${Math.round(lerp(90,40,st))},${0.55*gl})`);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(cx-r*3.2,cy-r*3.2,r*6.4,r*6.4)}
  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
  const s=r*2/1000;// disk in image: radius ~511 of 1032
- x.translate(cx,cy);x.rotate(0.0);x.drawImage(IM,-516*s*1.0,-516*s*1.0,1032*s,1032*s);x.setTransform(1,0,0,1,0,0);
+ if(bd>0){const b=x.createRadialGradient(cx-r*.25,cy-r*.25,0,cx,cy,r);b.addColorStop(0,'#b07a8a');b.addColorStop(1,'#4a2236');x.fillStyle=b;x.fillRect(cx-r,cy-r,2*r,2*r)}
+ x.globalAlpha=1-0.62*bd-0.2*st;x.translate(cx,cy);x.drawImage(IM,-516*s,-516*s,1032*s,1032*s);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
+ if(bd>0){// soft patch over Io's shadow once it is no longer the real photo
+  const dx=cx+(237-516)*s,dy=cy+(698-516)*s,pr=r*0.06;const g=x.createRadialGradient(dx,dy,0,dx,dy,pr);g.addColorStop(0,`rgba(150,110,120,${bd})`);g.addColorStop(1,'rgba(150,110,120,0)');x.fillStyle=g;x.fillRect(dx-pr,dy-pr,2*pr,2*pr)}
  if(bd>0){x.globalCompositeOperation='multiply';x.globalAlpha=bd*(1-st);x.fillStyle='#8a4a6a';x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1;x.globalCompositeOperation='source-over';
   const g=x.createRadialGradient(cx,cy,r*0.2,cx,cy,r);g.addColorStop(0,`rgba(255,90,60,${0.18*bd*(1-st)+0.5*heat})`);g.addColorStop(1,'rgba(120,20,40,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r)}
  if(st>0){x.globalCompositeOperation='multiply';x.globalAlpha=st;x.fillStyle='#ff7a3a';x.fillRect(cx-r,cy-r,2*r,2*r);x.globalCompositeOperation='screen';
@@ -69,9 +72,9 @@ function scene(t){
   // granulation hint
   x.save();x.beginPath();x.arc(sx,sy,sr,0,7);x.clip();const rr=rnd(5);x.globalAlpha=.10*pb;for(let i=0;i<500;i++){const a=rr()*7,d=Math.sqrt(rr())*sr;x.fillStyle=rr()<.5?'#fff3c4':'#d9781e';x.beginPath();x.arc(sx+Math.cos(a)*d,sy+Math.sin(a)*d,8+rr()*16,0,7);x.fill()}x.restore()}
  // incoming Jupiters (illustration of adding mass)
- if(t<T_IGN+0.3&&pb<=0){for(const a of ARR){const u=(t-a.t+0.9)/0.9;if(u<0||u>1.25)continue;
-   if(u<=1){const d=lerp(1300,r*0.6,ease(u)),px=cx+Math.cos(a.a)*d,py=cy+Math.sin(a.a)*d*1.1,sr=lerp(105,40,u);
-    x.save();x.globalAlpha=cl(u*3);x.beginPath();x.arc(px,py,sr,0,7);x.clip();x.drawImage(IM,px-sr*1.032,py-sr*1.032,sr*2.064,sr*2.064);x.restore();
+ if(t<T_IGN+0.3&&pb<=0){for(const a of ARR){const LONG=a.k<=3,du=LONG?a.t:0.9;const u=(t-a.t+du)/du;if(u<0||u>1.25)continue;
+   if(u<=1){const d=LONG?lerp(700,r*0.6,Math.pow(u,2.2)):lerp(1300,r*0.6,ease(u)),px=cx+Math.cos(a.a)*d,py=cy+Math.sin(a.a)*d*1.1,sr=lerp(105,40,u);
+    x.save();x.globalAlpha=LONG?1:cl(u*3);x.beginPath();x.arc(px,py,sr,0,7);x.clip();x.drawImage(IM,px-sr*1.032,py-sr*1.032,sr*2.064,sr*2.064);x.restore();
     const tl=x.createLinearGradient(px,py,px+Math.cos(a.a)*sr*3,py+Math.sin(a.a)*sr*3);tl.addColorStop(0,'rgba(255,220,170,.35)');tl.addColorStop(1,'rgba(255,220,170,0)');x.strokeStyle=tl;x.lineWidth=sr*.9;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(a.a)*sr*3,py+Math.sin(a.a)*sr*3);x.stroke()}
    else{const f=1-(u-1)/.25,px=cx+Math.cos(a.a)*r*.95,py=cy+Math.sin(a.a)*r*.95;x.fillStyle=`rgba(255,230,190,${.55*f})`;x.beginPath();x.arc(px,py,60+80*(u-1),0,7);x.fill()}}}
  // main body
@@ -89,14 +92,15 @@ function draw(t){
  // loop: the last 0.6 s fade back into the opening frame
  const lf=cl((t-T_END)/0.6);
  const st=scene(t);
- if(lf>0){const a=ease(lf);x.globalAlpha=1;// draw the opening frame over with alpha
-  x.save();x.globalAlpha=a;bg(0,0);x.restore();x.save();x.globalAlpha=a;disk(540,1010,455,0,0,0);x.restore();x.globalAlpha=1}
+ if(lf>0){const a=ease(lf);// blend into the exact opening frame: out = a*frame0 + (1-a)*current
+  const tmp=window.TMPC||(window.TMPC=document.createElement('canvas'));tmp.width=W;tmp.height=H;tmp.getContext('2d').drawImage(cv,0,0);
+  x.globalAlpha=1;scene(0);x.save();x.globalAlpha=1-a;x.drawImage(tmp,0,0);x.restore();x.globalAlpha=1}
  const t2=t;
  // ---- text ----
  // hook (first frame): question
  if(t2<6.0||lf>0){const a=lf>0?ease(lf):cl((6.0-t2)/.35);
   txt('COULD JUPITER',TX,470,fit('COULD JUPITER',118,840),'#fff',a);txt('BECOME A STAR?',TX,600,fit('BECOME A STAR?',118,840),'#ffd36b',a);
-  const g=cl((t2-2.4)/.3)*(lf>0?0:1);txt('GUESS: 2, 10 OR 80 JUPITERS?',TX,1395,fit('GUESS: 2, 10 OR 80 JUPITERS?',72,850),'#fff',g*a)}
+  const g=cl((t2-0.5)/.3)*(lf>0?0:1);txt('GUESS: 2, 10 OR 80 JUPITERS?',TX,1395,fit('GUESS: 2, 10 OR 80 JUPITERS?',72,850),'#fff',g*a)}
  // counter
  if(t2>=T_ADD-0.2&&t2<T_SUN+0.2){const a=cl((t2-T_ADD+0.2)/.3)*cl((T_SUN+0.2-t2)/.4);let n=Math.floor(st.m+1e-6);
   const big=t2>=T_IGN;const lab=(big?'ABOUT ':'')+n+(n==1?' JUPITER':' JUPITERS');
@@ -106,10 +110,10 @@ function draw(t){
  // phase cards (one at a time, lower area)
  const card=(s,col,t0,t1,y)=>{const a=cl((t2-t0)/.3)*cl((t1-t2)/.3);if(a>0)txt(s,TX,y||1395,fit(s,86,850),col,a)};
  card('HEAVIER, BUT NOT BIGGER','#7df9ff',9.3,13.8);
- card('13: A BROWN DWARF','#e7a0d0',T_BD+0.1,T_BD+3.3);
- card('STILL NOT A STAR','#e7a0d0',T_BD+3.4,T_BD+5.4);
+ card('13: A BROWN DWARF','#fff',T_BD+0.1,T_BD+3.3);
+ card('STILL NOT A STAR','#fff',T_BD+3.4,T_BD+5.4);
  card('STILL NOT A STAR...','#fff',T_BD+7.4,T_IGN-0.2);
- card('FUSION: A STAR IS BORN!','#ffd36b',T_IGN+0.4,T_SUN-0.1);
+ card('HYDROGEN FUSION: A STAR!','#ffd36b',T_IGN+0.4,T_SUN-0.1);
  if(t2>=T_SUN+0.5&&t2<T_END+0.3){const a=cl((t2-T_SUN-0.5)/.35)*cl((T_END+0.3-t2)/.3);
   txt('THE NEW STAR',300,700,56,'#ffd36b',a*1.0);
   txt('THE SUN IS STILL',TX,460,fit('THE SUN IS STILL',104,840),'#fff',a);txt('13 TIMES HEAVIER',TX,580,fit('13 TIMES HEAVIER',112,840),'#ffd36b',a)}

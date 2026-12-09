@@ -4,13 +4,13 @@ k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices
 L = {
  'l1': "Could Jupiter ever become a star? Guess how many Jupiters it would take. Two, ten, or eighty?",
  'l2': "Let's pile them on.",
- 'l3': "Strange: it gets much heavier, but it barely gets any bigger.",
+ 'l3': "Strange: it gets much heavier, but it stays about the same size.",
  'l4': "Thirteen Jupiters: a brown dwarf. More than a planet, but still not a star.",
  'l5a': "Keep going.",
  'l5b': "Thirty.",
  'l5c': "Fifty.",
  'l5d': "Seventy...",
- 'l6': "About eighty! Now its core pressure is high enough for fusion. A star is born!",
+ 'l6': "About eighty! Now its core can fuse hydrogen. A star is born!",
  'l7': "And the Sun is still thirteen times heavier.",
 }
 for n, s in L.items():

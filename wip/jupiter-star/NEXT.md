@@ -9,3 +9,6 @@ VO tools/jupiter-star.vo.py (python3.13 kokoro-onnx, am_michael 1.08) -> wip/jup
 Mix: mix-vo.py vo bed.wav mix0.wav 35.5 l1=0.15 l2=6.3 l3=8.9 l4=14.1 l5a=19.3 l5b=20.6 l5c=23.0 l5d=25.4 l6=26.6 l7=32.3; then highshelf -4 @3.8k, +1.3 dB, afade in 0.06 / out 35.42, alimiter 0.63.
 ## Gate v1
 1080x1920, 30 fps, H.264 CRF 18, AAC 192k, 35.5 s; -15.3 LUFS, -4.0 dBTP; HF (>4 kHz) 19.8 dB below; first/last YAVG 53.1/52.9; text zones {}; spelling clean.
+## Review r1: avg 6.75 (hook 6, visual 6, clarity 8, payoff 7); no wrong numbers. Fixed once (v2): "fusion" -> "hydrogen fusion" (voice + card "HYDROGEN FUSION: A STAR!"; 13+ Jupiters already fuse deuterium), l3 "stays about the same size"; Cassini photo fades (and Io's shadow is covered) once it becomes a brown dwarf/star; brown-dwarf cards white; guess shown from 0.5 s; two Jupiters already flying in at frame 0; loop blends into the exact opening frame. Description adds NASA Webb Flame Nebula source (brown dwarf cores never fuse hydrogen).
+## Gate v2
+1080x1920, 30 fps, H.264 CRF 18, AAC 192k, 35.5 s; -15.3 LUFS, -3.8 dBTP; HF (>4 kHz) 19.9 dB below; first/last YAVG 54.7/54.8; text zones {}; spelling clean. media/jupiter-star/.
