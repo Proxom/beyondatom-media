@@ -32,14 +32,15 @@ const PL=[
  ['MARS',1.524,115,'#ff8a5c','#9a3a1e',14],
  ['JUPITER',5.203,114,'#e9cfa6','#9b7650',30]];
 // star radius keyframes (t, AU): log-linear between keys; last segment eases out
-const KF=[[0,0.03],[9.5,0.10],[12.6,0.387],[14.8,0.723],[17.0,1.0],[19.6,1.524],[23.0,RMAX]];
+const KF=[[0,RSUN],[0.4,RSUN],[9.5,0.10],[12.6,0.387],[14.8,0.723],[17.0,1.0],[19.6,1.524],[23.0,RMAX]];
 function rad(t){if(t<=0)return KF[0][1];for(let i=1;i<KF.length;i++){const [t0,a0]=KF[i-1],[t1,a1]=KF[i];if(t<=t1){let u=(t-t0)/(t1-t0);if(i==KF.length-1)u=1-Math.pow(1-u,2.2);return Math.exp(lerp(Math.log(a0),Math.log(a1),u))}}return RMAX}
 function engulfT(a){for(let t=0;t<23.5;t+=1/240)if(rad(t)>=a)return t;return 1e9}
 for(const p of PL)p.push(engulfT(p[1]));
 const T_STOP=23.0,T_ZO=26.8,T_GAS=27.9,T_ONE=31.4,T_END=34.3;
 function cam(t){// px per AU, centre
  let k,cy=1000;
- if(t<9.2){k=Math.exp(lerp(Math.log(12000),Math.log(260),ease(t/9.2)))}
+ if(t<6.0){k=lerp(250,400,ease(t/6))/rad(t)}
+ else if(t<9.2){k=Math.exp(lerp(Math.log(400/rad(6.0)),Math.log(260),ease((t-6.0)/3.2)))}
  else{k=Math.min(260,430/rad(t))}
  const z=ease((t-T_ZO)/2.4);if(z>0){k=Math.exp(lerp(Math.log(430/RMAX),Math.log(98),z));cy=lerp(1000,950,z)}
  return {k,cx:540,cy}}
@@ -49,8 +50,10 @@ function bg(t,k){x.fillStyle='#03020a';x.fillRect(0,0,W,H);
   const px=540+s[0]*600*d,py=1000+s[1]*1060*d;if(px<-5||px>W+5||py<-5||py>H+5)continue;
   x.fillStyle=`rgba(220,230,255,${.55*tw})`;x.beginPath();x.arc(px,py,s[2],0,7);x.fill()}}
 function star(cx,cy,r,t,gas){
+ const sun=1-cl((t-0.4)/1.8);
  // outer gas (thin, illustration)
- if(gas>r){const g=x.createRadialGradient(cx,cy,r*0.95,cx,cy,gas);g.addColorStop(0,'rgba(255,110,60,.40)');g.addColorStop(.6,'rgba(230,80,50,.20)');g.addColorStop(.97,'rgba(200,60,60,.08)');g.addColorStop(1,'rgba(160,40,60,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,gas,0,7);x.fill()}
+ if(gas>r){const g=x.createRadialGradient(cx,cy,r*0.95,cx,cy,gas);g.addColorStop(0,'rgba(255,110,60,.40)');g.addColorStop(.6,'rgba(230,80,50,.20)');g.addColorStop(.97,'rgba(210,70,60,.25)');g.addColorStop(1,'rgba(160,40,60,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,gas,0,7);x.fill()}
+ if(gas>r){x.save();x.globalAlpha=.45;x.strokeStyle='#ff9a70';x.lineWidth=3;x.beginPath();x.arc(cx,cy,gas,0,7);x.stroke();x.restore()}
  // glow
  const g=x.createRadialGradient(cx,cy,r*.9,cx,cy,r*1.55+30);g.addColorStop(0,'rgba(255,120,50,.55)');g.addColorStop(1,'rgba(255,60,20,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.55+30,0,7);x.fill();
  x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
@@ -62,6 +65,7 @@ function star(cx,cy,r,t,gas){
    x.fillStyle=cg;x.beginPath();x.arc(px,py,cr,0,7);x.fill()}}
  if(r>6){const dr=rnd(33);for(let i=0;i<26;i++){const a=dr()*6.28+t*0.01,d=Math.sqrt(dr())*r*.9,cr=(0.08+dr()*0.12)*r;const px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d;const dg=x.createRadialGradient(px,py,0,px,py,cr);dg.addColorStop(0,'rgba(110,20,5,.22)');dg.addColorStop(1,'rgba(110,20,5,0)');x.fillStyle=dg;x.beginPath();x.arc(px,py,cr,0,7);x.fill()}}
  const lg=x.createRadialGradient(cx,cy,r*0.5,cx,cy,r);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(90,10,0,.55)');x.fillStyle=lg;x.fillRect(cx-r,cy-r,2*r,2*r);
+ if(sun>0){x.globalAlpha=sun;const sb=x.createRadialGradient(cx-r*.15,cy-r*.18,0,cx,cy,r);sb.addColorStop(0,'#fffbe8');sb.addColorStop(.6,'#ffe07a');sb.addColorStop(1,'#f0a020');x.fillStyle=sb;x.fillRect(cx-r,cy-r,2*r,2*r);x.globalAlpha=1}
  x.restore()}
 function planet(px,py,pr,c1,c2){x.save();const g=x.createRadialGradient(px-pr*.35,py-pr*.35,0,px,py,pr);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.shadowColor=c1;x.shadowBlur=14;x.beginPath();x.arc(px,py,pr,0,7);x.fill();x.restore()}
 function scene(t){
@@ -92,24 +96,24 @@ function draw(t){
  // ---- text ----
  if(t<6.1||lf>0){const a=lf>0?ease(lf):cl((6.1-t)/.35);
   txt('WHAT IF BETELGEUSE',TX,450,fit('WHAT IF BETELGEUSE',112,850),'#fff',a);txt('REPLACED THE SUN?',TX,575,fit('REPLACED THE SUN?',112,850),'#ffb070',a);
-  const g=cl((t-0.5)/.3)*(lf>0?0:1);txt('GUESS: EARTH, MARS OR JUPITER?',TX,690,fit('GUESS: EARTH, MARS OR JUPITER?',64,850),'#fff',g*a)}
+  const g=(lf>0?0:1);txt('GUESS: EARTH, MARS OR JUPITER?',TX,690,fit('GUESS: EARTH, MARS OR JUPITER?',64,850),'#fff',g*a)}
  const card=(s,col,t0,t1,y,sz)=>{const a=cl((t-t0)/.3)*cl((t1-t)/.3);if(a>0)txt(s,TX,y||690,fit(s,sz||76,850),col,a)};
- card('BETELGEUSE: A RED SUPERGIANT','#ffb070',6.4,9.0,520,84);
- card('IN ORION','#fff',6.9,9.0,620,60);
+ {const a=lf>0?0:cl((1.3-t)/.3);txt('THE SUN',TX,1380,54,'#fff',a,'Mont')}
+ card('A RED SUPERGIANT IN ORION','#ffb070',6.5,9.3,1380,72);
  // counter: star width in Sun widths
- if(t>=9.4&&t<T_ZO+0.3){const a=cl((t-9.4)/.3)*cl((T_ZO+0.3-t)/.4);const n=Math.round(st.R/RSUN);
+ if(t>=6.3&&t<T_ZO+0.3){const a=cl((t-6.3)/.3)*cl((T_ZO+0.3-t)/.4);const n=Math.round(st.R/RSUN);
   const done=t>=T_STOP;const pulse=1+0.07*Math.exp(-(((t-T_STOP)*5)**2));
   txt(String(n),TX,500,fit(String(n),150*pulse,850),done?'#ffd36b':'#fff',a);
   txt('TIMES THE SUN\'S WIDTH',TX,565,46,'#cfd8e8',a,'Mont')}
- card('STOPS PAST MARS','#ffd36b',T_STOP+0.2,T_ZO+0.2,680,84);
+ card('ANSWER: PAST MARS','#ffd36b',T_STOP+0.2,T_ZO+0.6,680,84);
  // planet tags (only while the planet is on screen inside the safe area)
  for(let i=0;i<4;i++){const p=PL[i],[px,py]=st.POS[i];const gone=t>=p[6];const inSafe=py>760&&py<1430&&px>60&&px<700;
   let a=(t>9.6&&t<T_STOP?1:0)*(inSafe?1:0);if(gone)a*=cl((p[6]+1.8-t)/.4);if(a<=0)continue;
   txt(gone?p[0]+': GONE':p[0],px+p[5]+14,py+14,gone?50:38,gone?'#ffe3a0':'#fff',a,gone?'Anton':'Mont','left')}
  // Jupiter phase
  if(t>=T_ZO+0.6&&t<T_ONE-0.1){const a=cl((t-T_ZO-0.6)/.4)*cl((T_ONE-0.1-t)/.3);const [px,py]=st.POS[4];
-  if(py<1425)txt('JUPITER',px+42,py+12,40,'#fff',a,'Mont','left')}
- card('ITS THIN OUTER GAS:','#fff',T_GAS+0.1,T_ONE-0.1,450,92);
+  if(py<1425)txt('JUPITER\'S ORBIT',px+42,py+12,40,'#fff',a,'Mont','left')}
+ card('ITS THIN OUTER GAS:','#fff',T_ZO+0.7,T_ONE-0.1,450,92);
  card('PAST JUPITER!','#ffb070',T_GAS+1.6,T_ONE-0.1,575,120);
  card('ALL OF IT: ONE STAR','#ffd36b',T_ONE+0.1,T_END-0.6,520,112);
  const fa=cl((t-(T_END-1.1))/.25)*cl((T_END+0.35-t)/.25);if(fa>0)txt('FOLLOW → A NEW ONE TOMORROW',TX,1400,44,'#fff',fa,'Mont');

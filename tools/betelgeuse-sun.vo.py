@@ -4,7 +4,7 @@ k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices
 L = {
  'l1': "What if Betelgeuse took the Sun's place? Guess where its surface would stop. Earth, Mars, or Jupiter?",
  'l2': "It's a red supergiant star in Orion.",
- 'l3': "Now let it grow.",
+ 'l3': "Now grow the Sun to its size.",
  'l4': "Mercury, gone.",
  'l5': "Venus, gone.",
  'l6': "Earth, gone.",
