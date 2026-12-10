@@ -94,6 +94,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 77 | 8 Ara 17:00 | What If You Stood on Titan? 🪐 | titan surface conditions | planlı (Metricool 436174393; 20 Kas 22:44 26 Kas 21:00'den taşındı) |
 | 78 | 10 Ara 17:00 | How Much Radiation Hits You on the Moon? ☢️ | space radiation dose | planlı (yt-0910-1208) |
 | 79 | 11 Ara 17:00 | Could Jupiter Become a Star? ⭐ | jupiter becoming a star | planlı (Metricool 460531993) |
+| 80 | 12 Ara 17:00 | What If Betelgeuse Replaced the Sun? 🔴 | betelgeuse size | planlı (Metricool 462096916) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -128,3 +129,4 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - titan surface conditions = standing on titan = human flight on titan (Titan'ın atmosferi/yerçekimi/insan uçuşu KULLANILDI; Dragonfly görevi ayrı konu sayılabilir ama önce kontrol et)
 - space radiation dose = cosmic rays on the moon/mars/iss = radiation per day in space = 'days of earth radiation' (Ay, Mars, ISS, Dünya dozu KULLANILDI; güneş fırtınası/van allen kuşakları ayrı konu sayılabilir ama önce kontrol et)
 - jupiter becoming a star = brown dwarf = failed star = star mass limit / hydrogen fusion threshold (13-80 Jüpiter kütlesi, '80 Jüpiter' KULLANILDI; jupiter size #10 = hacim, ayrı)
+- betelgeuse size = betelgeuse replaces sun = red supergiant size = 'star swallows the planets' (Betelgeuse KULLANILDI; başka bir dev yıldız (UY Scuti, Stephenson 2-18) 'biggest star' ayrı konu sayılabilir ama önce kontrol et; Betelgeuse süpernovası ayrı konu sayılabilir ama önce kontrol et)
