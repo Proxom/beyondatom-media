@@ -1,0 +1,117 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- betelgeuse-sun (series "What If…?"): what if Betelgeuse took the Sun's place?
+     Facts:
+       NASA "Watch the Skies" blog (6 Sep 2024, K. Wallace): radius approximately 724 times larger than our Sun; at the centre of our solar
+         system it would swallow the orbits of Mercury, Venus, Earth and Mars; distance roughly 548 light-years (uncertain).
+       NASA Science image "Betelgeuse location and size": if it replaced the Sun, its outer atmosphere would extend past the orbit of Jupiter.
+       NSSDC: Sun radius 695,700 km; semi-major axes (10^6 km) Mercury 57.9, Venus 108.2, Earth 149.6, Mars 228.0, Jupiter 778.5.
+       724 x 695,700 km = 503.7 million km = 3.37 AU (65 % of the way to Jupiter).
+     Drawing: distances to scale (orbits as circles, mean distance); planet sizes NOT to scale; the star's surface, glow and outer gas are illustrations. -->
+<script>
+const W=1080,H=1920,FPS=30,D=34.9;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R0=rnd(7);const STARS=[];for(let i=0;i<320;i++)STARS.push([R0()*2-1,R0()*2-1,R0()*1.8+.4,R0()]);
+const CELLS=[];{const r=rnd(21);for(let i=0;i<70;i++)CELLS.push([r()*Math.PI*2,Math.sqrt(r()),0.10+r()*0.22,r()*6.28,r()])}
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=24;x.fillText(s,px,py);x.shadowBlur=7;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const TX=495;// text centre (safe area 60..930)
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+const RSUN=695700/149597871;// AU
+const RMAX=724*RSUN;// 3.367 AU
+// planets: name, a (AU), angle (rad, screen: 0 = right, +90 deg = down), colours, drawn radius (px, NOT to scale), engulf time
+const PL=[
+ ['MERCURY',0.387,40,'#b9b4ad','#6d6a66',11],
+ ['VENUS',0.723,150,'#f1dfb0','#a8916a',16],
+ ['EARTH',1.000,95,'#6fb2ff','#1d4f9e',17],
+ ['MARS',1.524,115,'#ff8a5c','#9a3a1e',14],
+ ['JUPITER',5.203,114,'#e9cfa6','#9b7650',30]];
+// star radius keyframes (t, AU): log-linear between keys; last segment eases out
+const KF=[[0,0.03],[9.5,0.10],[12.6,0.387],[14.8,0.723],[17.0,1.0],[19.6,1.524],[23.0,RMAX]];
+function rad(t){if(t<=0)return KF[0][1];for(let i=1;i<KF.length;i++){const [t0,a0]=KF[i-1],[t1,a1]=KF[i];if(t<=t1){let u=(t-t0)/(t1-t0);if(i==KF.length-1)u=1-Math.pow(1-u,2.2);return Math.exp(lerp(Math.log(a0),Math.log(a1),u))}}return RMAX}
+function engulfT(a){for(let t=0;t<23.5;t+=1/240)if(rad(t)>=a)return t;return 1e9}
+for(const p of PL)p.push(engulfT(p[1]));
+const T_STOP=23.0,T_ZO=26.8,T_GAS=27.9,T_ONE=31.4,T_END=34.3;
+function cam(t){// px per AU, centre
+ let k,cy=1000;
+ if(t<9.2){k=Math.exp(lerp(Math.log(12000),Math.log(260),ease(t/9.2)))}
+ else{k=Math.min(260,430/rad(t))}
+ const z=ease((t-T_ZO)/2.4);if(z>0){k=Math.exp(lerp(Math.log(430/RMAX),Math.log(98),z));cy=lerp(1000,950,z)}
+ return {k,cx:540,cy}}
+function bg(t,k){x.fillStyle='#03020a';x.fillRect(0,0,W,H);
+ const par=Math.log(k)*14;
+ for(const s of STARS){const tw=.6+.4*Math.sin(t*1.7+s[3]*20);const d=1+par*0.004*(0.5+s[3]);
+  const px=540+s[0]*600*d,py=1000+s[1]*1060*d;if(px<-5||px>W+5||py<-5||py>H+5)continue;
+  x.fillStyle=`rgba(220,230,255,${.55*tw})`;x.beginPath();x.arc(px,py,s[2],0,7);x.fill()}}
+function star(cx,cy,r,t,gas){
+ // outer gas (thin, illustration)
+ if(gas>r){const g=x.createRadialGradient(cx,cy,r*0.95,cx,cy,gas);g.addColorStop(0,'rgba(255,110,60,.40)');g.addColorStop(.6,'rgba(230,80,50,.20)');g.addColorStop(.97,'rgba(200,60,60,.08)');g.addColorStop(1,'rgba(160,40,60,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,gas,0,7);x.fill()}
+ // glow
+ const g=x.createRadialGradient(cx,cy,r*.9,cx,cy,r*1.55+30);g.addColorStop(0,'rgba(255,120,50,.55)');g.addColorStop(1,'rgba(255,60,20,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.55+30,0,7);x.fill();
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+ const b=x.createRadialGradient(cx-r*.15,cy-r*.18,0,cx,cy,r);b.addColorStop(0,'#ffd08a');b.addColorStop(.45,'#ff8a3a');b.addColorStop(.85,'#d4421c');b.addColorStop(1,'#7a1608');x.fillStyle=b;x.fillRect(cx-r,cy-r,2*r,2*r);
+ // giant convection cells (slowly boiling)
+ if(r>6){for(const c of CELLS){const a=c[0]+t*0.015*(c[4]-.5),d=c[1]*r*0.95,cr=c[2]*r*(1+0.15*Math.sin(t*0.6+c[3]));
+   const px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d;const br=0.5+0.5*Math.sin(t*0.45+c[3]);
+   const cg=x.createRadialGradient(px,py,0,px,py,cr);cg.addColorStop(0,`rgba(255,${200+Math.round(40*br)},140,${0.16+0.12*br})`);cg.addColorStop(.6,`rgba(255,160,80,${0.05+0.04*br})`);cg.addColorStop(1,'rgba(255,150,70,0)');
+   x.fillStyle=cg;x.beginPath();x.arc(px,py,cr,0,7);x.fill()}}
+ if(r>6){const dr=rnd(33);for(let i=0;i<26;i++){const a=dr()*6.28+t*0.01,d=Math.sqrt(dr())*r*.9,cr=(0.08+dr()*0.12)*r;const px=cx+Math.cos(a)*d,py=cy+Math.sin(a)*d;const dg=x.createRadialGradient(px,py,0,px,py,cr);dg.addColorStop(0,'rgba(110,20,5,.22)');dg.addColorStop(1,'rgba(110,20,5,0)');x.fillStyle=dg;x.beginPath();x.arc(px,py,cr,0,7);x.fill()}}
+ const lg=x.createRadialGradient(cx,cy,r*0.5,cx,cy,r);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(1,'rgba(90,10,0,.55)');x.fillStyle=lg;x.fillRect(cx-r,cy-r,2*r,2*r);
+ x.restore()}
+function planet(px,py,pr,c1,c2){x.save();const g=x.createRadialGradient(px-pr*.35,py-pr*.35,0,px,py,pr);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.shadowColor=c1;x.shadowBlur=14;x.beginPath();x.arc(px,py,pr,0,7);x.fill();x.restore()}
+function scene(t){
+ const {k,cx,cy}=cam(t);const R=rad(t),r=R*k;
+ bg(t,k);
+ const gas=t<T_GAS?0:lerp(R,5.85,ease((t-T_GAS)/2.6));
+ // orbits
+ for(const p of PL){const ro=p[1]*k;if(ro>2400)continue;const isJ=p[0]=='JUPITER';const a=isJ?cl((t-T_ZO)/1.2):1;
+  x.save();x.globalAlpha=a*(t>p[6]?0.18:0.38);x.strokeStyle='#9fc3ff';x.lineWidth=2.5;x.setLineDash(isJ?[14,12]:[]);x.beginPath();x.arc(cx,cy,ro,0,7);x.stroke();x.restore()}
+ // planets (behind the star; hidden once engulfed)
+ const POS=[];
+ for(const p of PL){const ang=(p[2]+t*1.2/Math.pow(p[1],1.5))*Math.PI/180;const ro=p[1]*k;const px=cx+Math.cos(ang)*ro,py=cy+Math.sin(ang)*ro;POS.push([px,py]);
+  if(t<p[6]+0.05&&p[0]!='JUPITER')planet(px,py,p[5],p[3],p[4])}
+ star(cx,cy,r,t,gas*k);
+ for(const p of PL){if(t<p[6])continue;const ro=p[1]*k;const hl=p[0]=='MARS'?cl((t-T_STOP-0.2)/.4)*cl((T_ZO+0.6-t)/.5):0;x.save();x.globalAlpha=cl((t-p[6])/.6)*(0.32+0.5*hl);x.strokeStyle=hl>0?'#ffe3a0':'#ffe9c8';x.lineWidth=2.5+3*hl;x.setLineDash([10,10]);x.beginPath();x.arc(cx,cy,ro,0,7);x.stroke();x.restore()}
+ {const j=PL[4],[px,py]=POS[4];planet(px,py,j[5],j[3],j[4])}
+ // engulf flashes
+ for(let i=0;i<PL.length;i++){const p=PL[i],u=t-p[6];if(u<0||u>1.2)continue;const [px,py]=POS[i];const f=1-u/1.2;
+  const g=x.createRadialGradient(px,py,0,px,py,40+120*u);g.addColorStop(0,`rgba(255,235,190,${.85*f})`);g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,40+120*u,0,7);x.fill();
+  x.save();x.globalAlpha=f;x.strokeStyle='#ffe3a0';x.lineWidth=5;x.beginPath();x.arc(px,py,20+90*u,0,7);x.stroke();x.restore()}
+ return {k,cx,cy,R,r,POS}}
+function draw(t){
+ GA=1;
+ const lf=cl((t-T_END)/0.6);
+ const st=scene(t);
+ if(lf>0){const a=ease(lf);const tmp=window.TMPC||(window.TMPC=document.createElement('canvas'));tmp.width=W;tmp.height=H;tmp.getContext('2d').drawImage(cv,0,0);
+  scene(0);x.save();x.globalAlpha=1-a;x.drawImage(tmp,0,0);x.restore()}
+ // ---- text ----
+ if(t<6.1||lf>0){const a=lf>0?ease(lf):cl((6.1-t)/.35);
+  txt('WHAT IF BETELGEUSE',TX,450,fit('WHAT IF BETELGEUSE',112,850),'#fff',a);txt('REPLACED THE SUN?',TX,575,fit('REPLACED THE SUN?',112,850),'#ffb070',a);
+  const g=cl((t-0.5)/.3)*(lf>0?0:1);txt('GUESS: EARTH, MARS OR JUPITER?',TX,690,fit('GUESS: EARTH, MARS OR JUPITER?',64,850),'#fff',g*a)}
+ const card=(s,col,t0,t1,y,sz)=>{const a=cl((t-t0)/.3)*cl((t1-t)/.3);if(a>0)txt(s,TX,y||690,fit(s,sz||76,850),col,a)};
+ card('BETELGEUSE: A RED SUPERGIANT','#ffb070',6.4,9.0,520,84);
+ card('IN ORION','#fff',6.9,9.0,620,60);
+ // counter: star width in Sun widths
+ if(t>=9.4&&t<T_ZO+0.3){const a=cl((t-9.4)/.3)*cl((T_ZO+0.3-t)/.4);const n=Math.round(st.R/RSUN);
+  const done=t>=T_STOP;const pulse=1+0.07*Math.exp(-(((t-T_STOP)*5)**2));
+  txt(String(n),TX,500,fit(String(n),150*pulse,850),done?'#ffd36b':'#fff',a);
+  txt('TIMES THE SUN\'S WIDTH',TX,565,46,'#cfd8e8',a,'Mont')}
+ card('STOPS PAST MARS','#ffd36b',T_STOP+0.2,T_ZO+0.2,680,84);
+ // planet tags (only while the planet is on screen inside the safe area)
+ for(let i=0;i<4;i++){const p=PL[i],[px,py]=st.POS[i];const gone=t>=p[6];const inSafe=py>760&&py<1430&&px>60&&px<700;
+  let a=(t>9.6&&t<T_STOP?1:0)*(inSafe?1:0);if(gone)a*=cl((p[6]+1.8-t)/.4);if(a<=0)continue;
+  txt(gone?p[0]+': GONE':p[0],px+p[5]+14,py+14,gone?50:38,gone?'#ffe3a0':'#fff',a,gone?'Anton':'Mont','left')}
+ // Jupiter phase
+ if(t>=T_ZO+0.6&&t<T_ONE-0.1){const a=cl((t-T_ZO-0.6)/.4)*cl((T_ONE-0.1-t)/.3);const [px,py]=st.POS[4];
+  if(py<1425)txt('JUPITER',px+42,py+12,40,'#fff',a,'Mont','left')}
+ card('ITS THIN OUTER GAS:','#fff',T_GAS+0.1,T_ONE-0.1,450,92);
+ card('PAST JUPITER!','#ffb070',T_GAS+1.6,T_ONE-0.1,575,120);
+ card('ALL OF IT: ONE STAR','#ffd36b',T_ONE+0.1,T_END-0.6,520,112);
+ const fa=cl((t-(T_END-1.1))/.25)*cl((T_END+0.35-t)/.25);if(fa>0)txt('FOLLOW → A NEW ONE TOMORROW',TX,1400,44,'#fff',fa,'Mont');
+}
+</script>
