@@ -1,0 +1,144 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- solar-four-worlds (series "Who Wins?" / same experiment on 4 worlds): the same solar panel charges the same phone
+     in space at the distance of Earth, Mars, Jupiter and Pluto. Charge time is drawn in inverse proportion to sunlight.
+     Solar irradiance (NASA NSSDC fact sheets, at each world's average distance from the Sun):
+       Earth 1361.0, Mars 586.2, Jupiter 50.26, Pluto 0.873 W/m2.
+     If the panel charges the phone in 1 h near Earth: Mars 1361/586.2 = 2.32 h (2 h 19 min), Jupiter 27.08 h, Pluto 1559 h = 65.0 days.
+     Sunlight at Pluto is 1361/0.873 = 1559 times weaker. New Horizons (Pluto flyby 2015) is powered by an RTG (NASA RPS pages).
+     Idealised: panel always in full sunlight, output in proportion to sunlight (real cells lose more in dim, cold light).
+     The Sun discs are drawn with radius in proportion to 1/distance; photon streaks are an illustration (rate ~ sunlight). -->
+<script>
+const W=1080,H=1920,FPS=30,D=35.2,LOOP=35.0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(9);const STARS=[];for(let i=0;i<90;i++)STARS.push([R(),R(),R()]);
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const IE=1361.0;
+const WORLDS=[{n:'NEAR EARTH',I:1361.0,au:1.0,pl:['#5fa8ff','#1d4f9e','#0b2a5a'],rim:'140,200,255',dl:'1,361 W/m²'},
+ {n:'MARS',I:586.2,au:1.524,pl:['#e08a5a','#b5552b','#5e2410'],rim:'255,170,130',dl:'586 W/m²'},
+ {n:'JUPITER',I:50.26,au:5.20,pl:['#e9d2b0','#c49a6c','#7a5638'],rim:'255,225,190',bands:1,dl:'50 W/m²'},
+ {n:'PLUTO',I:0.873,au:39.5,pl:['#d9c2a0','#a88b68','#4d3d2c'],rim:'240,220,190',dl:'0.87 W/m²'}];
+for(const w of WORLDS)w.full=IE/w.I;// hours to charge
+const CELLS=[[70,600],[510,600],[70,1000],[510,1000]],CW=420,CH=390;
+// simulated time S(u) in hours
+const T_E=7.4,T_M=11.3,T_J=14.6,G0=18.4,T_P=23.4,T_S=26.9,T_N=30.2,T_F=33.9;
+function S(u){if(u<0)return 0;if(u<4.6)return 0.35*u/4.6;if(u<T_E)return lerp(0.35,1,(u-4.6)/(T_E-4.6));
+ if(u<T_M)return lerp(1,WORLDS[1].full,(u-T_E)/(T_M-T_E));if(u<T_J){const p=(u-T_M)/(T_J-T_M);return lerp(WORLDS[1].full,WORLDS[2].full,p)}
+ if(u<G0)return WORLDS[2].full+ (u-T_J)*1.2;const d0=(WORLDS[2].full+4*1.2)/24;if(u<T_P){const p=(u-G0)/(T_P-G0);return 24*(d0+(65.0-d0)*Math.pow(p,1.5))}
+ return WORLDS[3].full}
+const frac=(i,u)=>cl(S(u)/WORLDS[i].full);
+// photon streaks: rate in proportion to sunlight (Earth = 14 per second); Pluto: a rare single photon
+const PH=WORLDS.map((w,i)=>{const r=rnd(300+i*31),L=[];if(i==3){[2.6,9.5,16.2,22.0,27.4,31.5].forEach(t=>L.push({t,o:r()}));return L}
+ const rate=14*w.I/IE;let t=-1;while(t<D+1){t+=-Math.log(1-r()*0.999)/rate;L.push({t,o:r()})}return L});
+function sunR(i){return Math.max(1.2,40/WORLDS[i].au)}
+function panelPos(cx0,cy0){return [cx0+282,cy0+128]}
+function astronaut(cx,cy,s,u,i){x.save();x.translate(cx,cy);x.scale(s,s);x.rotate(-0.12+0.05*Math.sin(u*1.2+i));x.translate(0,5*Math.sin(u*1.05+i*.7));
+ x.lineCap='round';x.strokeStyle='#d8dce2';x.lineWidth=26;x.beginPath();x.moveTo(-14,40);x.lineTo(-24,100);x.moveTo(14,40);x.lineTo(20,104);x.stroke();
+ x.fillStyle='#c9ced6';x.beginPath();x.roundRect(-40,-58,80,84,14);x.fill();
+ x.fillStyle='#eef0f3';x.beginPath();x.roundRect(-34,-50,68,98,24);x.fill();
+ x.strokeStyle='#eef0f3';x.lineWidth=20;x.beginPath();x.moveTo(-30,-36);x.lineTo(-50,10);x.moveTo(30,-36);x.lineTo(70,2);x.stroke();
+ x.fillStyle='#f4f5f7';x.beginPath();x.arc(0,-82,36,0,7);x.fill();const g=x.createLinearGradient(-26,-100,26,-64);g.addColorStop(0,'#ffcf6b');g.addColorStop(1,'#7a4a10');x.fillStyle=g;x.beginPath();x.ellipse(4,-80,25,20,0,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-6,-88,8,5,-.5,0,7);x.fill();x.fillStyle='#3a76c4';x.fillRect(-26,-30,22,14);x.restore()}
+function phone(px,py,f,full,i,u){// phone with battery bar; f = charge fraction
+ x.save();x.translate(px,py);x.rotate(0.08);x.fillStyle='#14161c';x.beginPath();x.roundRect(-34,-58,68,116,12);x.fill();x.strokeStyle='#5b6170';x.lineWidth=4;x.stroke();
+ x.fillStyle='#0b0d12';x.fillRect(-27,-48,54,96);
+ // battery icon
+ x.strokeStyle='#e8ecf2';x.lineWidth=4;x.beginPath();x.roundRect(-18,-30,36,64,6);x.stroke();x.fillStyle='#e8ecf2';x.fillRect(-7,-37,14,6);
+ const col=full?'#3ee07a':f<0.2?'#ff6b5a':'#ffd166';x.fillStyle=col;const hh=56*f;x.fillRect(-14,30-hh,28,hh);
+ if(!full){const a=0.5+0.5*Math.sin(u*8);x.fillStyle='rgba(255,255,255,'+(0.85*a)+')';x.beginPath();x.moveTo(3,-16);x.lineTo(-7,4);x.lineTo(0,4);x.lineTo(-3,20);x.lineTo(8,-2);x.lineTo(1,-2);x.closePath();x.fill()}
+ x.restore()}
+function cellBg(i,cx0,cy0,u){const w=WORLDS[i];x.fillStyle='#03050b';x.fillRect(cx0,cy0,CW,CH);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.25+0.5*s[2])+')';x.fillRect(cx0+((s[0]*CW+i*97)%CW),cy0+s[1]*CH*0.8,2,2)}
+ // planet limb at the bottom (in space near each world)
+ const pcx=cx0+CW*0.55,pcy=cy0+CH+520,pr=600;const g=x.createRadialGradient(pcx-140,pcy-560,40,pcx,pcy,pr);g.addColorStop(0,w.pl[0]);g.addColorStop(.6,w.pl[1]);g.addColorStop(1,w.pl[2]);
+ x.save();x.beginPath();x.arc(pcx,pcy,pr,0,7);x.fillStyle=g;x.fill();x.clip();
+ if(w.bands){for(let k=0;k<9;k++){x.fillStyle=k%2?'rgba(140,90,50,.35)':'rgba(255,240,220,.18)';x.beginPath();x.ellipse(pcx,pcy,pr*1.6,pr-40-k*14,0,0,7);x.lineWidth=7;x.strokeStyle=x.fillStyle;x.stroke()}}
+ if(i==0){x.fillStyle='rgba(255,255,255,.55)';for(const [a,b,r] of [[.2,.06,40],[.55,.03,55],[.8,.08,35]]){x.beginPath();x.ellipse(cx0+a*CW+((u*4)%40),cy0+CH-68+b*300,r,9,0,0,7);x.fill()}}
+ if(i==3){x.fillStyle='rgba(255,250,240,.35)';x.beginPath();x.ellipse(cx0+CW*.35,cy0+CH-30,90,22,0,0,7);x.fill()}
+ // night side shading (light from upper left)
+ const sh=x.createLinearGradient(cx0,cy0+CH-90,cx0+CW,cy0+CH);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=sh;x.fillRect(cx0,cy0,CW,CH);x.restore();
+ x.strokeStyle='rgba('+w.rim+',.6)';x.lineWidth=5;x.beginPath();x.arc(pcx,pcy,pr+2,Math.PI*1.3,Math.PI*1.75);x.stroke();
+ // the Sun, radius in proportion to 1/distance
+ const sx=cx0+62,sy=cy0+86,sr=sunR(i);const gl=x.createRadialGradient(sx,sy,0,sx,sy,sr*4+18);gl.addColorStop(0,'rgba(255,240,200,'+(i==3?.9:.8)+')');gl.addColorStop(.3,'rgba(255,200,90,'+(i==3?.25:.35)+')');gl.addColorStop(1,'rgba(255,170,60,0)');
+ x.fillStyle=gl;x.beginPath();x.arc(sx,sy,sr*4+18,0,7);x.fill();x.fillStyle='#fff6d8';x.beginPath();x.arc(sx,sy,sr,0,7);x.fill()}
+function cell(i,u,hl,dim){const w=WORLDS[i],[cx0,cy0]=CELLS[i];if(GA<=0.01)return;
+ x.save();x.globalAlpha=GA;x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.clip();cellBg(i,cx0,cy0,u);
+ const [pX,pY]=panelPos(cx0,cy0);const lit=Math.pow(w.I/IE,0.35);
+ // photons from the Sun to the panel
+ const sx=cx0+62,sy=cy0+86;
+ for(const p of PH[i]){const a=(u-p.t)/0.45;if(a<0||a>1.5)continue;const tx=pX-70+p.o*140,ty=pY-36+p.o*72*0.3;
+  if(a<=1){const hx=lerp(sx,tx,a),hy=lerp(sy,ty,a),bx=lerp(sx,tx,Math.max(0,a-.4)),by=lerp(sy,ty,Math.max(0,a-.4));const g=x.createLinearGradient(bx,by,hx,hy);g.addColorStop(0,'rgba(255,214,110,0)');g.addColorStop(1,'rgba(255,230,150,.95)');
+   x.strokeStyle=g;x.lineWidth=5;x.beginPath();x.moveTo(bx,by);x.lineTo(hx,hy);x.stroke();x.fillStyle='#fff8dc';x.beginPath();x.arc(hx,hy,4.5,0,7);x.fill()}
+  else{const f=1-(a-1)/.5;x.fillStyle='rgba(255,220,120,'+(0.6*f)+')';x.beginPath();x.arc(tx,ty,8+16*(a-1),0,7);x.fill()}}
+ // cable from panel to phone
+ const phX=cx0+188,phY=cy0+226;x.strokeStyle='#2a2d35';x.lineWidth=7;x.beginPath();x.moveTo(pX-20,pY+56);x.bezierCurveTo(pX-20,pY+140,phX+40,phY+90,phX,phY+56);x.stroke();
+ // solar panel (same in every cell), brightness follows the sunlight
+ x.save();x.translate(pX,pY);x.rotate(-0.42);x.fillStyle='#8a8f99';x.fillRect(-6,30,12,40);
+ x.fillStyle='#1b2f63';x.fillRect(-92,-52,184,104);x.strokeStyle='#c7ccd6';x.lineWidth=5;x.strokeRect(-92,-52,184,104);
+ x.strokeStyle='rgba(160,190,255,.35)';x.lineWidth=2;for(let k=1;k<6;k++){x.beginPath();x.moveTo(-92+k*184/6,-52);x.lineTo(-92+k*184/6,52);x.stroke()}for(let k=1;k<3;k++){x.beginPath();x.moveTo(-92,-52+k*104/3);x.lineTo(92,-52+k*104/3);x.stroke()}
+ const sg=x.createLinearGradient(-92,-52,92,52);sg.addColorStop(0,'rgba(255,245,210,'+(0.55*lit)+')');sg.addColorStop(.5,'rgba(120,170,255,'+(0.15*lit)+')');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(-92,-52,184,104);
+ x.fillStyle='rgba(0,0,0,'+(0.55*(1-lit))+')';x.fillRect(-92,-52,184,104);x.restore();
+ astronaut(cx0+102,cy0+222,0.62,u,i);
+ const f=frac(i,u),full=f>=1;phone(phX,phY,f,full,i,u);
+ if(dim>0.01){x.fillStyle='rgba(0,0,0,'+(0.55*dim)+')';x.fillRect(cx0,cy0,CW,CH)}
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(cx0,cy0+CH-62,CW,62);x.restore();
+ x.save();x.globalAlpha=GA;x.lineWidth=hl>0.01?10:4;x.strokeStyle=hl>0.01?'rgba('+HLC+','+hl+')':'rgba(255,255,255,.35)';x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.stroke();x.restore();
+ const rx=cx0+CW-(i==2?76:28);txt(w.n,rx,cy0+58,fit(w.n,44,250),'#fff',1,'Anton','right');
+ txt(w.dl,rx,cy0+96,24,'#ffd166',1,'Mont','right');
+ // bottom strip: charge % or time to full
+ const tl=i==0?T_E:i==1?T_M:i==2?T_J:T_P;
+ if(i==3&&u>=T_J&&u<G0){const p=0.75+0.25*Math.sin(u*7);txt('FULL IN ?',cx0+CW/2,cy0+CH-14,48,'#ffd166',p);return}
+ if(u>=tl){const s=i==0?'FULL: 1 HOUR':i==1?'FULL: 2 H 19 MIN':i==2?'FULL: 27 HOURS':'FULL: 65 DAYS';txt(s,cx0+CW/2,cy0+CH-14,fit(s,50,380),i==3?'#ff8a7a':'#7dffa8',1)}
+ else txt(Math.floor(f*100)+'%',cx0+CW/2,cy0+CH-14,50,'#fff',1)}
+let PZ=0,HLC='255,209,102';
+function fmtS(h){if(h<1)return Math.round(h*60)+' MIN';if(h<1.0001)return '1 H';if(h<2.999)return Math.floor(h)+' H '+String(Math.floor((h%1)*60)).padStart(2,'0');if(h<48)return Math.floor(h)+' H';return Math.round(h/24)+' DAYS'}
+function clock(u){const a=1-PZ;if(a<=0.01)return;const cx=500,cy=995,r=56;const h=S(u);
+ x.save();x.globalAlpha=a;x.fillStyle='rgba(10,14,24,.94)';x.beginPath();x.arc(cx,cy,r+10,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=8;x.beginPath();x.arc(cx,cy,r-4,0,7);x.stroke();
+ const ang=(h%24)/24;x.strokeStyle='#ffd166';x.beginPath();x.arc(cx,cy,r-4,-Math.PI/2,-Math.PI/2+ang*Math.PI*2);x.stroke();x.restore();
+ const hide=u>=T_J+0.2&&u<G0;const s=hide?'?':fmtS(h);txt(s,cx,cy+12,hide?48:fit(s,32,100),'#fff',a)}
+function chips(u){if(u<15.9||u>=T_P+1.2)return;const a=Math.min(ease((u-15.9)/.3),ease((T_P+1.2-u)/.3));const L=[['1 WEEK',255,7],['1 MONTH',495,30],['2 MONTHS',735,61]];
+ const days=S(u)/24;
+ for(let k=0;k<3;k++){const [s,cx,dd]=L[k];const ai=a*ease((u-16.1-k*0.6)/.25);if(ai<=0.01)continue;
+  const out=k<2&&u>=G0&&days>=dd;const win=k==2&&u>=T_P;
+  x.save();x.globalAlpha=ai*(out?0.35:1);x.fillStyle=win?'#1f9d55':'rgba(20,24,32,.88)';x.beginPath();x.roundRect(cx-112,470,224,92,22);x.fill();x.strokeStyle=win?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=6;x.beginPath();x.moveTo(cx-90,516);x.lineTo(cx+90,516);x.stroke()}x.restore();
+  txt(s,cx,536,fit(s,54,196),'#fff',ai*(out?0.45:1))}}
+const CARDS=[[-1,4.6,'SAME PANEL, SAME PHONE','HOW LONG ON PLUTO?'],[4.6,T_E,'NEAR EARTH:','1 HOUR'],[T_E,T_M,'MARS: LESS THAN HALF THE LIGHT','ABOUT 2 H 20 MIN'],
+ [T_M,T_J,'JUPITER: 27 TIMES WEAKER','OVER A DAY!'],[T_J,G0,'PLUTO: GUESS!',''],[G0,T_P,'PLUTO:','STILL CHARGING...'],[T_P,T_S,'ANSWER: 2 MONTHS','65 DAYS FOR ONE CHARGE'],
+ [T_S,T_N,'SUNLIGHT AT PLUTO:','1,500+ TIMES WEAKER'],[T_N,T_F,'SO NEW HORIZONS FLEW TO PLUTO','ON NUCLEAR POWER'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME PANEL, SAME PHONE','HOW LONG ON PLUTO?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const chip=(a==T_J||a==G0);const sz=Math.min(fit(l1,80,840),l2?fit(l2,80,840):80);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);
+ if(chip){const s=l2?l1+' '+l2:l1;txt(s,495,430,Math.min(fit(s,66,840),66),'#fff',al);continue}
+ txt(l1,495,420,sz,'#fff',al);if(l2)txt(l2,495,420+sz*1.08,sz,'#ffd166',al)}}
+function probe(u){// New Horizons (simplified illustration): dish, body, RTG glowing
+ if(u<T_N||u>=T_F+0.1)return;const a=Math.min(ease((u-T_N)/.4),ease((T_F+0.1-u)/.3));const [cx0,cy0]=CELLS[3];const px=cx0+lerp(CW+80,170,ease((u-T_N)/2.4)),py=cy0+150-40*ease((u-T_N)/2.4);
+ x.save();x.globalAlpha=a;x.translate(px,py);x.scale(.8,.8);x.rotate(-0.25);
+ x.fillStyle='#e9c46a';x.beginPath();x.moveTo(-34,-22);x.lineTo(34,-22);x.lineTo(40,22);x.lineTo(-40,22);x.closePath();x.fill();
+ x.fillStyle='#f4f5f7';x.beginPath();x.ellipse(-6,-40,52,16,0,0,7);x.fill();x.fillStyle='#cfd3da';x.beginPath();x.ellipse(-6,-38,38,10,0,0,7);x.fill();
+ x.fillStyle='#2b2e35';x.fillRect(36,-2,64,14);const gl=x.createRadialGradient(82,5,2,82,5,40);gl.addColorStop(0,'rgba(255,150,60,.8)');gl.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=gl;x.beginPath();x.arc(82,5,40,0,7);x.fill();
+ x.restore()}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ const bg=x.createRadialGradient(540,1000,100,540,1000,1100);bg.addColorStop(0,'#1a2140');bg.addColorStop(1,'#05060b');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.2+0.4*s[2])+')';x.fillRect(s[0]*W,s[1]*H,2,2)}
+ const pz=PZ=u>=T_P+0.9&&u<T_F?Math.min(ease((u-T_P-0.9)/1.0),ease((T_F-u)/.8)):0;
+ const z=1+0.003*Math.min(Math.max(0,u),15)*(1-pz)+0.8*pz;x.translate(540,1000);x.scale(z,z);x.translate(-540-(180+45/z)*pz,-1000-(195-10/z)*pz);
+ for(let i=0;i<4;i++){let hl=0,dim=0;
+  if(i==0&&u>=4.6&&u<T_E){hl=Math.min(ease((u-4.6)/.3),ease((T_E+.6-u)/.3));HLC='125,255,168'}
+  if(i==1&&u>=T_E&&u<T_M){hl=Math.min(ease((u-T_E)/.3),ease((T_M+.4-u)/.3));HLC='255,209,102'}
+  if(i==2&&u>=T_M&&u<T_J){hl=Math.min(ease((u-T_M)/.3),ease((T_J+.4-u)/.3));HLC='255,209,102'}
+  if(i==3&&u>=T_J&&u<T_P){hl=0.6+0.4*Math.sin(u*6);HLC='255,209,102'}
+  if(i==3&&u>=T_P&&u<T_F){hl=Math.min(ease((u-T_P)/.3),ease((T_F-u)/.3));HLC='255,120,100'}
+  if(i!=3&&u>=T_P&&u<T_F)dim=Math.min(ease((u-T_P)/.4),ease((T_F-u)/.4));
+  GA=i==3?1:(u<28?1-ease((u-T_P-0.7)/.4):ease((u-T_F)/.4));cell(i,u,hl,dim);GA=1}
+ probe(u);clock(u);
+ x.setTransform(1,0,0,1,0,0);
+ txt('IN SPACE, ALWAYS IN FULL SUNLIGHT',495,1436,24,'rgba(255,255,255,.8)',1,'Mont');
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>

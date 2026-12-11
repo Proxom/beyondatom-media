@@ -1,0 +1,32 @@
+TITLE: Same Solar Panel on 4 Worlds: How Long on Pluto? 🔋
+
+Guess before the end: a week, a month or two months? 👇
+
+The same solar panel charges the same phone in space, always in full sunlight, at the distance of four worlds from the Sun.
+Sunlight gets weaker with distance (inverse-square law). Average sunlight at each world (solar irradiance):
+Near Earth: 1,361 W/m². If the panel charges the phone in 1 hour here...
+Mars: 586 W/m², less than half. About 2 h 19 min.
+Jupiter: 50 W/m², about 27 times weaker. About 27 hours, over a day. (NASA often rounds this to 25 times less light; it changes as Jupiter moves closer to and farther from the Sun.)
+Pluto: 0.87 W/m², about 1,559 times weaker. About 65 days: over 2 months for one charge.
+That's why NASA's New Horizons flew to Pluto on nuclear power (a radioisotope thermoelectric generator, RTG) instead of solar panels. Juno, the first solar-powered spacecraft designed to work as far out as Jupiter, needs three 9-meter solar arrays: about 14 kW at Earth's distance, only about 500 W at Jupiter.
+
+About the numbers: an idealized panel whose output follows the sunlight (real solar cells are built and behave differently in dim, cold light far from the Sun), at each world's average distance from the Sun.
+About the video: an original animation. The astronauts, the phone, the panel and the light streaks are illustrations (fewer streaks = weaker light). The Sun is drawn smaller at each world as it looks from farther away; planets are not to scale. The spacecraft at the end is a simplified drawing of New Horizons.
+
+Sources:
+NASA NSSDC, Earth Fact Sheet (solar irradiance 1361.0 W/m²): https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+NASA NSSDC, Mars Fact Sheet (solar irradiance 586.2 W/m²): https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html
+NASA NSSDC, Jupiter Fact Sheet (solar irradiance 50.26 W/m²): https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html
+NASA NSSDC, Pluto Fact Sheet (solar irradiance 0.873 W/m²): https://nssdc.gsfc.nasa.gov/planetary/factsheet/plutofact.html
+NASA Science, How NASA Uses and Improves Solar Power (sunlight drops dramatically with distance; at Jupiter, 25 times less light, Juno needs three 30-foot panels for 500 W): https://science.nasa.gov/sun/how-nasa-uses-and-improves-solar-power
+NASA JPL, Juno Spacecraft Breaks Solar Power Distance Record (about 14 kW at Earth distance, about 500 W at Jupiter): https://www.jpl.nasa.gov/news/nasas-juno-spacecraft-breaks-solar-power-distance-record
+NASA Science, Radioisotope Power Systems Missions (New Horizons is powered by a single RTG): https://science.nasa.gov/planetary-science/programs/radioisotope-power-systems/missions
+NASA Science, After 60 Years, Nuclear Power for Spaceflight is Still Tried and True ("No other technology exists to power a mission this far away from the Sun"): https://science.nasa.gov/technology/rps/after-60-years-nuclear-power-for-spaceflight-is-still-tried-and-true
+
+Footage: none; everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #pluto #solarpower #shorts
