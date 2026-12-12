@@ -1,0 +1,26 @@
+Guess before the end: 10 km, 100 km or 300+ km? 👇
+
+Io, one of Jupiter's moons, is the most volcanically active world in the solar system.
+Look up: Jupiter fills the sky. From the side of Io that faces Jupiter, it looks about 37 times wider than our full Moon looks from Earth (about 19.6 degrees across vs 0.53 degrees). And it never moves: Io always shows Jupiter the same face, so Jupiter stays in the same spot in the sky.
+Jupiter's gravity (with timed pulls from the moons Europa and Ganymede) squeezes Io, so its solid surface bulges up and down by as much as 100 meters. Earth's highest ocean tides are about 18 meters.
+That squeezing heats Io inside and melts rock: Io has an estimated 400 volcanoes.
+How high can one blast? In 2007 NASA's New Horizons watched a plume from the volcano Tvashtar rise about 330 km (200 miles) above Io. The space station orbits about 370 to 460 km up.
+
+About the numbers: 37 = Jupiter's apparent width from the point on Io directly under Jupiter, 2 x arcsin(71,492 / 419,978.5 km) = 19.6 degrees, divided by the Moon's average apparent width from Earth, 1,896 arcseconds (0.527 degrees).
+About the video: the Jupiter picture and the Io globe are real photos (Cassini and Galileo). The landscape, the plume, the astronaut and the glows on the Io photo are illustrations (the glows sit on dark volcanic spots in the photo). The rising ground is sped up and the astronaut is not to scale there. In the side view, the plume heights and Io's curve are drawn to scale; the plume's shape is simplified.
+
+Sources:
+NASA Science, Io: Facts (most volcanically active world in the solar system; always points the same side toward Jupiter; surface bulges up and down by as much as 100 meters; Earth's highest tides are 18 meters): https://science.nasa.gov/jupiter/jupiter-moons/io/facts/
+NASA, Juno Mission Uncovers Heart of Jovian Moon's Volcanic Rage (12 Dec 2024) (an estimated 400 volcanoes; Tvashtar plume 200 miles / 330 km above the surface, seen by New Horizons in 2007): https://www.nasa.gov/missions/juno/nasas-juno-mission-uncovers-heart-of-jovian-moons-volcanic-rage
+NASA NSSDC, Jovian Satellite Fact Sheet (Io radius 1,821.5 km; distance from Jupiter 421,800 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html
+NASA NSSDC, Jupiter Fact Sheet (equatorial radius 71,492 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html
+NASA NSSDC, Moon Fact Sheet (apparent diameter 1,896 arcseconds): https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+NASA, International Space Station reference (orbit altitude 370-460 km): https://www.nasa.gov/reference/international-space-station/
+
+Footage: Jupiter image "PIA02873: Cassini's True Color Portrait of Jupiter", NASA/JPL/University of Arizona (public domain): https://images.nasa.gov/details/PIA02873 . Io image "PIA02308: Global image of Io (true color)", Galileo, NASA/JPL/University of Arizona (public domain): https://images.nasa.gov/details/PIA02308 . Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #io #jupiter #shorts

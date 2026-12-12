@@ -1,0 +1,199 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- io-stand (series "What If…?"): what standing on Jupiter's moon Io would be like.
+     NASA Science, Io Facts: most volcanically active world in the solar system; always points the same side toward Jupiter;
+       tidal forces make Io's surface bulge up and down by as much as 100 m (Earth's highest ocean tides: 18 m).
+     NASA (Juno, 12 Dec 2024): an estimated 400 volcanoes; Tvashtar plume 330 km (200 miles) high, seen by New Horizons in 2007.
+     NSSDC Jovian satellite + Jupiter + Moon fact sheets: Io radius 1821.5 km, orbit 421,800 km; Jupiter eq. radius 71,492 km;
+       Moon apparent diameter 1896". From the Io point under Jupiter: 2*asin(71492/419978.5) = 19.6 deg = 37.2 x 0.527 deg.
+     NASA ISS reference: orbit altitude 370-460 km.
+     Pictures: Jupiter = Cassini PIA02873 (NASA/JPL/Univ. of Arizona); Io globe = Galileo PIA02308 (NASA/JPL/Univ. of Arizona).
+     Everything else (landscape, plume particles, astronaut, glows) is drawn. -->
+<script>
+const SPOTS=[[0.642, 0.105, 137], [-0.134, -0.377, 109], [0.256, -0.608, 105], [-0.046, 0.327, 101], [0.126, 0.57, 96], [0.403, 0.57, 91], [0.356, -0.39, 83], [0.465, 0.633, 82], [0.319, 0.059, 76], [0.226, -0.281, 74], [0.595, 0.268, 74], [0.105, -0.331, 71], [-0.646, 0.034, 71], [0.252, -0.327, 68], [0.105, 0.096, 66], [0.721, -0.277, 64], [0.017, -0.256, 64], [0.365, -0.348, 63], [-0.218, -0.239, 62], [0.65, -0.109, 61], [0.512, -0.327, 60], [-0.306, 0.029, 60], [-0.226, -0.361, 59], [0.059, -0.21, 56], [0.449, 0.096, 56], [0.512, -0.168, 55], [0.675, 0.478, 54], [0.226, -0.034, 52], [-0.222, 0.574, 52], [-0.453, 0.675, 50], [-0.273, 0.034, 49], [0.335, -0.314, 48], [-0.541, -0.31, 48], [-0.637, -0.184, 47], [-0.126, 0.44, 47], [0.168, 0.205, 46], [-0.457, 0.39, 43], [-0.344, -0.214, 42], [0.78, 0.335, 42], [-0.39, 0.319, 41], [-0.834, -0.025, 39], [-0.771, 0.096, 39], [0.734, -0.348, 38], [0.243, 0.088, 38], [-0.247, 0.143, 38], [-0.298, 0.453, 38], [-0.344, 0.47, 37], [-0.625, 0.197, 36], [0.361, -0.486, 35], [-0.717, 0.361, 35], [0.017, 0.566, 35], [0.432, -0.423, 34], [-0.231, -0.398, 34], [-0.73, -0.268, 33], [-0.734, -0.05, 33], [0.813, -0.05, 33], [-0.457, -0.113, 32], [-0.218, 0.319, 32], [0.528, -0.52, 31], [-0.046, -0.516, 31], [-0.319, -0.457, 31], [-0.457, 0.004, 31], [-0.78, -0.109, 30], [0.038, -0.092, 30], [-0.738, 0.252, 30], [0.222, 0.725, 30], [0.528, -0.658, 29], [-0.193, -0.532, 29]];
+// ---------- Astronaut (front view). cx,cy = hip centre; u = unit (figure ~8.6u tall); arm = angle from straight down (rad);
+// wing 0..1 = how much of the wing is on; legs = running phase amplitude; heat = suit heater glow ----------
+function astro(cx,cy,u,arm,wing,run,ph,heat){x.save();x.translate(cx,cy);
+ const lift=run*Math.sin(ph)*0.35*u;
+ // wings (behind the arms)
+ if(wing>0.01){for(const s of [-1,1]){x.save();x.scale(s,1);x.globalAlpha=wing;
+   const sh=[1.05*u,-2.9*u],a=arm,ex=sh[0]+Math.sin(a)*3.2*u,ey=sh[1]+Math.cos(a)*3.2*u,tx=sh[0]+Math.sin(a)*5.1*u,ty=sh[1]+Math.cos(a)*5.1*u;
+   const g=x.createLinearGradient(0,sh[1],tx,ty);g.addColorStop(0,'rgba(255,170,70,.92)');g.addColorStop(1,'rgba(255,120,40,.85)');x.fillStyle=g;
+   x.beginPath();x.moveTo(sh[0]-0.2*u,sh[1]-0.2*u);x.lineTo(tx,ty);
+   const hx=0.95*u,hy=-0.1*u;for(let k=1;k<=4;k++){const f=k/4,px=lerp(tx,hx,f),py=lerp(ty,hy,f);const mx=lerp(tx,hx,f-0.125)+Math.cos(a)*0.55*u,my=lerp(ty,hy,f-0.125)+0.55*u*Math.sin(a)*0.5+0.4*u;x.quadraticCurveTo(mx,my,px,py)}
+   x.closePath();x.fill();
+   x.strokeStyle='rgba(90,40,10,.75)';x.lineWidth=0.09*u;x.lineCap='round';
+   for(let k=1;k<=4;k++){const f=k/4,px=lerp(tx,hx,f),py=lerp(ty,hy,f);x.beginPath();x.moveTo(lerp(sh[0],tx,0.25+0.75*(1-f)*0.9),lerp(sh[1],ty,0.25+0.75*(1-f)*0.9));x.lineTo(px,py);x.stroke()}
+   x.lineWidth=0.16*u;x.beginPath();x.moveTo(ex,ey);x.lineTo(tx,ty);x.stroke();
+   x.restore()}}
+ // backpack
+ x.fillStyle='#8f949c';x.beginPath();x.roundRect(-1.35*u,-3.3*u,2.7*u,2.9*u,0.4*u);x.fill();
+ // legs
+ for(const s of [-1,1]){const lp=run*Math.sin(ph+(s>0?Math.PI:0));const ly=-Math.max(0,lp)*0.9*u;
+  const g=x.createLinearGradient(s*0.2*u,0,s*1.1*u,0);g.addColorStop(0,'#f4f2ee');g.addColorStop(1,'#bdbcb8');x.fillStyle=g;
+  x.beginPath();x.roundRect(s>0?0.08*u:-1.02*u,-0.2*u+ly*0.3,0.94*u,3.5*u+ly,0.35*u);x.fill();
+  x.fillStyle='#6c6f76';x.beginPath();x.roundRect(s>0?0.0*u:-1.12*u,3.05*u+ly*0.7,1.12*u,0.6*u,0.25*u);x.fill();
+  x.fillStyle='rgba(0,0,0,.12)';x.fillRect(s>0?0.08*u:-1.02*u,1.4*u+ly*0.5,0.94*u,0.12*u)}
+ // torso
+ let g=x.createLinearGradient(-1.2*u,0,1.2*u,0);g.addColorStop(0,'#c4c3bf');g.addColorStop(.35,'#fbfaf7');g.addColorStop(1,'#b5b4b0');x.fillStyle=g;
+ x.beginPath();x.roundRect(-1.15*u,-3.35*u,2.3*u,3.6*u,0.55*u);x.fill();
+ x.fillStyle='#5d6f86';x.beginPath();x.roundRect(-0.6*u,-2.6*u,1.2*u,0.8*u,0.12*u);x.fill();
+ x.fillStyle='#d6463a';x.fillRect(-0.45*u,-2.42*u,0.25*u,0.18*u);x.fillStyle='#e8c14a';x.fillRect(-0.1*u,-2.42*u,0.25*u,0.18*u);x.fillStyle='#4aa3d8';x.fillRect(0.25*u,-2.42*u,0.2*u,0.18*u);
+ x.fillStyle='#9a9994';x.fillRect(-1.15*u,-0.35*u,2.3*u,0.22*u);
+ if(heat>0){x.save();x.globalCompositeOperation='lighter';const hg=x.createRadialGradient(0,-1.6*u,0.2*u,0,-1.6*u,3.4*u);hg.addColorStop(0,'rgba(255,120,40,'+(0.35*heat)+')');hg.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=hg;x.fillRect(-4*u,-5*u,8*u,7*u);x.restore()}
+ // arms
+ for(const s of [-1,1]){x.save();x.scale(s,1);x.translate(1.05*u,-2.9*u);x.rotate(-arm);
+  g=x.createLinearGradient(-0.4*u,0,0.4*u,0);g.addColorStop(0,'#cfcdc9');g.addColorStop(.4,'#fbfaf7');g.addColorStop(1,'#b3b2ae');x.fillStyle=g;
+  x.beginPath();x.roundRect(-0.38*u,-0.2*u,0.76*u,3.0*u,0.36*u);x.fill();
+  x.fillStyle='#e0e0dc';x.beginPath();x.arc(0,3.05*u,0.42*u,0,7);x.fill();x.fillStyle='#7d8088';x.fillRect(-0.38*u,2.5*u,0.76*u,0.2*u);x.restore()}
+ // helmet
+ const hy=-4.25*u;g=x.createRadialGradient(-0.35*u,hy-0.4*u,0.1*u,0,hy,1.25*u);g.addColorStop(0,'#ffffff');g.addColorStop(.7,'#e4e3df');g.addColorStop(1,'#a9a8a4');x.fillStyle=g;
+ x.beginPath();x.arc(0,hy,1.12*u,0,7);x.fill();
+ g=x.createLinearGradient(-0.8*u,hy-0.6*u,0.8*u,hy+0.6*u);g.addColorStop(0,'#ffe9a8');g.addColorStop(.35,'#d79a2a');g.addColorStop(1,'#5a3608');x.fillStyle=g;
+ x.beginPath();x.ellipse(0,hy+0.08*u,0.86*u,0.66*u,0,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-0.35*u,hy-0.2*u,0.28*u,0.13*u,-0.5,0,7);x.fill();
+ x.fillStyle='#c9c8c4';x.fillRect(-0.7*u,hy+0.95*u,1.4*u,0.35*u);
+ x.restore()}
+function shadow(cx,gy,w,al){x.fillStyle='rgba(30,14,4,'+al+')';x.beginPath();x.ellipse(cx,gy,w,w*0.16,0,0,7);x.fill()}
+const W=1080,H=1920,FPS=30,D=36.0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(77);
+const STARS=[];for(let i=0;i<380;i++)STARS.push([R()*W,R()*H,R(),R()]);
+const PATCH=[];for(let i=0;i<190;i++)PATCH.push([R()*3-1.5,R(),R(),R(),Math.floor(R()*6)]);PATCH.sort((a,b)=>a[1]-b[1]);
+const PCOL=['rgba(240,238,215,.35)','rgba(165,70,30,.32)','rgba(40,25,15,.45)','rgba(215,140,50,.3)','rgba(170,170,80,.3)','rgba(250,245,225,.28)'];
+const PART=[];for(let i=0;i<3200;i++)PART.push([R(),R(),R(),R()]);
+const MESA=[[90,60,150,40],[300,30,90,25],[640,80,220,55],[930,45,140,35]];
+const IMJ=new Image();IMJ.src='img/jupiter-pia02873.jpg';const IMIO=new Image();IMIO.src='img/io-pia02308.jpg';
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+function stars(t,al){for(const s of STARS){const tw=0.6+0.4*Math.sin(t*1.3+s[3]*20);x.fillStyle='rgba(255,255,255,'+(al*(0.25+0.6*s[2])*tw)+')';x.fillRect(s[0],s[1],1.2+s[2]*1.8,1.2+s[2]*1.8)}}
+function jupiter(cx,cy,r,al){x.save();x.globalAlpha=al;
+ const g=x.createRadialGradient(cx,cy,r*0.95,cx,cy,r*1.12);g.addColorStop(0,'rgba(255,220,170,.22)');g.addColorStop(1,'rgba(255,220,170,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.12,0,7);x.fill();
+ x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(IMJ,cx-r*1.032,cy-r*1.032,r*2.064,r*2.064);x.restore()}
+// umbrella plume: vent (vx,vy), height hp px, half width wp px. Particles fly on parabolas; period PER s (36 / PER is whole so the Short loops)
+const PER=3.0;
+function plume(vx,vy,hp,wp,t,al,sz){if(al<=0)return;x.save();x.globalCompositeOperation='lighter';
+ let g=x.createRadialGradient(vx,vy,4,vx,vy,Math.max(30,hp*0.22));g.addColorStop(0,'rgba(255,170,60,'+(0.75*al)+')');g.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=g;x.beginPath();x.arc(vx,vy,Math.max(30,hp*0.22),0,7);x.fill();
+ for(const p of PART){const tau=((t/PER)+p[0])%1,a=p[1]*2-1,f=0.72+0.28*Math.sqrt(p[2]);
+  const px=vx+a*wp*tau*f,py=vy-hp*f*4*tau*(1-tau);const fade=Math.sin(Math.PI*Math.min(1,tau*1.15));
+  const hot=cl(1-tau*4);const r=sz*(0.8+p[3]*1.6)*(1+tau*0.8);
+  x.fillStyle=hot>0?'rgba(255,'+Math.round(150+80*(1-hot))+','+Math.round(80+150*(1-hot))+','+(0.42*al*fade)+')':'rgba(185,212,255,'+(0.26*al*fade)+')';
+  x.beginPath();x.arc(px,py,r*0.6,0,7);x.fill()}
+ // soft canopy glow
+ g=x.createRadialGradient(vx,vy-hp*0.78,hp*0.05,vx,vy-hp*0.7,hp*0.75);g.addColorStop(0,'rgba(170,200,255,'+(0.16*al)+')');g.addColorStop(1,'rgba(170,200,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(vx,vy-hp*0.6,wp*0.9,hp*0.6,0,0,7);x.fill();
+ x.restore()}
+function ioGround(t,hz){
+ let g=x.createLinearGradient(0,hz,0,H);g.addColorStop(0,'#e9d77e');g.addColorStop(.25,'#d4ba5a');g.addColorStop(1,'#8c6f28');x.fillStyle=g;x.fillRect(0,hz,W,H-hz+2);
+ for(const m of MESA){x.fillStyle='#7a5f26';x.beginPath();x.moveTo(m[0]-m[2]*0.6,hz+2);x.lineTo(m[0]-m[2]*0.4,hz-m[1]);x.lineTo(m[0]+m[2]*0.4,hz-m[1]);x.lineTo(m[0]+m[2]*0.6,hz+2);x.closePath();x.fill();
+  x.fillStyle='rgba(255,235,160,.35)';x.fillRect(m[0]-m[2]*0.4,hz-m[1],m[2]*0.8,4)}
+ // far lava lake glow
+ x.save();x.globalCompositeOperation='lighter';g=x.createRadialGradient(170,hz+14,2,170,hz+14,90);g.addColorStop(0,'rgba(255,110,30,'+(0.55+0.15*Math.sin(t*3))+')');g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.fillRect(60,hz-60,220,140);x.restore();
+ x.fillStyle='#2a160c';x.beginPath();x.ellipse(170,hz+14,70,7,0,0,7);x.fill();x.fillStyle='rgba(255,120,40,.8)';for(let i=0;i<5;i++){x.fillRect(120+i*21+(i%2)*6,hz+12+(i%3),14,2)}
+ for(const p of PATCH){const z=p[1],yy=hz+(H-hz)*Math.pow(z,1.7)+4,sc=0.12+z*1.1,xx=540+p[0]*(380+z*900);
+  if(xx<-200||xx>W+200)continue;x.fillStyle=PCOL[p[4]];x.beginPath();x.ellipse(xx,yy,(60+p[2]*180)*sc,(5+p[3]*12)*sc*(0.4+z),0,0,7);x.fill()}}
+function shadowY(cx,gy,w,al){x.fillStyle='rgba(60,40,10,'+al+')';x.beginPath();x.ellipse(cx,gy,w,w*0.16,0,0,7);x.fill()}
+// ---------- the standing view (hook and ending) ----------
+function standView(t,push){x.save();x.translate(540,1000);x.scale(push,push);x.translate(-540,-1000);
+ x.fillStyle='#000';x.fillRect(-100,-100,W+200,H+200);stars(t,1);jupiter(600,690,330,1);const hz=1260;ioGround(t,hz);
+ plume(800,hz+2,720,430,t,1,3.4);
+ shadowY(330,1690,190,0.4);astro(330,1470+Math.sin(t*1.4)*3,62,0.2+0.03*Math.sin(t*1.4),0,0,0,0);
+ x.restore()}
+// ---------- scene 2: look up at Jupiter, 37 full moons across ----------
+const S2=5.2,S3=13.0,S4=19.0,S5=23.0,S6=33.3;
+const M0=8.1,M1=10.6;
+function sJupiter(t){const k=ease((t-S2)/1.5);
+ x.fillStyle='#000';x.fillRect(0,0,W,H);stars(t,1);
+ const cx=lerp(600,540,k),cy=lerp(690,1070,k),r=lerp(330,390,k),hz=lerp(1260,2150,k);
+ jupiter(cx,cy,r,1);if(hz<H){ioGround(t,hz);plume(800,hz+2,720,430,t,1,3.4);shadowY(330,hz+430,190,0.4);astro(330,hz+210,62,0.2,0,0,0,0)}
+ const d=2*r/37.2,n=t<M0?0:Math.min(37,Math.floor(1+36*cl((t-M0)/(M1-M0))));const fade=t>S3-1.6?1-ease((t-(S3-1.6))/0.6):1;
+ for(let i=0;i<n;i++){const mx=cx-r+d*(i+0.5),my=cy;const g=x.createRadialGradient(mx-d*0.15,my-d*0.15,1,mx,my,d/2);g.addColorStop(0,'rgba(245,245,240,'+fade+')');g.addColorStop(1,'rgba(165,165,160,'+fade+')');
+  x.fillStyle='rgba(0,0,0,'+(0.7*fade)+')';x.beginPath();x.arc(mx,my,d/2+2,0,7);x.fill();x.fillStyle=g;x.beginPath();x.arc(mx,my,d/2,0,7);x.fill()}
+ if(t>=M0-0.2&&t<S3-1.0){const a=ease((t-M0+0.2)/0.3)*(t>S3-1.4?1-ease((t-(S3-1.4))/0.4):1),done=t>=M1,pop=done?1+.12*Math.exp(-(t-M1)/.15):1;
+  txt(Math.max(1,n)+' FULL MOONS',540,650,(done?120:110)*pop,done?'#ffd166':'#fff',a);txt('FIT ACROSS JUPITER',540,700,48,'#ffe2b0',a,'Mont');
+  if(n>=1){x.save();x.globalAlpha=a;x.strokeStyle='#ffd166';x.lineWidth=3;x.beginPath();x.arc(cx-r+d/2,cy,d*0.9,0,7);x.stroke();x.restore()}}
+ if(t>=S3-2.0){const a=ease((t-(S3-2.0))/0.4);x.save();x.globalAlpha=a;x.strokeStyle='rgba(255,209,102,.9)';x.lineWidth=5;x.setLineDash([26,18]);x.lineDashOffset=-t*30;x.beginPath();x.arc(cx,cy,r+26,0,7);x.stroke();x.restore();
+  txt('SAME SPOT IN THE SKY',540,700,48,'#ffe2b0',a,'Mont')}}
+// ---------- scene 3: the ground rises and falls ----------
+const TR0=14.6,TR1=17.6,TF0=18.0;
+function rise(t){return t<TF0?ease((t-TR0)/(TR1-TR0)):1-0.55*ease((t-TF0)/1.0)}
+function sTide(t){x.fillStyle='#000';x.fillRect(0,0,W,H);stars(t,1);jupiter(865,880,140,1);
+ const Y0=1300,PX=330,rr=rise(t),top=Y0-rr*PX;
+ // ruler
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=3;x.beginPath();x.moveTo(170,Y0);x.lineTo(170,Y0-PX);x.stroke();
+ for(let m=0;m<=100;m+=10){const yy=Y0-m/100*PX,big=m%50==0;x.beginPath();x.moveTo(170,yy);x.lineTo(big?205:190,yy);x.stroke();if(big)txt(m+' M',118,yy+12,34,'#fff',0.9,'Mont')}
+ x.setLineDash([14,12]);x.strokeStyle='rgba(255,255,255,.5)';x.beginPath();x.moveTo(170,Y0);x.lineTo(W-90,Y0);x.stroke();x.setLineDash([]);
+ // Earth tide bar
+ if(t>15.9){const a=ease((t-15.9)/0.4),bh=0.18*PX*a;x.fillStyle='rgba(80,160,255,.85)';x.fillRect(800,Y0-bh,64,bh);txt('18 M',832,Y0-bh-88,40,'#9fd0ff',a);txt("EARTH'S",832,Y0-bh-50,26,'#9fd0ff',a,'Mont');txt('TIDES',832,Y0-bh-18,26,'#9fd0ff',a,'Mont')}
+ // ground block
+ x.save();x.beginPath();x.moveTo(230,top+10);x.quadraticCurveTo(495,top-14,760,top+10);x.lineTo(760,H);x.lineTo(230,H);x.closePath();x.clip();
+ let g=x.createLinearGradient(0,top,0,top+700);g.addColorStop(0,'#e3cd6c');g.addColorStop(.06,'#b8963e');g.addColorStop(.3,'#6e4f22');g.addColorStop(1,'#3a2610');x.fillStyle=g;x.fillRect(230,top-20,530,H);
+ x.strokeStyle='rgba(30,15,5,.35)';x.lineWidth=3;for(let i=1;i<9;i++){const yy=top+30+i*55;x.beginPath();x.moveTo(230,yy);for(let xx=230;xx<=760;xx+=40)x.lineTo(xx,yy+Math.sin(xx*0.02+i)*6);x.stroke()}
+ x.restore();
+ shadowY(495,top+6,90,0.35);astro(495,top-93,26,0.2,0,0,0,0);
+ // arrows up/down
+ const sp=t<TF0?1:-1,act=(t>TR0&&t<TR1)||(t>TF0&&t<TF0+1.0);if(act){x.save();x.globalAlpha=0.85;x.fillStyle='#ffd166';const ay=top+200;x.beginPath();x.moveTo(495,ay-sp*60);x.lineTo(450,ay);x.lineTo(475,ay);x.lineTo(475,ay+sp*50);x.lineTo(515,ay+sp*50);x.lineTo(515,ay);x.lineTo(540,ay);x.closePath();x.fill();x.restore()}
+ const m=Math.round(100*ease((t-TR0)/(TR1-TR0))),done=t>=TR1,pop=done?1+.12*Math.exp(-(t-TR1)/.15):1;
+ if(t>TR0-0.3){txt((done?'UP TO ':'')+m+' M',540,650,140*pop,done?'#ffd166':'#fff',ease((t-TR0+0.3)/0.3));txt('UP, THEN DOWN',540,710,48,'#ffe2b0',ease((t-TR0+0.3)/0.3),'Mont')}
+ txt('SPED UP. ASTRONAUT NOT TO SCALE.',540,1405,30,'rgba(255,255,255,.75)',1,'Mont')}
+// ---------- scene 4: real Io photo, about 400 volcanoes ----------
+const V0=19.8,V1=21.9;
+function sVolc(t){x.fillStyle='#000';x.fillRect(0,0,W,H);stars(t,1);const k=(t-S4)/(S5-S4),r=lerp(350,380,k),cx=540,cy=1045;
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(IMIO,cx-r*1.005,cy-r*1.005,r*2.01,r*2.01);
+ const sh=x.createRadialGradient(cx-r*0.3,cy-r*0.3,r*0.4,cx,cy,r*1.05);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=sh;x.fillRect(cx-r,cy-r,2*r,2*r);x.restore();
+ const p=cl((t-V0)/(V1-V0)),nShow=Math.floor(p*SPOTS.length);x.save();x.globalCompositeOperation='lighter';
+ for(let i=0;i<nShow;i++){const s=SPOTS[i],age=t-(V0+(i/SPOTS.length)*(V1-V0)),sx=cx+s[0]*r,sy=cy+s[1]*r,gr=4+6*ease(age/0.3)+1.5*Math.sin(t*4+i);
+  const g=x.createRadialGradient(sx,sy,1,sx,sy,gr*1.8);g.addColorStop(0,'rgba(255,215,120,.95)');g.addColorStop(.3,'rgba(255,110,30,.6)');g.addColorStop(1,'rgba(255,60,10,0)');x.fillStyle=g;x.beginPath();x.arc(sx,sy,gr*1.8,0,7);x.fill()}
+ x.restore();
+ const n=Math.round(400*ease(p)),done=t>=V1,pop=done?1+.12*Math.exp(-(t-V1)/.15):1;
+ if(t>V0-0.3){const a=ease((t-V0+0.3)/0.3);txt((done?'ABOUT ':'')+n,540,680,140*pop,done?'#ffd166':'#fff',a);txt('VOLCANOES',540,735,48,'#ffe2b0',a,'Mont')}
+ txt('REAL PHOTO: GALILEO. GLOWS ADDED.',495,1405,30,'rgba(255,255,255,.75)',1,'Mont')}
+// ---------- scene 5: how high? side view with a zooming altitude scale ----------
+const HK=[[24.2,1],[25.9,10],[26.7,100],[27.55,300],[28.3,330]];
+function hkm(t){if(t<=HK[0][0])return HK[0][1];for(let i=1;i<HK.length;i++){if(t<=HK[i][0]){const a=HK[i-1],b=HK[i];let u=(t-a[0])/(b[0]-a[0]);if(i==HK.length-1)u=1-Math.pow(1-u,2);return Math.exp(lerp(Math.log(a[1]),Math.log(b[1]),u))}}return 330}
+const GY=1420,RIO=1821.5;
+function sPlume(t){x.fillStyle='#000';x.fillRect(0,0,W,H);stars(t,1);jupiter(1010,640,400,0.5);
+ const h=hkm(t),s=Math.min(40,590/h),hp=h*s;
+ // altitude grid
+ const steps=[1,2,5,10,20,50,100,200];let st=steps.find(v=>v*s>=150)||200;
+ x.save();for(let v=st;v*s<GY-370;v+=st){const yy=GY-v*s;x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=2;x.setLineDash([10,14]);x.beginPath();x.moveTo(70,yy);x.lineTo(W-150,yy);x.stroke();if(!(t>=30.0&&Math.abs(v*s-400*s)<60))txt(v+' KM',75,yy-10,30,'rgba(255,255,255,.8)',1,'Mont','left')}x.restore();
+ // Io surface: a circle of Io's real radius at this scale
+ const Rp=RIO*s;x.save();x.beginPath();x.arc(540,GY+Rp,Rp,0,7);x.clip();let g=x.createLinearGradient(0,GY-10,0,GY+260);g.addColorStop(0,'#e3cd6c');g.addColorStop(.12,'#b8963e');g.addColorStop(1,'#4a3214');x.fillStyle=g;x.fillRect(0,GY-80,W,H);x.restore();
+ plume(540,GY,hp,hp*1.05,t,1,lerp(2.6,3.4,cl(hp/600)));
+ // counter in the card zone
+ if(t>=24.0){const a=ease((t-24.0)/0.25),done=t>=28.3,pop=done?1+.12*Math.exp(-(t-28.3)/.15):1;txt(Math.round(h)+' KM',540,500,150*pop,done?'#ffd166':'#fff',a);txt('PLUME HEIGHT',540,562,46,'#ffe2b0',a,'Mont')}
+ // guess chips
+ const chA=t<30.0?1:1-ease((t-30.0)/0.4);if(chA>0)chips(t,chA,[h>=10&&t>=25.9,h>=100&&t>=26.7],t>=28.3);
+ // space station orbit line
+ if(t>=30.3){const a=ease((t-30.3)/0.4),yy=GY-400*s;x.save();x.globalAlpha=a;x.strokeStyle='rgba(159,212,255,.95)';x.lineWidth=4;x.setLineDash([22,14]);x.beginPath();x.moveTo(70,yy);x.lineTo(W-150,yy);x.stroke();x.restore();
+  iss(lerp(160,800,cl((t-30.3)/3.2)),yy,a);txt('SPACE STATION',300,yy-24,46,'#9fd4ff',a);txt('ABOUT 400 KM',780,yy-24,46,'#9fd4ff',a)}
+ if(t>=28.3)txt('TVASHTAR VOLCANO, SEEN BY NEW HORIZONS',540,1405,30,'rgba(255,255,255,.8)',ease((t-28.3)/0.3),'Mont')}
+function iss(cx,cy,a){x.save();x.globalAlpha=a;x.translate(cx,cy);x.fillStyle='#d8dde6';x.fillRect(-46,-3,92,6);x.fillStyle='#3a5f9e';for(const s of[-1,1]){x.fillRect(s*30-10,-22,20,16);x.fillRect(s*30-10,6,20,16);x.fillRect(s*46-6,-22,12,16);x.fillRect(s*46-6,6,12,16)}x.fillStyle='#eef1f5';x.fillRect(-10,-7,20,14);x.restore()}
+function chips(t,al,crossed,win){const L=['10 KM','100 KM','300+ KM'],cw=210,gap=22,x0=540-(3*cw+2*gap)/2,yy=640;
+ for(let i=0;i<3;i++){const cx=x0+i*(cw+gap),cr=crossed[i],w=win&&i==2,pop=w?1+.1*Math.exp(-(t-28.3)/.15):1;x.save();x.globalAlpha=al*(cr?0.45:1);
+  x.translate(cx+cw/2,yy);x.scale(pop,pop);x.fillStyle=w?'rgba(40,150,80,.92)':'rgba(10,10,20,.72)';x.strokeStyle=w?'#7dffa8':'rgba(255,255,255,.75)';x.lineWidth=3;x.beginPath();x.roundRect(-cw/2,-44,cw,88,18);x.fill();x.stroke();
+  x.restore();txt(L[i],cx+cw/2,yy+19,54,'#fff',al*(cr?0.45:1));
+  if(cr){x.save();x.globalAlpha=al;x.strokeStyle='#ff5a4a';x.lineWidth=7;x.beginPath();x.moveTo(cx+18,yy+22);x.lineTo(cx+cw-18,yy-22);x.stroke();x.restore()}}}
+// ---------- cards ----------
+const CARDS=[[-1,2.4,'WHAT IF YOU STOOD',"ON JUPITER'S MOON IO?"],[2.4,S2,'GUESS: HOW HIGH','DOES IT BLAST?'],[S2,M0-0.2,'LOOK UP:','JUPITER FILLS THE SKY'],[M0-0.2,S3-2.0,'ABOUT 37 TIMES','WIDER THAN OUR MOON'],[S3-2.0,S3,'AND IT','NEVER MOVES'],
+ [S3,15.0,"JUPITER'S PULL",'SQUEEZES IO'],[15.0,S4,'THE GROUND UNDER YOU','RISES AND FALLS'],[S4,S5,'THE SQUEEZING','MELTS ROCK'],[S5,24.0,'SO HOW HIGH','CAN ONE BLAST?'],
+ [S6,35.0,'WOULD YOU','STAND HERE?'],[35.0,D-0.25,'FOLLOW →','MORE EVERY DAY'],[D-0.25,D+1,'WHAT IF YOU STOOD',"ON JUPITER'S MOON IO?"]];
+function cards(t){let shown=null;for(const c of CARDS){if(t>=c[0]&&t<c[1])shown=c}if(!shown)return;const [a,b,l1,l2]=shown;
+ const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,80,840),fit(l2,80,840));const y0=420;const g=x.createLinearGradient(0,330,0,590);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.5*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,330,W,260);
+ txt(l1,495,y0,sz,'#fff',al);txt(l2,495,y0+sz*1.08,sz,'#ffd166',al)}
+function flash(t,tc){const k=Math.abs(t-tc);if(k<0.22){x.fillStyle='rgba(255,225,170,'+(0.6*(1-k/0.22))+')';x.fillRect(0,0,W,H)}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle='#000';x.fillRect(0,0,W,H);
+ if(t<S2){standView(t,lerp(1,1.045,ease(t/S2)));if(t>=2.4&&t<S2)chips(t,ease((t-2.4)/0.25)*(t>S2-0.25?ease((S2-t)/0.25):1),[false,false],false)}
+ else if(t<S3)sJupiter(t);
+ else if(t<S4)sTide(t);
+ else if(t<S5)sVolc(t);
+ else if(t<S6)sPlume(t);
+ else standView(t,lerp(1.035,1.0,ease((t-S6)/(D-S6))));
+ for(const c of [S3,S4,S5,S6])flash(t,c);
+ cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont'),IMJ.decode(),IMIO.decode()]).then(()=>{window.TEXREADY=true});
+</script>
