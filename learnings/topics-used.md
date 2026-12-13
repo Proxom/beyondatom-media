@@ -97,6 +97,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 80 | 12 Ara 17:00 | What If Betelgeuse Replaced the Sun? 🔴 | betelgeuse size | planlı (Metricool 462096916) |
 | 81 | 13 Ara 17:00 | Same Solar Panel on 4 Worlds: How Long on Pluto? 🔋 | solar power on planets | planlı (Metricool 463635058) |
 | 82 | 14 Ara 17:00 | What If You Stood on Io? 🌋 | io surface conditions | planlı (Metricool 465002330) |
+| 83 | 15 Ara 17:00 | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (yt-0909-1313) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -135,3 +136,4 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - solar power on planets = sunlight strength by distance = solar irradiance = 'charge a phone on every planet' = inverse-square sunlight (Dünya/Mars/Jüpiter/Plüton güneş paneli + New Horizons RTG KULLANILDI; ışığın yolculuk süresi #2 ayrı konu)
 
 - io surface conditions = standing on io = io volcanoes = io plumes = io tidal heating / tidal bulge = 'jupiter in io's sky' (Io: 400 volkan, Tvashtar 330 km, Galileo 2001 500+ km bulut, 100 m zemin kabarması, Io'dan Jüpiter 37 dolunay KULLANILDI; Europa/Ganymede/Callisto ayrı nesne ama 'X'te dursan' serisinde önce kontrol et)
+- balloon lift on planets = helium balloon on planets = buoyancy by air density = 'how big a balloon to lift you' = aerostat on venus/titan/mars (Dünya 5,7 / Titan 3,5 / Venüs 1,5 / Mars 24 m, 100 kg, 'yerçekimi sadeleşir' KULLANILDI; JPL Venüs aerobotu yalnız açıklamada anıldı — ayrı bir 'Venüs bulut balonu' videosu önce kontrol et; paraşüt/skydive ailesi hâlâ ENGELLİ)
