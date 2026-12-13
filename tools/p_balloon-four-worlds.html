@@ -1,0 +1,130 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- balloon-four-worlds (series "same experiment on 4 worlds"): how big a helium balloon lifts the same 100 kg (astronaut + gear)
+     near the surface of Earth, Titan, Venus and Mars. Idealised: weightless envelope, helium at the same temperature and pressure as the air.
+     Lift per m3 = rho_air * (1 - M_He / M_air)  (gravity cancels: buoyancy and weight both scale with g).
+       Earth  rho 1.217, M 28.97 (NSSDC)        -> 1.049 kg/m3 -> V 95.3 m3  -> d 5.67 m
+       Titan  rho ~5.3 (1467 hPa, 93.65 K, Huygens/HASI; Physics Today 2008: 5.3 kg/m3), M ~27.4 -> 4.53 -> 22.1 m3 -> d 3.48 m
+       Venus  rho ~65, M 43.45 (NSSDC)           -> 59.0 -> 1.69 m3 -> d 1.48 m
+       Mars   rho ~0.016 (+/-0.006), M 43.49 (NSSDC) -> 0.0145 -> 6884 m3 -> d 23.6 m (21-28 m over the density range)
+     Everything (balloons, astronauts 1.8 m, distances on the ground) is drawn to one scale in metres; the camera zooms. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=38.3,D=38.5;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// worlds: ground segment [a,b] in metres, astronaut at ax, balloon diameter d (m)
+const WD=[
+ {n:'EARTH',a:0,b:8,ax:4,d:5.67,air:'AIR: 1 (OURS)',sky:['#2d5fa8','#7fb3ea','#cfe6fb'],gr:['#4f7a3a','#2c4a1f'],bc:['#ff5a4e','#b8231b'],dots:0.25},
+ {n:'TITAN',a:8,b:14,ax:11,d:3.48,air:'AIR: 4 TIMES DENSER',sky:['#5a3410','#a8692a','#e3a85e'],gr:['#7a5a3c','#3e2c1c'],bc:['#ff5a4e','#b8231b'],dots:1.0},
+ {n:'VENUS',a:14,b:19,ax:16.5,d:1.48,air:'AIR: 50+ TIMES DENSER',sky:['#4a3412','#946a2a','#d2a856'],gr:['#4a3a2c','#211810'],bc:['#ff5a4e','#b8231b'],dots:3.0},
+ {n:'MARS',a:19,b:47,ax:33,d:23.6,air:'AIR: ABOUT 1% OF OURS',sky:['#6a3a22','#b97a52','#e8b88e'],gr:['#9a4e2c','#5a2a16'],bc:['#ff5a4e','#b8231b'],dots:0.006}];
+const SKYH=40;// metres of sky drawn
+// air particles (world coords), density per m2 ~ air density (illustration)
+const DOTS=WD.map((w,i)=>{const r=rnd(70+i*13),L=[];const n=Math.max(4,Math.round(w.dots*(w.b-w.a)*SKYH));for(let k=0;k<n;k++)L.push([w.a+r()*(w.b-w.a),r()*SKYH,r()*6.28,0.3+r()*0.7]);return L});
+// timeline
+const T_E=5.6,T_T=11.8,T_V=16.3,T_M=21.1,G1=25.1,M5=25.3,M10=25.9,ANS=28.6,T_W=31.9,T_F=37.1;
+// Mars balloon diameter
+function dM(u){if(u<24.6)return 1.5;if(u<M5)return lerp(1.5,5,ease((u-24.6)/(M5-24.6)));if(u<M10)return lerp(5,10,(u-M5)/(M10-M5));
+ if(u<ANS){const p=(u-M10)/(ANS-M10);return lerp(10,23.6,1-Math.pow(1-p,2))}return 23.6}
+function deflate(u){return u>LOOP-0.8?1-ease((u-(LOOP-0.8))/0.7):1}
+function diam(i,u){const df=deflate(u);if(i==3)return Math.max(0.3,dM(u)*df);const p=u<0?0.15:0.15+0.85*ease((u-1.6)/1.4);return Math.max(0.3,WD[i].d*p*df)}
+function lift(i,u){let l;if(i==3){l=0.7*ease((u-ANS)/0.9);if((u>=0&&u<4.6)||(u>=T_M+0.4&&u<24.6))return 0.12*Math.abs(Math.sin(u*4.2))}else l=0.7*ease((u-2.7)/1.3);return Math.max(0,l*deflate(u))+(l>0.05?0.07*Math.sin(u*1.7+i):0)}
+// camera: cx (m), s (px per metre); ground at screen y 1330
+const KEYS=[[0,33,130],[1.9,33,122],[4.4,23.5,20],[4.9,23.5,20.8],[6.0,4,70],[11.4,4,74],[12.4,11,86],[16.0,11,90],[17.0,16.5,112],[20.8,16.5,116],[22.0,33,100],[24.6,33,100]];
+const lg=Math.log;
+function cam(u){if(u<0)u=0;
+ if(u>=24.6){// Mars growth: zoom out so the balloon fits, then the final wide view
+  const top=3.55+dM(u)+lift(3,u)+0.6;let s=Math.min(100,700/top),c=33;
+  if(u>=T_W){const p=ease((u-T_W)/1.1);s=Math.exp(lerp(lg(s),lg(18.5),p));c=lerp(33,23.5,p);s*=1+0.004*Math.max(0,u-T_W-1.1)}
+  return [c,s]}
+ for(let k=0;k<KEYS.length-1;k++){const [t0,c0,s0]=KEYS[k],[t1,c1,s1]=KEYS[k+1];if(u>=t0&&u<t1){const p=ease((u-t0)/(t1-t0));return [lerp(c0,c1,p),Math.exp(lerp(lg(s0),lg(s1),p))]}}
+ const k=KEYS[KEYS.length-1];return [k[1],k[2]]}
+let CX=0,S=1;const GY=1330;
+const SX=wx=>495+(wx-CX)*S,SY=wy=>GY-wy*S;
+function world(i,u){const w=WD[i];let x0=SX(w.a),x1=SX(w.b);if(i==0)x0=Math.min(x0,-10);if(i==3)x1=Math.max(x1,W+10);if(x1<-5||x0>W+5)return;
+ x.save();x.beginPath();x.rect(x0,0,x1-x0,H);x.clip();
+ const g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,w.sky[0]);g.addColorStop(.6,w.sky[1]);g.addColorStop(1,w.sky[2]);x.fillStyle=g;x.fillRect(x0,0,x1-x0,GY);
+ // haze band near the horizon
+ const hz=x.createLinearGradient(0,GY-260,0,GY);hz.addColorStop(0,'rgba(255,255,255,0)');hz.addColorStop(1,'rgba(255,245,230,.18)');x.fillStyle=hz;x.fillRect(x0,GY-260,x1-x0,260);
+ // distant hills (illustration)
+ const hr=rnd(400+i);x.fillStyle='rgba(0,0,0,.16)';x.beginPath();x.moveTo(x0,GY);for(let k=0;k<=24;k++){const wx=w.a+(w.b-w.a)*k/24;x.lineTo(SX(wx),GY-(0.4+0.9*hr())*S*0.8)}x.lineTo(x1,GY);x.fill();
+ // air particles
+ for(const [px,py,ph,sz] of DOTS[i]){const xx=SX(px+0.25*Math.sin(u*0.6+ph)),yy=SY(py+0.2*Math.cos(u*0.5+ph*1.3));if(xx<x0-4||xx>x1+4||yy<-4||yy>GY)continue;
+  x.fillStyle='rgba(255,255,255,'+(0.22+0.25*sz)+')';x.beginPath();x.arc(xx,yy,2+2.2*sz,0,7);x.fill()}
+ // ground
+ const gg=x.createLinearGradient(0,GY,0,H);gg.addColorStop(0,w.gr[0]);gg.addColorStop(1,w.gr[1]);x.fillStyle=gg;x.fillRect(x0,GY,x1-x0,H-GY);
+ const rr=rnd(900+i*7);for(let k=0;k<Math.round((w.b-w.a)*3);k++){const wx=w.a+rr()*(w.b-w.a),dep=rr();const yy=GY+8+dep*560,rs=(0.05+0.12*rr())*S*(0.5+dep);
+  x.fillStyle='rgba(0,0,0,'+(0.18+0.15*rr())+')';x.beginPath();x.ellipse(SX(wx),yy,rs*1.6,rs*0.6,0,0,7);x.fill()}
+ x.restore();
+ // divider
+ if(i>0){const xd=SX(w.a);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(xd-2,0,4,H)}}
+function astronaut(wx,wy,u,i,armsUp){const px=SX(wx),py=SY(wy),k=S/100;// drawn 180 units tall = 1.8 m
+ x.save();x.translate(px,py);x.scale(k,k);x.lineCap='round';
+ x.strokeStyle='#d8dce2';x.lineWidth=22;x.beginPath();x.moveTo(-12,-82);x.lineTo(-16,-4);x.moveTo(12,-82);x.lineTo(16,-4);x.stroke();
+ x.fillStyle='#9aa0aa';x.beginPath();x.roundRect(-24,-10,20,10,4);x.roundRect(4,-10,20,10,4);x.fill();
+ x.fillStyle='#c4c9d1';x.beginPath();x.roundRect(-30,-150,60,66,10);x.fill();// backpack
+ x.fillStyle='#eef0f3';x.beginPath();x.roundRect(-26,-146,52,74,18);x.fill();
+ x.fillStyle='#3a76c4';x.fillRect(-18,-128,16,10);
+ x.strokeStyle='#eef0f3';x.lineWidth=17;x.beginPath();
+ if(armsUp){x.moveTo(-18,-138);x.lineTo(-6,-196);x.moveTo(18,-138);x.lineTo(6,-196)}else{x.moveTo(-22,-136);x.lineTo(-30,-92);x.moveTo(22,-136);x.lineTo(30,-92)}x.stroke();
+ x.fillStyle='#f4f5f7';x.beginPath();x.arc(0,-162,24,0,7);x.fill();
+ const gv=x.createLinearGradient(-18,-176,18,-150);gv.addColorStop(0,'#ffcf6b');gv.addColorStop(1,'#7a4a10');x.fillStyle=gv;x.beginPath();x.ellipse(4,-161,17,13,0,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-2,-166,5,3,-.5,0,7);x.fill();x.restore()}
+function balloon(i,u){const w=WD[i],d=diam(i,u),l=lift(i,u);const sway=0.06*Math.sin(u*0.9+i*1.7)*Math.min(1,d/3);
+ const hx=w.ax,hy=l+2.0,bx=w.ax+sway*d,by=l+3.55+d/2,r=d/2;
+ // rope
+ x.strokeStyle='rgba(240,240,240,.9)';x.lineWidth=Math.max(2,0.03*S);x.beginPath();x.moveTo(SX(hx),SY(hy));x.quadraticCurveTo(SX(hx+sway*d*0.3),SY(hy+0.9),SX(bx),SY(by-r+0.02));x.stroke();
+ const cx=SX(bx),cy=SY(by),R=r*S;
+ const g=x.createRadialGradient(cx-R*.38,cy-R*.42,R*.05,cx,cy,R*1.02);g.addColorStop(0,'#ffd2c8');g.addColorStop(.25,w.bc[0]);g.addColorStop(1,w.bc[1]);
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+ x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=Math.max(1.5,R*0.02);
+ for(const f of [-.6,-.2,.2,.6]){x.beginPath();x.ellipse(cx,cy,R*Math.abs(f)*1.05,R,0,0,7);x.stroke()}x.restore();
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(cx-R*.42,cy-R*.45,R*.16,R*.09,-.6,0,7);x.fill();
+ x.fillStyle=w.bc[1];x.beginPath();x.moveTo(cx-R*0.08-2,cy+R-1);x.lineTo(cx+R*0.08+2,cy+R-1);x.lineTo(cx,cy+R+Math.max(5,R*0.08));x.fill();
+ astronaut(w.ax,l,u,i,true);return {cx,cy,R,d}}
+function dimArrow(cx,cy,R,label,al,col){if(al<=0.01||R<6)return;x.save();x.globalAlpha=al;x.strokeStyle=col||'#fff';x.fillStyle=col||'#fff';x.lineWidth=5;
+ const a=cx-R*al,b=cx+R*al;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;x.beginPath();x.moveTo(a,cy);x.lineTo(b,cy);x.stroke();
+ for(const [p,dx] of [[a,1],[b,-1]]){x.beginPath();x.moveTo(p,cy);x.lineTo(p+dx*16,cy-10);x.lineTo(p+dx*16,cy+10);x.closePath();x.fill()}x.restore();
+ const sz=Math.min(64,Math.max(40,R*0.32));x.font=sz+'px Anton';const hw=x.measureText(label).width/2+4;let lx=cl(cx,62+hw,928-hw);txt(label,lx,cy-14,sz,col||'#fff',al)}
+function qBadge(u,b){// "?" on the small Mars balloon until the Mars close-up
+ const a=u<T_M?1:1-ease((u-T_M)/0.5);if(a<=0.01)return;const cx=b.cx,cy=b.cy,R=Math.max(26,b.R*1.3)*(1+0.05*Math.sin(u*5));
+ x.save();x.globalAlpha=a;x.fillStyle='rgba(20,14,10,.72)';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.strokeStyle='#ffd166';x.lineWidth=5;x.stroke();x.restore();
+ x.font=(R*1.15)+'px Anton';const qw=x.measureText('?').width/2;if(cx-qw>62&&cx+qw<928)txt('?',cx,cy+R*0.42,R*1.15,'#ffd166',a)}
+function labels(u){for(let i=0;i<4;i++){const w=WD[i],cx=SX(w.ax);const big=S>40;const s1=big?46:40;x.font=s1+'px Anton';const hw=x.measureText(w.n).width/2;
+ if(cx-hw<62||cx+hw>928)continue;txt(w.n,cx,1394,s1,'#fff',1);
+ if(big){x.font='26px Mont';const h2=x.measureText(w.air).width/2;if(cx-h2>=62&&cx+h2<=928)txt(w.air,cx,1434,26,'#ffd166',1,'Mont')}}}
+function chips(u){const on=(u>=0.6&&u<5.5)||(u>=G1-0.3&&u<ANS+1.0);if(!on)return;
+ const a=u<5.5?Math.min(ease((u-0.6)/.3),ease((5.5-u)/.3)):Math.min(ease((u-G1+0.3)/.3),ease((ANS+1.0-u)/.3));
+ const L=[['5 M',255,5],['10 M',495,10],['20+ M',735,20]];const d=dM(u);
+ for(let k=0;k<3;k++){const [s,cx,v]=L[k];const ai=a*(u<5.5?ease((u-0.7-k*0.35)/.25):1);if(ai<=0.01)continue;
+  const out=u>=G1&&k<2&&d>v+0.3,win=k==2&&u>=ANS;
+  x.save();x.globalAlpha=ai*(out?0.4:1);x.fillStyle=win?'#1f9d55':'rgba(20,24,32,.86)';x.beginPath();x.roundRect(cx-110,592,220,90,22);x.fill();x.strokeStyle=win?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=7;x.beginPath();x.moveTo(cx-88,637);x.lineTo(cx+88,637);x.stroke()}x.restore();
+  txt(s,cx,658,56,'#fff',ai*(out?0.5:1))}}
+const CARDS=[[-1,T_E,'HOW BIG A BALLOON','TO LIFT YOU ON MARS?'],[T_E,10.3,'EARTH: YOU + GEAR','100 KG'],[10.3,T_T,'EARTH:','5.7 M WIDE'],
+ [T_T,15.2,'TITAN: COLD, DENSE AIR','4 TIMES DENSER'],[15.2,T_V,'TITAN:','3.5 M WIDE'],[T_V,19.7,'VENUS: THICK AIR','50+ TIMES DENSER'],[19.7,T_M,'VENUS:','JUST 1.5 M!'],
+ [T_M,G1,'MARS: THIN AIR','ABOUT 1% OF OURS'],[G1,ANS,'MARS: GUESS!',''],[ANS,T_W,'MARS: ABOUT 24 M!','13 TIMES YOUR HEIGHT'],
+ [T_W,T_F,'WEAK GRAVITY DOESN\'T HELP','ONLY THE AIR COUNTS'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'HOW BIG A BALLOON','TO LIFT YOU ON MARS?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,84,860),l2?fit(l2,84,860):84);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,300);
+ txt(l1,495,436,sz,'#fff',al);if(l2)txt(l2,495,436+sz*1.1,sz,'#ffd166',al)}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ [CX,S]=cam(u);x.fillStyle='#000';x.fillRect(0,0,W,H);
+ for(let i=0;i<4;i++)world(i,u);
+ const B=[];for(let i=0;i<4;i++)B.push(balloon(i,u));
+ qBadge(u,B[3]);
+ // measuring arrows in each close-up
+ const M=[[0,T_E+0.6,10.3,T_T],[1,T_T+0.6,15.2,T_V],[2,T_V+0.6,19.7,T_M]];
+ for(const [i,a0,a1,a2] of M){if(u<a0||u>=a2+0.3)continue;const p=cl((u-a0)/(a1-a0));const al=Math.min(ease((u-a0)/.3),ease((a2+0.3-u)/.3));
+  const v=WD[i].d*ease(p);dimArrow(B[i].cx,B[i].cy,B[i].R,v.toFixed(1)+' M',al*1,p>=1?'#7dffa8':'#fff')}
+ if(u>=24.4&&u<T_W+0.6){const al=Math.min(ease((u-24.4)/.3),ease((T_W+0.6-u)/.4));const d=dM(u);dimArrow(B[3].cx,B[3].cy,B[3].R,(u>=ANS?'24':d.toFixed(d<10?1:0))+' M',al,u>=ANS?'#7dffa8':'#fff')}
+ labels(u);
+ txt('ALL SIZES TO SCALE · SAME 100 KG · HELIUM',495,356,24,'rgba(255,255,255,.85)',1,'Mont');
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>
