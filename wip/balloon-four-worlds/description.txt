@@ -2,13 +2,13 @@ Guess before the end: 5 m, 10 m or 20+ m? 👇
 
 How big a helium balloon would it take to lift the same 100 kg (an astronaut plus gear) on four worlds? Imagine it near the surface of each one.
 Earth: air density 1.217 kg/m³. A balloon about 5.7 m wide.
-Titan (Saturn's biggest moon): cold air about 4 times denser than ours (about 5.3 kg/m³). About 3.5 m.
+Titan (Saturn's biggest moon): cold air about 4 times denser than ours (about 5.2-5.3 kg/m³). About 3.5 m.
 Venus: air over 50 times denser (about 65 kg/m³). Only about 1.5 m. (Its surface is 464 °C under 92 bar, so you would need a very special suit!)
 Mars: air only about 1 % as dense as ours (about 0.016 kg/m³). About 24 m wide: 13 times your height.
 Why gravity doesn't matter: the lift is the weight of the air the balloon pushes aside, minus the weight of the helium. Weaker gravity makes that lift smaller by exactly as much as it makes you lighter, so only the air's density (and what it is made of) counts.
 Real life: NASA's JPL test-flew a prototype balloon robot (aerobot) for the clouds of Venus in Nevada in 2022; a full-size one would float 52 to 62 km above the Venus surface.
 
-About the numbers: lift per cubic meter = air density x (1 - 4.003 / the air's mean molecular weight), with the helium at the same temperature and pressure as the air, and a weightless balloon skin (real balloons weigh something, so they would need to be bigger). Earth 1.049 kg per m³ -> 95 m³; Titan 4.53 -> 22 m³; Venus 59.0 -> 1.7 m³; Mars 0.0145 -> about 6,900 m³. Mars's surface air density varies (NASA gives 0.016 ± 0.006 kg/m³), so the Mars balloon could be anywhere from about 21 to 28 m wide. Titan's density comes from Huygens' surface measurement (1,467 hPa, 93.65 K).
+About the numbers: lift per cubic meter = air density x (1 - 4.003 / the air's mean molecular weight), with the helium at the same temperature and pressure as the air, and a weightless balloon skin (real balloons weigh something, so they would need to be bigger). Earth 1.049 kg per m³ -> 95 m³; Titan 4.53 -> 22 m³; Venus 59.0 -> 1.7 m³; Mars 0.0145 -> about 6,900 m³. Mars's surface air density varies (NASA gives 0.016 ± 0.006 kg/m³), so the Mars balloon could be anywhere from about 21 to 28 m wide. Titan's density: about 5.2 kg/m³ from Huygens' surface measurement (1,467 hPa, 93.65 K) with the ideal gas law, 5.3 kg/m³ in Physics Today; both give a 3.5 m balloon.
 About the video: an original animation. The balloons, astronauts (1.8 m) and ground are all drawn to the same scale; the landscapes, skies and air dots are illustrations (more dots = denser air).
 
 Sources:

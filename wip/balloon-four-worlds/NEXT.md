@@ -9,3 +9,6 @@ Mix: mix-vo.py vo bed.wav mix0.wav 38.5 l1=0.15 l2=5.6 l3=11.8 l4=16.3 l5=21.2 l
 Encode: libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 38.5 s; -15.4 LUFS, -3.8 dBTP; HF (>4 kHz) 20.8 dB below; first/last YAVG 109.5/109.5; text zones {}; spelling clean (names/URLs only).
+## Review r1 (fresh subagent): avg 7.5 (hook 7, visual 7, clarity 8, payoff 8); no fact errors (all NSSDC/ESA/JPL values and diameters recomputed). Fixed anyway (v2): size labels sweep in 0.6 s (no "1.7 M" on a full 5.7 m balloon); guess chips from frame 0 (hook camera 115 px/m so chips clear the "?"); final wide shot shows 5.7 / 3.5 / 1.5 / 24 M under the names; card "VENUS SURFACE: THICK AIR"; description Titan density "about 5.2-5.3 kg/m³".
+## Gate v2
+1080x1920, 30 fps, CRF 18, AAC 192k, 38.5 s; -15.4 LUFS, -3.8 dBTP; HF 20.8 dB below; first/last YAVG 109.0/109.0; text zones {}; spelling clean. media/balloon-four-worlds/.
