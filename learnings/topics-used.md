@@ -97,7 +97,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 80 | 12 Ara 17:00 | What If Betelgeuse Replaced the Sun? 🔴 | betelgeuse size | planlı (Metricool 462096916) |
 | 81 | 13 Ara 17:00 | Same Solar Panel on 4 Worlds: How Long on Pluto? 🔋 | solar power on planets | planlı (Metricool 463635058) |
 | 82 | 14 Ara 17:00 | What If You Stood on Io? 🌋 | io surface conditions | planlı (Metricool 465002330) |
-| 83 | 15 Ara 17:00 | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (yt-0909-1313) |
+| 83 | 15 Ara 17:00 | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (Metricool 466040248) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
