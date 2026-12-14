@@ -1,0 +1,25 @@
+TITLE: Would You Get Sick in Space? 🤢
+
+Guess before the end: hours, days or weeks? 👇
+
+Space motion sickness is real. NASA says nearly 70% of astronauts and cosmonauts feel it to some degree in their first several days of flight (other counts are lower: in Space Shuttle medical debriefs, about 150 of 317 crew members reported symptoms).
+Why? Deep in your inner ear, the otolith organs hold tiny crystals on a soft gel above sensitive hair cells. Gravity pulls on the crystals, the hairs bend, and your brain knows which way is down.
+In orbit, you and the crystals fall together. Weightless, they no longer tell your brain where down is. Your eyes see a floor, your inner ear disagrees, and that mismatch (sensory conflict) can cause nausea and vomiting.
+How long? A bout usually lasts 2 to 3 days, while the brain adapts.
+And back on Earth: in one study, 27% of Russian cosmonauts had a similar "readaptation" sickness after landing.
+
+About the video: an original animation. The astronaut, the module and the inner-ear close-up are simplified illustrations (crystals, gel and hair cells are not to scale, and the tilt is exaggerated).
+
+Sources:
+NASA NTRS, Space adaptation syndrome: multiple etiological factors and individual differences (nearly 70% affected in the first several days): https://ntrs.nasa.gov/citations/20040089364
+NASA NTRS, Space Motion Sickness: Analysis of Medical Debriefs Data (Shuttle STS-1 to STS-94: about 40% of crew; about 150 of 317 crew members had symptoms): https://ntrs.nasa.gov/citations/20110020471
+University of Colorado Boulder, With space travel comes motion sickness (60-80% of space travelers; a bout typically lasts 2-3 days; 86% reported vomiting; 27% of cosmonauts had readaptation syndrome; the brain expects gravity's downward tug): https://www.colorado.edu/today/2024/02/27/space-travel-comes-motion-sickness-these-engineers-want-help
+NASA NTRS, The vestibular system (otolith organs sense linear acceleration and changes in the direction of gravity on the head): https://ntrs.nasa.gov/citations/19760005595
+
+Footage: none; everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #astronaut #iss #shorts

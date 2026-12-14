@@ -1,0 +1,146 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- space-sick (series "Your Body in Space"): space motion sickness (space adaptation syndrome).
+     NASA NTRS 20040089364 (Space adaptation syndrome: multiple etiological factors): nearly 70% of all astronauts and cosmonauts are affected to some degree during their first several days of flight.
+     NASA NTRS 20110020471 (Shuttle medical debriefs STS-1..94): SMS the most common ailment in early flight days, ~40% of crewmembers; ~150 of 317 crewmembers had symptoms.
+     CU Boulder Today (27 Feb 2024): 60-80% of space travelers; a bout typically lasts 2-3 days; 86% reported vomiting (1980s survey); 27% of Russian cosmonauts had "readaptation syndrome" on return.
+     NASA NTRS 19760005595 (Apollo-era vestibular chapter): the otolith organs sense linear acceleration and changes in the direction of gravity on the head; in weightlessness they are unloaded.
+     Drawing: the astronaut, the module, the inner-ear close-up (crystals = otoconia on a gel, hair cells below) and the bubbles are simplified illustrations; the tilt shear is exaggerated. -->
+<script>
+const W=1080,H=1920,FPS=30,D=39.8,LOOP=39.6;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(417);const CRY=[];for(let i=0;i<70;i++)CRY.push([R()*2-1,R(),R(),R()]);const ST=[];for(let i=0;i<150;i++)ST.push([R()*W,R()*H,R()*1.8+0.4,R()]);
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const win=(u,a,b,fi=.35,fo=.35)=>u>=a&&u<b?Math.min(ease((u-a)/fi),ease((b-u)/fo)):0;
+// ---------- ISS module interior (rotates slowly: no up or down) ----------
+function module(u,rot,hiFloor){x.save();x.translate(540,1000);x.rotate(rot);x.scale(1.45,1.45);x.translate(-540,-1000);
+ let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#6f7782');g.addColorStop(.5,'#c3c9d1');g.addColorStop(1,'#6a727d');x.fillStyle=g;x.fillRect(-200,-200,W+400,H+400);
+ const off=(u*12)%180;x.strokeStyle='rgba(55,62,72,.55)';x.lineWidth=4;
+ for(let y=-360;y<H+360;y+=180){x.strokeRect(20,y+off,210,150);x.strokeRect(850,y+off+50,210,150)}
+ x.fillStyle='rgba(40,46,56,.4)';for(let y=-360;y<H+360;y+=180){x.fillRect(45,y+off+55,160,14);x.fillRect(875,y+off+105,160,14)}
+ // cables + handrails
+ x.strokeStyle='#e8c33a';x.lineWidth=16;x.lineCap='round';for(let y=-360;y<H+360;y+=360){x.beginPath();x.moveTo(260,y+off+40);x.lineTo(260,y+off+200);x.stroke();x.beginPath();x.moveTo(820,y+off+220);x.lineTo(820,y+off+380);x.stroke()}
+ // the "floor": a blue deck panel at the bottom of the module, labelled in the mismatch part
+ x.fillStyle='#3e5f8f';x.fillRect(-200,1470,W+400,700);x.fillStyle='#2b4570';for(let i=-4;i<14;i++)x.fillRect(i*110+(off*0.5)%110,1490,70,22);
+ if(hiFloor>0.01){x.save();x.globalAlpha=hiFloor*(0.55+0.35*Math.sin(u*6));x.strokeStyle='#8dffb8';x.lineWidth=14;x.strokeRect(-150,1475,W+300,40);x.restore()}
+ x.restore();x.save();x.globalAlpha=.42;x.fillStyle='#000';x.fillRect(0,0,W,H);x.restore()}
+// ---------- astronaut (sick = 0..1 green face) ----------
+function astronaut(u,px,py,sc,rot,sick,stand){x.save();x.translate(px,py);x.scale(sc,sc);x.rotate(rot);
+ x.strokeStyle='#e8b896';x.lineWidth=34;x.lineCap='round';
+ const lg=stand?[[-40,140,-60,330],[40,140,60,330]]:[[-40,140,-110,300],[40,140,70,320]];
+ for(const l of lg){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.stroke()}
+ x.fillStyle='#1b1f26';for(const l of lg){x.beginPath();x.ellipse(l[2]+(stand?(l[2]<0?-10:10):0),l[3]+6,36,18,0,0,7);x.fill()}
+ x.fillStyle='#2c3e66';x.beginPath();x.roundRect(-70,90,140,90,18);x.fill();
+ x.fillStyle='#1e2f57';x.beginPath();x.roundRect(-85,-120,170,230,40);x.fill();x.fillStyle='#e8c33a';x.fillRect(-60,-70,40,10);
+ x.strokeStyle='#1e2f57';x.lineWidth=36;
+ if(stand){x.beginPath();x.moveTo(-70,-90);x.lineTo(-150,30);x.stroke();x.beginPath();x.moveTo(70,-90);x.lineTo(150,30);x.stroke()}
+ else if(sick>0.5){x.beginPath();x.moveTo(-70,-90);x.lineTo(-40,-150);x.stroke();x.beginPath();x.moveTo(70,-90);x.lineTo(110,-40);x.stroke()}// hand on mouth + belly
+ else{x.beginPath();x.moveTo(-70,-90);x.lineTo(-160,-200);x.stroke();x.beginPath();x.moveTo(70,-90);x.lineTo(150,-210);x.stroke()}
+ // head: skin blends to green with sick
+ const r=Math.round(lerp(232,150,sick)),gg=Math.round(lerp(184,196,sick)),b=Math.round(lerp(150,110,sick));
+ x.fillStyle='rgb('+r+','+gg+','+b+')';x.beginPath();x.arc(0,-190,70,0,7);x.fill();x.fillStyle='#3b2a20';x.beginPath();x.arc(0,-205,72,Math.PI*1.05,Math.PI*1.95);x.fill();
+ x.fillStyle='rgb('+r+','+gg+','+b+')';x.beginPath();x.ellipse(-68,-190,13,20,0,0,7);x.fill();// ear (left side of the head)
+ x.strokeStyle='#5b3d2c';x.lineWidth=5;x.fillStyle='#2b1d14';
+ if(sick>0.5){x.lineWidth=6;for(const s of [-1,1]){x.beginPath();x.moveTo(s*24-10,-192);x.lineTo(s*24+10,-186);x.stroke()}// squeezed eyes
+  x.beginPath();x.moveTo(-18,-156);x.quadraticCurveTo(0,-170,18,-156);x.stroke()}
+ else{x.beginPath();x.arc(-24,-188,7,0,7);x.fill();x.beginPath();x.arc(24,-188,7,0,7);x.fill();x.beginPath();x.arc(0,-160,13,0.2,Math.PI-0.2);x.stroke()}
+ if(sick>0.5){x.fillStyle='rgb('+r+','+gg+','+b+')';x.beginPath();x.arc(-40,-152,22,0,7);x.fill()}// hand over mouth
+ // dizzy swirls
+ if(sick>0.05){x.save();x.globalAlpha=x.globalAlpha*cl(sick*1.3);x.strokeStyle='#b8ff9a';x.lineWidth=7;for(let k=0;k<3;k++){const a=u*2.2+k*2.09;x.save();x.translate(Math.cos(a)*120,-250+Math.sin(a)*34);x.beginPath();for(let i=0;i<30;i++){const q=i/29;const rr=4+q*22;const aa=q*9+u*5;i?x.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):x.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr)}x.stroke();x.restore()}x.restore()}
+ x.restore()}
+function astroEar(px,py,sc,rot){const lx=-68,ly=-190;return [px+sc*(lx*Math.cos(rot)-ly*Math.sin(rot)),py+sc*(lx*Math.sin(rot)+ly*Math.cos(rot))]}
+// ---------- inner-ear close-up (otolith organ), drawn in a lens ----------
+// tilt = head tilt (rad); sh = crystal/gel shear (px); orbit = 0..1 (weightless look)
+function otolith(u,cx,cy,Rl,k,tilt,sh,orbit,labels){if(k<=0.01)return;x.save();x.globalAlpha=k;
+ x.beginPath();x.arc(cx,cy,Rl,0,7);x.save();x.clip();
+ let g=x.createRadialGradient(cx,cy,40,cx,cy,Rl);g.addColorStop(0,'#3a1d2c');g.addColorStop(1,'#1a0c16');x.fillStyle=g;x.fillRect(cx-Rl,cy-Rl,2*Rl,2*Rl);
+ const s=Rl/430;x.translate(cx,cy);x.scale(s,s);x.rotate(tilt);
+ // fluid shimmer
+ for(let i=0;i<14;i++){x.fillStyle='rgba(255,200,220,.05)';x.beginPath();x.arc(Math.sin(i*2.1+u*0.3)*300,-260+Math.cos(i*1.3+u*0.2)*80,40+i*3,0,7);x.fill()}
+ // hair cells (base, fixed to the head)
+ for(let i=-7;i<=7;i++){const hx=i*62;g=x.createLinearGradient(0,150,0,460);g.addColorStop(0,'#e88aa6');g.addColorStop(1,'#8a3a58');x.fillStyle=g;x.beginPath();x.roundRect(hx-27,150,54,320,22);x.fill();
+  x.fillStyle='#5a1f3a';x.beginPath();x.arc(hx,330,14,0,7);x.fill();
+  // hair bundle: base at the cell top, tip moves with the gel
+  x.strokeStyle='#ffe3b0';x.lineWidth=5;x.lineCap='round';for(let j=-2;j<=2;j++){const bx=hx+j*7,by=150,tx=bx+sh+Math.sin(u*2+i)*2*orbit,ty=40+Math.abs(j)*10;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx,by-60,tx,ty);x.stroke()}}
+ // gel (moves with the crystals)
+ const fy=-orbit*8*Math.sin(u*1.6);x.save();x.translate(sh,fy);
+ g=x.createLinearGradient(0,-60,0,120);g.addColorStop(0,'rgba(170,220,255,.55)');g.addColorStop(1,'rgba(120,180,240,.3)');x.fillStyle=g;x.beginPath();x.roundRect(-480,-60,960,170,30);x.fill();x.strokeStyle='rgba(200,235,255,.7)';x.lineWidth=4;x.stroke();
+ // crystals (otoconia)
+ for(const c of CRY){const px=c[0]*450,py=-80-c[1]*130+Math.sin(u*1.3+c[3]*9)*3*orbit,sz=14+c[2]*16;x.save();x.translate(px,py);x.rotate(c[3]*3+orbit*Math.sin(u*0.8+c[2]*7)*0.2);
+  x.fillStyle=c[2]>0.5?'#f6fbff':'#d6e9ff';x.beginPath();x.moveTo(0,-sz);x.lineTo(sz*0.55,-sz*0.3);x.lineTo(sz*0.55,sz*0.6);x.lineTo(0,sz);x.lineTo(-sz*0.55,sz*0.6);x.lineTo(-sz*0.55,-sz*0.3);x.closePath();x.fill();
+  x.strokeStyle='rgba(120,160,210,.8)';x.lineWidth=2;x.stroke();x.restore()}
+ x.restore();x.restore();
+ // lens rim
+ x.strokeStyle='#ffd166';x.lineWidth=10;x.beginPath();x.arc(cx,cy,Rl,0,7);x.stroke();
+ if(labels>0.01){const a=k*labels;txt('CRYSTALS',cx,cy-Rl*0.52,58,'#ffffff',a);txt('GEL',cx+Rl*0.62,cy+Rl*0.06,50,'#cfe9ff',a);txt('HAIR CELLS',cx,cy+Rl*0.62,52,'#ffb3c8',a);txt('→ BRAIN',cx,cy+Rl*0.78,44,'#ffb3c8',a)}
+ x.restore()}
+function gravArrow(u,px,py,k,crossed,sc){if(k<=0.01)return;x.save();x.globalAlpha=k;x.translate(px,py);x.scale(sc||1,sc||1);px=0;py=0;const bob=Math.sin(u*3)*8;
+ x.strokeStyle='#ffd166';x.fillStyle='#ffd166';x.lineWidth=22;x.lineCap='round';x.beginPath();x.moveTo(px,py-120+bob);x.lineTo(px,py+60+bob);x.stroke();
+ x.beginPath();x.moveTo(px-46,py+40+bob);x.lineTo(px,py+120+bob);x.lineTo(px+46,py+40+bob);x.closePath();x.fill();
+ if(crossed>0.01){x.globalAlpha=k*crossed;x.strokeStyle='#ff5a5a';x.lineWidth=18;x.beginPath();x.moveTo(px-80,py-110);x.lineTo(px+80,py+110);x.stroke();x.beginPath();x.moveTo(px+80,py-110);x.lineTo(px-80,py+110);x.stroke()}
+ x.restore()}
+// ---------- bubbles for the mismatch ----------
+function bubble(px,py,w,h,k,col,l1,l2,c2){if(k<=0.01)return;x.save();x.globalAlpha=k;x.fillStyle='rgba(12,16,26,.88)';x.beginPath();x.roundRect(px-w/2,py-h/2,w,h,30);x.fill();x.strokeStyle=col;x.lineWidth=7;x.stroke();x.restore();
+ txt(l1,px,py-10,fit(l1,54,w-40),col,k);txt(l2,px,py+60,fit(l2,62,w-40),c2||'#fff',k)}
+function eyeIcon(px,py,k){if(k<=0.01)return;x.save();x.globalAlpha=k;x.fillStyle='#fff';x.beginPath();x.moveTo(px-50,py);x.quadraticCurveTo(px,py-42,px+50,py);x.quadraticCurveTo(px,py+42,px-50,py);x.fill();x.fillStyle='#3d8f95';x.beginPath();x.arc(px,py,20,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(px,py,9,0,7);x.fill();x.restore()}
+function earIcon(px,py,k){if(k<=0.01)return;x.save();x.globalAlpha=k;x.strokeStyle='#ffb3c8';x.lineWidth=12;x.lineCap='round';x.beginPath();x.arc(px,py-8,30,Math.PI*0.95,Math.PI*2.35);x.quadraticCurveTo(px+10,py+40,px-8,py+42);x.stroke();x.restore()}
+// ---------- Earth landing ground ----------
+function earthGround(u,k){if(k<=0.01)return;x.save();x.globalAlpha=k;let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3b78c4');g.addColorStop(.55,'#9fd0f0');g.addColorStop(.56,'#5d8f3e');g.addColorStop(1,'#2f5a22');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<4;i++){const cx=((i*310+u*20)%1400)-160,cy=520+i*70;x.beginPath();x.ellipse(cx,cy,130,40,0,0,7);x.ellipse(cx+80,cy-25,90,40,0,0,7);x.fill()}
+ // capsule in the background
+ x.fillStyle='#d8dde4';x.beginPath();x.moveTo(150,1110);x.lineTo(230,1110);x.lineTo(280,1230);x.lineTo(100,1230);x.closePath();x.fill();x.fillStyle='#3a414c';x.fillRect(100,1226,180,14);
+ x.restore()}
+// ---------- guess chips ----------
+function chips(u){const on=(u<9.0)||(u>=29.0&&u<33.3);if(!on)return;const a0=u<9?-9:29.0,a1=u<9?9.0:33.3;const a=Math.min(ease((u-a0)/.3),ease((a1-u)/.3));const L=[['HOURS',270],['DAYS',540],['WEEKS',810]];
+ for(let i=0;i<3;i++){const [s,cx]=L[i];const ai=a*ease((u-a0-i*0.2)/.25);if(ai<=0.01)continue;const rev=u>=30.9;const w=i==1&&rev,lose=i!=1&&rev;
+  x.save();x.globalAlpha=ai*(lose?0.35:1);x.fillStyle=w?'#1f9d55':'rgba(20,24,32,.85)';x.beginPath();x.roundRect(cx-120,620,240,96,22);x.fill();x.strokeStyle=w?'#8dffb8':'#ffd166';x.lineWidth=5;x.stroke();x.restore();
+  txt(s,cx,688,fit(s,60,210),'#fff',ai*(lose?0.35:1));
+  if(lose){x.save();x.globalAlpha=ai*0.9;x.strokeStyle='#ff5a5a';x.lineWidth=8;x.beginPath();x.moveTo(cx-100,668);x.lineTo(cx+100,668);x.stroke();x.restore()}}}
+const CARDS=[[-1,5.3,'UP TO 7 IN 10 GET SICK','FOR HOW LONG?'],[5.3,9.0,'GUESS NOW:','HOURS, DAYS OR WEEKS?'],[9.0,13.0,'TINY CRYSTALS','IN YOUR INNER EAR'],[13.0,17.5,'GRAVITY PULLS THEM:','YOUR BRAIN KNOWS DOWN'],
+ [17.5,22.5,'IN ORBIT: WEIGHTLESS','NO PULL ON THEM'],[22.5,26.4,'EYES VS. EAR','THEY DISAGREE'],[26.4,29.0,'THAT MISMATCH','CAN MAKE YOU SICK'],[29.0,30.8,'SO,','HOW LONG?'],[30.8,33.3,'USUALLY 2 TO 3 DAYS','UNTIL THE BRAIN ADAPTS'],
+ [33.3,37.1,'BACK ON EARTH:','SOME GET SICK AGAIN'],[37.1,38.5,'WOULD YOU','STILL GO?'],[38.5,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'UP TO 7 IN 10 GET SICK','FOR HOW LONG?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,80,840),fit(l2,80,840));const g=x.createLinearGradient(0,320,0,600);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,320,W,280);
+ txt(l1,495,420,sz,'#fff',al);txt(l2,495,420+sz*1.08,sz,'#ffd166',al)}}
+function bg(u){x.fillStyle='#04070f';x.fillRect(0,0,W,H);for(const s of ST){x.fillStyle='rgba(220,230,255,'+(0.35+0.4*Math.sin(u*1.5+s[3]*9)**2)+')';x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()}
+ let g=x.createRadialGradient(540,3300,1500,540,3300,1700);g.addColorStop(0,'#2a6fc0');g.addColorStop(.93,'#7fc0ff');g.addColorStop(1,'rgba(127,192,255,0)');x.fillStyle=g;x.beginPath();x.arc(540,3300,1700,0,7);x.fill()}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ // phases
+ const lensK=u>=9.0&&u<22.9?Math.min(ease((u-9.0)/.7),ease((22.9-u)/.5)):0;// lens grows from the ear, shrinks back
+ const earthK=win(u,33.2,37.2,.45,.4);
+ const sick=u<9?0.85:u<22.5?0.6:u<29?lerp(0.6,1,ease((u-23)/3)):u<33.3?(u<29.9?1:u<30.9?0.55:0):u<37.2?0.7:0;
+ // module scene (spinning, no up or down); zooms toward the ear when the lens opens
+ if(earthK<0.999){const rot=0.22*Math.sin(u*0.45)+0.05*u*(u<9?1:0);const ap=1+0.06*Math.sin(u*0.4);
+  const zin=u>=8.6&&u<23.4?Math.min(ease((u-8.6)/.8),ease((23.4-u)/.6)):0;
+  const ax=540+Math.sin(u*0.7)*30,ay=1150+Math.sin(u*0.9)*25+130*win(u,22.6,29.2,.6,.6),arot=-0.35+Math.sin(u*0.5)*0.25+(u>=29.8&&u<33.3?ease((u-30.9)/1.2)*Math.PI*2:0),asc=1.72*ap;
+  const ear=astroEar(ax,ay,asc,arot);x.save();const zz=1+2.4*zin;x.translate(ear[0],ear[1]);x.scale(zz,zz);x.translate(-ear[0],-ear[1]);
+  module(u,rot,win(u,22.8,26.4,.4,.4));astronaut(u,ax,ay,asc,arot,sick,false);x.restore();
+  if(u>=17.0&&u<23.0){x.save();x.globalAlpha=win(u,17.0,23.0,.6,.5)*0.85;bg(u);x.restore()}// orbit backdrop behind the lens
+  // the lens: inner-ear close-up
+  const Rl=lerp(30,380,ease((u-9.0)/.7))*(u>=22.4?lerp(1,0.07,ease((u-22.4)/.5)):1);const lx=lerp(ear[0],540,ease((u-9.0)/.7)*(u>=22.4?1-ease((u-22.4)/.5):1)),ly=lerp(ear[1],1030,ease((u-9.0)/.7)*(u>=22.4?1-ease((u-22.4)/.5):1));
+  const tilt=u>=13.3&&u<17.6?0.45*Math.min(ease((u-13.3)/1.0),ease((17.6-u)/0.8)):0;const orbit=ease((u-17.5)/.8);
+  const sh=lerp(0,-62,tilt/0.45)*(1-orbit);
+  otolith(u,lx,ly,Rl,lensK,tilt,sh,orbit,win(u,10.0,13.2,.4,.3));
+  // gravity arrow beside the lens: on Earth it pulls, in orbit it is crossed out
+  gravArrow(u,lx+255,ly-150,lensK*win(u,12.8,22.6,.4,.4),ease((u-17.8)/.5),0.62);
+  if(u>=14.2&&u<17.4){const a=win(u,14.2,17.4,.3,.3)*lensK;txt('HAIRS BEND:',lx-60,ly+Rl*0.58,56,'#ffb3c8',a);txt('DOWN IS THAT WAY',lx-60,ly+Rl*0.75,44,'#fff',a)}
+  if(u>=18.2&&u<22.5){const a=win(u,18.2,22.5,.3,.3)*lensK;txt('NO PULL:',lx-60,ly+Rl*0.58,56,'#ffb3c8',a);txt('WHICH WAY IS DOWN?',lx-60,ly+Rl*0.75,44,'#fff',a)}
+  if(lensK>0.01){txt('SIMPLIFIED, NOT TO SCALE',lx,ly+Rl*0.93,28,'#e0e6f0',lensK*0.8*(Rl>300?1:0))}
+  // mismatch bubbles
+  const bk=win(u,22.9,29.0,.4,.4);
+  if(bk>0.01){bubble(300,700,380,170,bk*ease((u-22.9)/.4),'#8dffb8','EYES:','FLOOR IS DOWN');bubble(770,700,300,170,bk*ease((u-24.6)/.4),'#ffb3c8','EAR:','NO DOWN');
+   eyeIcon(300,592,bk*ease((u-22.9)/.4));earIcon(770,588,bk*ease((u-24.6)/.4));
+   if(u>=25.8){const a=bk*ease((u-25.8)/.3)*(0.6+0.4*Math.sin(u*9));x.save();x.globalAlpha=a;x.strokeStyle='#ff5a5a';x.lineWidth=10;x.beginPath();x.moveTo(490,700);for(let i=1;i<=6;i++)x.lineTo(490+i*21.7,700+(i%2?-26:26));x.stroke();x.restore()}}
+  // day counter in the answer
+  if(u>=29.0&&u<33.3){const a=win(u,29.0,33.3,.3,.3);const d=u<29.9?1:u<30.9?2:3;txt('DAY '+d,540,880,150,d==3?'#8dffb8':'#fff',a);if(u>=30.9)txt('ADAPTED!',540,1390,80,'#8dffb8',a*ease((u-31.2)/.3))}
+ }
+ if(earthK>0.01){earthGround(u,earthK);x.save();x.globalAlpha=earthK;const sw=Math.sin(u*2.4)*0.12;x.translate(470,1350);x.rotate(sw);astronaut(u,0,-340,1.3,0,0.75,true);x.restore();
+  gravArrow(u,800,930,earthK*ease((u-33.6)/.4),0);txt('GRAVITY',800,1130,56,'#ffd166',earthK*ease((u-33.6)/.4))}
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>
