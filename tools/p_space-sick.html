@@ -26,8 +26,8 @@ function module(u,rot,hiFloor){x.save();x.translate(540,1000);x.rotate(rot);x.sc
  // cables + handrails
  x.strokeStyle='#e8c33a';x.lineWidth=16;x.lineCap='round';for(let y=-360;y<H+360;y+=360){x.beginPath();x.moveTo(260,y+off+40);x.lineTo(260,y+off+200);x.stroke();x.beginPath();x.moveTo(820,y+off+220);x.lineTo(820,y+off+380);x.stroke()}
  // the "floor": a blue deck panel at the bottom of the module, labelled in the mismatch part
- x.fillStyle='#3e5f8f';x.fillRect(-200,1470,W+400,700);x.fillStyle='#2b4570';for(let i=-4;i<14;i++)x.fillRect(i*110+(off*0.5)%110,1490,70,22);
- if(hiFloor>0.01){x.save();x.globalAlpha=hiFloor*(0.55+0.35*Math.sin(u*6));x.strokeStyle='#8dffb8';x.lineWidth=14;x.strokeRect(-150,1475,W+300,40);x.restore()}
+ x.fillStyle='#3e5f8f';x.fillRect(-200,1580,W+400,700);x.fillStyle='#2b4570';for(let i=-4;i<14;i++)x.fillRect(i*110+(off*0.5)%110,1600,70,22);
+ if(hiFloor>0.01){x.save();x.globalAlpha=hiFloor*(0.55+0.35*Math.sin(u*6));x.strokeStyle='#8dffb8';x.lineWidth=14;x.strokeRect(-150,1585,W+300,40);x.restore()}
  x.restore();x.save();x.globalAlpha=.42;x.fillStyle='#000';x.fillRect(0,0,W,H);x.restore()}
 // ---------- astronaut (sick = 0..1 green face) ----------
 function astronaut(u,px,py,sc,rot,sick,stand){x.save();x.translate(px,py);x.scale(sc,sc);x.rotate(rot);
@@ -69,9 +69,9 @@ function otolith(u,cx,cy,Rl,k,tilt,sh,orbit,labels){if(k<=0.01)return;x.save();x
   x.strokeStyle='#ffe3b0';x.lineWidth=5;x.lineCap='round';for(let j=-2;j<=2;j++){const bx=hx+j*7,by=150,tx=bx+sh+Math.sin(u*2+i)*2*orbit,ty=40+Math.abs(j)*10;x.beginPath();x.moveTo(bx,by);x.quadraticCurveTo(bx,by-60,tx,ty);x.stroke()}}
  // gel (moves with the crystals)
  const fy=-orbit*8*Math.sin(u*1.6);x.save();x.translate(sh,fy);
- g=x.createLinearGradient(0,-60,0,120);g.addColorStop(0,'rgba(170,220,255,.55)');g.addColorStop(1,'rgba(120,180,240,.3)');x.fillStyle=g;x.beginPath();x.roundRect(-480,-60,960,170,30);x.fill();x.strokeStyle='rgba(200,235,255,.7)';x.lineWidth=4;x.stroke();
+ g=x.createLinearGradient(0,-60,0,120);g.addColorStop(0,'rgba(170,220,255,.55)');g.addColorStop(1,'rgba(120,180,240,.3)');x.fillStyle=g;x.beginPath();x.roundRect(-480,-150,960,260,30);x.fill();x.strokeStyle='rgba(200,235,255,.7)';x.lineWidth=4;x.stroke();
  // crystals (otoconia)
- for(const c of CRY){const px=c[0]*450,py=-80-c[1]*130+Math.sin(u*1.3+c[3]*9)*3*orbit,sz=14+c[2]*16;x.save();x.translate(px,py);x.rotate(c[3]*3+orbit*Math.sin(u*0.8+c[2]*7)*0.2);
+ for(const c of CRY){const px=c[0]*450,py=-68-c[1]*72+Math.sin(u*1.3+c[3]*9)*3*orbit,sz=12+c[2]*12;x.save();x.translate(px,py);x.rotate(c[3]*3+orbit*Math.sin(u*0.8+c[2]*7)*0.2);
   x.fillStyle=c[2]>0.5?'#f6fbff':'#d6e9ff';x.beginPath();x.moveTo(0,-sz);x.lineTo(sz*0.55,-sz*0.3);x.lineTo(sz*0.55,sz*0.6);x.lineTo(0,sz);x.lineTo(-sz*0.55,sz*0.6);x.lineTo(-sz*0.55,-sz*0.3);x.closePath();x.fill();
   x.strokeStyle='rgba(120,160,210,.8)';x.lineWidth=2;x.stroke();x.restore()}
  x.restore();x.restore();
@@ -101,9 +101,9 @@ function chips(u){const on=(u<9.0)||(u>=29.0&&u<33.3);if(!on)return;const a0=u<9
   x.save();x.globalAlpha=ai*(lose?0.35:1);x.fillStyle=w?'#1f9d55':'rgba(20,24,32,.85)';x.beginPath();x.roundRect(cx-120,620,240,96,22);x.fill();x.strokeStyle=w?'#8dffb8':'#ffd166';x.lineWidth=5;x.stroke();x.restore();
   txt(s,cx,688,fit(s,60,210),'#fff',ai*(lose?0.35:1));
   if(lose){x.save();x.globalAlpha=ai*0.9;x.strokeStyle='#ff5a5a';x.lineWidth=8;x.beginPath();x.moveTo(cx-100,668);x.lineTo(cx+100,668);x.stroke();x.restore()}}}
-const CARDS=[[-1,5.3,'UP TO 7 IN 10 GET SICK','FOR HOW LONG?'],[5.3,9.0,'GUESS NOW:','HOURS, DAYS OR WEEKS?'],[9.0,13.0,'TINY CRYSTALS','IN YOUR INNER EAR'],[13.0,17.5,'GRAVITY PULLS THEM:','YOUR BRAIN KNOWS DOWN'],
- [17.5,22.5,'IN ORBIT: WEIGHTLESS','NO PULL ON THEM'],[22.5,26.4,'EYES VS. EAR','THEY DISAGREE'],[26.4,29.0,'THAT MISMATCH','CAN MAKE YOU SICK'],[29.0,30.8,'SO,','HOW LONG?'],[30.8,33.3,'USUALLY 2 TO 3 DAYS','UNTIL THE BRAIN ADAPTS'],
- [33.3,37.1,'BACK ON EARTH:','SOME GET SICK AGAIN'],[37.1,38.5,'WOULD YOU','STILL GO?'],[38.5,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'UP TO 7 IN 10 GET SICK','FOR HOW LONG?']];
+const CARDS=[[-1,5.3,'UP TO 7 IN 10 ASTRONAUTS','GET SICK. HOW LONG?'],[5.3,9.0,'GUESS NOW:','HOURS, DAYS OR WEEKS?'],[9.0,13.0,'TINY CRYSTALS','IN YOUR INNER EAR'],[13.0,17.5,'GRAVITY PULLS THEM:','YOUR BRAIN KNOWS DOWN'],
+ [17.5,22.5,'IN ORBIT: FREE FALL','NOTHING PRESSES DOWN'],[22.5,26.4,'EYES VS. EAR','THEY DISAGREE'],[26.4,29.0,'THAT MISMATCH','CAN MAKE YOU SICK'],[29.0,30.8,'SO,','HOW LONG?'],[30.8,33.3,'USUALLY 2 TO 3 DAYS','UNTIL THE BRAIN ADAPTS'],
+ [33.3,37.1,'BACK ON EARTH:','SOME GET SICK AGAIN'],[37.1,38.5,'WOULD YOU','STILL GO?'],[38.5,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'UP TO 7 IN 10 ASTRONAUTS','GET SICK. HOW LONG?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,80,840),fit(l2,80,840));const g=x.createLinearGradient(0,320,0,600);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,320,W,280);
  txt(l1,495,420,sz,'#fff',al);txt(l2,495,420+sz*1.08,sz,'#ffd166',al)}}
@@ -117,7 +117,7 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D
  // module scene (spinning, no up or down); zooms toward the ear when the lens opens
  if(earthK<0.999){const rot=0.22*Math.sin(u*0.45)+0.05*u*(u<9?1:0);const ap=1+0.06*Math.sin(u*0.4);
   const zin=u>=8.6&&u<23.4?Math.min(ease((u-8.6)/.8),ease((23.4-u)/.6)):0;
-  const ax=540+Math.sin(u*0.7)*30,ay=1150+Math.sin(u*0.9)*25+130*win(u,22.6,29.2,.6,.6),arot=-0.35+Math.sin(u*0.5)*0.25+(u>=29.8&&u<33.3?ease((u-30.9)/1.2)*Math.PI*2:0),asc=1.72*ap;
+  const ax=540+Math.sin(u*0.7)*30,ay=1200+Math.sin(u*0.9)*25+130*win(u,22.6,29.2,.6,.6),arot=-0.35+Math.sin(u*0.5)*0.25+(u>=29.8&&u<33.3?ease((u-30.9)/1.2)*Math.PI*2:0),asc=1.5*ap;
   const ear=astroEar(ax,ay,asc,arot);x.save();const zz=1+2.4*zin;x.translate(ear[0],ear[1]);x.scale(zz,zz);x.translate(-ear[0],-ear[1]);
   module(u,rot,win(u,22.8,26.4,.4,.4));astronaut(u,ax,ay,asc,arot,sick,false);x.restore();
   if(u>=17.0&&u<23.0){x.save();x.globalAlpha=win(u,17.0,23.0,.6,.5)*0.85;bg(u);x.restore()}// orbit backdrop behind the lens
@@ -129,7 +129,7 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D
   // gravity arrow beside the lens: on Earth it pulls, in orbit it is crossed out
   gravArrow(u,lx+255,ly-150,lensK*win(u,12.8,22.6,.4,.4),ease((u-17.8)/.5),0.62);
   if(u>=14.2&&u<17.4){const a=win(u,14.2,17.4,.3,.3)*lensK;txt('HAIRS BEND:',lx-60,ly+Rl*0.58,56,'#ffb3c8',a);txt('DOWN IS THAT WAY',lx-60,ly+Rl*0.75,44,'#fff',a)}
-  if(u>=18.2&&u<22.5){const a=win(u,18.2,22.5,.3,.3)*lensK;txt('NO PULL:',lx-60,ly+Rl*0.58,56,'#ffb3c8',a);txt('WHICH WAY IS DOWN?',lx-60,ly+Rl*0.75,44,'#fff',a)}
+  if(u>=18.2&&u<22.5){const a=win(u,18.2,22.5,.3,.3)*lensK;txt('NOTHING PRESSES:',lx-60,ly+Rl*0.58,56,'#ffb3c8',a);txt('WHICH WAY IS DOWN?',lx-60,ly+Rl*0.75,44,'#fff',a)}
   if(lensK>0.01){txt('SIMPLIFIED, NOT TO SCALE',lx,ly+Rl*0.93,28,'#e0e6f0',lensK*0.8*(Rl>300?1:0))}
   // mismatch bubbles
   const bk=win(u,22.9,29.0,.4,.4);

@@ -5,10 +5,10 @@ L = {
  'l1': "Would you get sick in space? Up to seven in ten astronauts do, in their first days.",
  'l2': "Guess: how long does it last? Hours, days, or weeks?",
  'l3': "Deep in your inner ear, tiny crystals sit on a soft gel. Gravity pulls on them, so your brain always knows which way is down.",
- 'l4': "In orbit, you and the crystals fall together. Weightless, they stop pulling down.",
+ 'l4': "In orbit, you and the crystals fall together. Weightless, they stop pressing on the hairs.",
  'l5': "Your eyes say the floor is down. Your ear says there is no down. That mismatch can make you sick.",
  'l6': "So, how long? Usually two to three days, until your brain adapts.",
- 'l7': "And back on Earth, gravity can make some of them sick again.",
+ 'l7': "And back on Earth, gravity can make some astronauts sick again.",
  'l8': "Would you still go?",
 }
 for n, s in L.items():

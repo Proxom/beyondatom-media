@@ -9,3 +9,7 @@ Mix: mix-vo.py vo bed.wav mix0.wav 39.8 l1=0.15 l2=5.4 l3=9.0 l4=17.6 l5=22.6 l6
 Encode: libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 39.8 s; -15.4 LUFS, -3.8 dBTP; HF (>4 kHz) 21.9 dB below; first/last mean luma 88.7/88.8; text zones {}; spelling clean.
+## Review r1 (fresh subagent): avg 6.75 (hook 6, visual 7, clarity 7, payoff 7); no wrong numbers. Misleading: "NO PULL ON THEM" (gravity still ~90 % in orbit; free fall) and crystals drawn loose above the gel (BPPV look). Fixed once (v2): cards "IN ORBIT: FREE FALL / NOTHING PRESSES DOWN", lens "NOTHING PRESSES:"; l4 "they stop pressing on the hairs"; l7 "some astronauts"; hook "UP TO 7 IN 10 ASTRONAUTS / GET SICK. HOW LONG?"; astronaut smaller and clearly floating (deck lower); crystals embedded in a thicker gel layer; description source Purves NBK10792 (replaces NTRS 19760005595), CU link /2024/02/29/.
+Mix v2: l4=17.6 l5=22.75 l7=33.5 l8=37.35 (others same).
+## Gate v2
+1080x1920, 30 fps, CRF 18, AAC 192k, 39.8 s; -15.4 LUFS, -3.8 dBTP; HF 21.9 dB below; first/last mean luma 93.8/93.8; text zones {}; spelling clean. media/space-sick/.
