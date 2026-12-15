@@ -99,6 +99,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 82 | 14 Ara 17:00 | What If You Stood on Io? 🌋 | io surface conditions | planlı (Metricool 465002330) |
 | 83 | 15 Ara 17:00 | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (Metricool 466040248) |
 | 84 | 16 Ara 17:00 | Would You Get Sick in Space? 🤢 | space motion sickness | planlı (Metricool 467343689) |
+| 85 | 17 Ara 17:00 | Same Compass on 4 Worlds: Which Points South? 🧭 | planetary magnetic fields | planlı (Metricool 469125367) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -140,3 +141,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - balloon lift on planets = helium balloon on planets = buoyancy by air density = 'how big a balloon to lift you' = aerostat on venus/titan/mars (Dünya 5,7 / Titan 3,5 / Venüs 1,5 / Mars 24 m, 100 kg, 'yerçekimi sadeleşir' KULLANILDI; JPL Venüs aerobotu yalnız açıklamada anıldı — ayrı bir 'Venüs bulut balonu' videosu önce kontrol et; paraşüt/skydive ailesi hâlâ ENGELLİ)
 
 - space motion sickness = space adaptation syndrome = space sickness = astronaut nausea/vomiting = otolith/inner ear in space = vestibular adaptation = 'which way is down' (en fazla 10'da 7, 2-3 gün, otolit kristalleri + jel + tüy hücreleri, göz-kulak uyumsuzluğu, Dünya'ya dönüşte %27 kozmonot KULLANILDI; denge/yürüme zorluğu dönüşte ayrı video yapılmaz; fluid shift #58 ayrı)
+
+- planetary magnetic fields = compass on planets = magnetic polarity = 'which planet flips your compass' = planetary dynamo / magnetosphere strength (Dünya kuzey, Ay global alan yok, Mars kabuk lekeleri + dinamo >3,5 milyar yıl önce durdu, Jüpiter ters kutup + 20.000 kat dipol KULLANILDI; auroralar, Jüpiter radyasyon kuşakları, Uranüs/Neptün eğik alanı ayrı konu sayılabilir ama önce kontrol et)
