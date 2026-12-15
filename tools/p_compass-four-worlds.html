@@ -1,0 +1,149 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- compass-four-worlds (series "Who Wins?" / same experiment on 4 worlds): the same pocket compass on Earth, the Moon, Mars and Jupiter.
+     Facts (sources in wip/compass-four-worlds/description.txt):
+       Earth: global field from the core dynamo; the north-seeking end points to magnetic north (NSSDC: magnetic north pole 86.5 N).
+       Moon: no global magnetic field (only weak local crustal anomalies) -> the needle has no planet-wide direction.
+       Mars: no global field today (MGS MAG/ER: dynamo stopped more than 3.5 billion years ago); strongly magnetized crust in patches
+             (NASA: "numerous miniature magnetospheres" from magnetized crust) -> the needle follows local rock patches.
+       Jupiter: polarity opposite to Earth's (NASA Goddard, Planetary Magnetism) -> the north end of a compass points (roughly) south;
+             as bar magnets at the centres, Jupiter's is about 20,000 times stronger. Dipole tilt 9.4 deg (NSSDC); Earth about 9-11 deg.
+     Illustration: the Mars patch directions are made up (real patches vary); Jupiter has no surface: imagined at the cloud tops;
+     the comparison globes are not to scale with each other. Jupiter cell/globe = real Cassini photo PIA02873 (NASA/JPL/Univ. of Arizona). -->
+<script>
+const W=1080,H=1920,FPS=30,D=39.2,LOOP=39.0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(11);const STARS=[];for(let i=0;i<110;i++)STARS.push([R(),R(),R()]);
+const JUP=new Image();JUP.src='img/jupiter-pia02873.jpg';
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// timeline
+const T_E=5.7,T_M=11.3,T_R=16.3,T_J=23.8,T_A=28.0,T_G=29.6,T_GE=35.3,T_Q=35.3,T_F=37.6;
+const WORLDS=['EARTH','MOON','MARS','JUPITER'];
+const CELLS=[[70,600],[510,600],[70,1000],[510,1000]],CW=420,CH=390;
+// ---- needle angles (0 = up = geographic north, clockwise +) ----
+function angEarth(u){u=Math.max(0,u);return 1.15*Math.exp(-u/1.3)*Math.cos(u*4.2)+0.03*Math.sin(u*1.7)}
+function angMoon(u){return 2.15+0.015*Math.sin(u*0.6)}
+// Mars: magnetized crust patches scroll past (60 px/s); each patch has its own field direction (illustrative)
+const PATCH=[0.7,-2.0,2.6,1.3,-0.5,3.0,-1.3,0.2,2.0,-2.6,1.0,-0.9,2.3,-1.7,0.5,2.9,-0.2,1.7,-2.3,0.9],PW=150,SPD=55;
+function patchAt(px,u){const k=Math.floor((px+Math.max(0,u)*SPD)/PW);return ((k%PATCH.length)+PATCH.length)%PATCH.length}
+function angMars(u){// damped spring toward the local patch direction under the compass (x = 210)
+ let a=PATCH[patchAt(210,0)],v=0;const dt=1/90;for(let s=0;s<Math.max(0,u);s+=dt){let tg=PATCH[patchAt(210,s)];let d=tg-a;d=Math.atan2(Math.sin(d),Math.cos(d));v+=(d*22-v*5.5)*dt;a+=v*dt}return a}
+function angJup(u){if(u<T_A)return 0;const k=u-T_A;return Math.PI*(1-Math.exp(-k/0.32)*Math.cos(k*7.5))}
+// ---- drawing helpers ----
+function compass(cx,cy,r,ang,i,hide,u){x.save();x.translate(cx,cy);
+ // glove holding the compass
+ x.fillStyle='#e9ecf1';x.beginPath();x.ellipse(-r*0.35,r*0.95,r*0.95,r*0.42,-0.15,0,7);x.fill();x.fillStyle='#cfd4dc';x.beginPath();x.ellipse(r*0.78,r*0.55,r*0.26,r*0.42,-0.6,0,7);x.fill();
+ x.fillStyle='#3a76c4';x.fillRect(-r*1.25,r*1.1,r*0.75,r*0.32);
+ const g=x.createLinearGradient(-r,-r,r,r);g.addColorStop(0,'#f2d38a');g.addColorStop(.5,'#9c7a35');g.addColorStop(1,'#f0cf7e');x.fillStyle=g;x.beginPath();x.arc(0,0,r+14,0,7);x.fill();
+ x.fillStyle='#0f1830';x.beginPath();x.arc(0,0,r,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.5)';for(let k=0;k<36;k++){const a=k*Math.PI/18,l=k%9==0?18:9;x.lineWidth=k%9==0?4:2;x.beginPath();x.moveTo(Math.sin(a)*(r-6),-Math.cos(a)*(r-6));x.lineTo(Math.sin(a)*(r-6-l),-Math.cos(a)*(r-6-l));x.stroke()}
+ x.font=Math.round(r*0.27)+'px Mont';x.textAlign='center';x.textBaseline='middle';
+ for(const [s,a] of [['N',0],['E',Math.PI/2],['S',Math.PI],['W',-Math.PI/2]]){x.fillStyle=s=='N'?'#ff6b5a':'#e8ecf2';x.fillText(s,Math.sin(a)*(r*0.66),-Math.cos(a)*(r*0.66)+2)}
+ if(hide>0.01){x.globalAlpha=hide;const fg=x.createRadialGradient(0,0,0,0,0,r);fg.addColorStop(0,'rgba(80,90,120,.96)');fg.addColorStop(1,'rgba(40,46,66,.96)');x.fillStyle=fg;x.beginPath();x.arc(0,0,r,0,7);x.fill();
+  x.font=Math.round(r*0.95)+'px Anton';x.fillStyle='#ffd166';x.fillText('?',0,6+4*Math.sin(u*5));x.globalAlpha=1}
+ if(hide<0.99){x.globalAlpha=1-hide;x.rotate(ang);x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=10;
+  x.fillStyle='#ff4a3d';x.beginPath();x.moveTo(0,-r*0.82);x.lineTo(r*0.13,0);x.lineTo(-r*0.13,0);x.closePath();x.fill();
+  x.fillStyle='#f4f5f7';x.beginPath();x.moveTo(0,r*0.82);x.lineTo(r*0.13,0);x.lineTo(-r*0.13,0);x.closePath();x.fill();x.shadowBlur=0;
+  x.fillStyle='#c9a24f';x.beginPath();x.arc(0,0,r*0.09,0,7);x.fill()}
+ x.restore();
+ // glass glare
+ x.save();x.globalAlpha=0.18;x.fillStyle='#fff';x.beginPath();x.ellipse(cx-r*0.3,cy-r*0.42,r*0.45,r*0.18,-0.5,0,7);x.fill();x.restore()}
+function cellBg(i,cx0,cy0,u){
+ if(i==0){const g=x.createLinearGradient(0,cy0,0,cy0+CH);g.addColorStop(0,'#3f86d6');g.addColorStop(.62,'#a9d2f2');g.addColorStop(.63,'#5f9a43');g.addColorStop(1,'#2f5d22');x.fillStyle=g;x.fillRect(cx0,cy0,CW,CH);
+  x.fillStyle='rgba(255,255,255,.8)';for(const [a,b,r] of [[.2,.14,46],[.62,.09,60],[.9,.2,38]]){const px=cx0+((a*CW+u*6)%(CW+120))-60;x.beginPath();x.ellipse(px,cy0+b*CH,r,13,0,0,7);x.ellipse(px+r*.4,cy0+b*CH-10,r*.6,12,0,0,7);x.fill()}
+  x.fillStyle='rgba(30,70,25,.6)';for(let k=0;k<6;k++){x.beginPath();x.ellipse(cx0+40+k*72,cy0+CH*0.66,50,9,0,0,7);x.fill()}}
+ else if(i==1){x.fillStyle='#020308';x.fillRect(cx0,cy0,CW,CH);for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.3+0.5*s[2])+')';x.fillRect(cx0+((s[0]*CW*3)%CW),cy0+s[1]*CH*0.6,2,2)}
+  const ex=cx0+330,ey=cy0+70;const eg=x.createRadialGradient(ex-8,ey-8,2,ex,ey,24);eg.addColorStop(0,'#9fd0ff');eg.addColorStop(1,'#1d4f9e');x.fillStyle=eg;x.beginPath();x.arc(ex,ey,22,0,7);x.fill();
+  const g=x.createLinearGradient(0,cy0+CH*0.62,0,cy0+CH);g.addColorStop(0,'#8d8d8f');g.addColorStop(1,'#4b4b4e');x.fillStyle=g;x.beginPath();x.moveTo(cx0,cy0+CH*0.64);
+  for(let k=0;k<=8;k++)x.lineTo(cx0+k*CW/8,cy0+CH*0.63+6*Math.sin(k*1.7));x.lineTo(cx0+CW,cy0+CH);x.lineTo(cx0,cy0+CH);x.fill();
+  x.fillStyle='rgba(40,40,44,.5)';for(const [a,b,r] of [[.15,.8,30],[.5,.9,44],[.85,.75,24],[.7,.68,14]]){x.beginPath();x.ellipse(cx0+a*CW,cy0+b*CH,r,r*0.3,0,0,7);x.fill()}}
+ else if(i==2){const g=x.createLinearGradient(0,cy0,0,cy0+CH);g.addColorStop(0,'#c99a6a');g.addColorStop(.6,'#e6c29a');g.addColorStop(.61,'#a4532c');g.addColorStop(1,'#5e2610');x.fillStyle=g;x.fillRect(cx0,cy0,CW,CH);
+  // magnetized crust patches (vertical bands) with their local field arrows
+  for(let k=-1;k<5;k++){const off=(Math.max(0,u)*SPD)%PW,bx=cx0+k*PW-off;const id=patchAt(k*PW-off+PW*0.5+0.01,u);
+   x.save();x.beginPath();x.rect(cx0,cy0,CW,CH);x.clip();x.fillStyle=(Math.floor((k*PW-off+Math.max(0,u)*SPD)/PW+100))%2?'rgba(120,40,15,.32)':'rgba(255,210,160,.10)';x.fillRect(bx,cy0,PW,CH);
+   const ax=bx+PW/2,ay=cy0+CH*0.84,a=PATCH[id];x.translate(ax,ay);x.rotate(a);x.strokeStyle='rgba(255,240,220,.75)';x.fillStyle='rgba(255,240,220,.75)';x.lineWidth=5;
+   x.beginPath();x.moveTo(0,22);x.lineTo(0,-14);x.stroke();x.beginPath();x.moveTo(0,-26);x.lineTo(10,-10);x.lineTo(-10,-10);x.closePath();x.fill();x.restore()}}
+ else{x.fillStyle='#b89a78';x.fillRect(cx0,cy0,CW,CH);if(JUP.complete){const s=1.9,sw=CW/s,sh=CH/s;const sx=516-sw/2+((u*8)%60)-30,sy=430-sh/2;x.drawImage(JUP,sx,sy,sw,sh,cx0,cy0,CW,CH)}
+  x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx0,cy0,CW,CH)}}
+function cell(i,u,hl,dim){const [cx0,cy0]=CELLS[i];if(GA<=0.01)return;
+ x.save();x.globalAlpha=GA;x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.clip();cellBg(i,cx0,cy0,u);
+ const cx=cx0+200,cy=cy0+186,r=108;let a=0,hide=0;
+ if(i==0)a=angEarth(u);if(i==1)a=angMoon(u);if(i==2)a=angMars(u);
+ if(i==3){a=angJup(u);hide=u<T_A?1:1-ease((u-T_A)/.25)}
+ compass(cx,cy,r,a,i,hide,u);
+ if(i==3){txt('AT THE CLOUD TOPS',cx0+24,cy0+CH-78,22,'rgba(255,255,255,.85)',1,'Mont','left')}
+ if(dim>0.01){x.fillStyle='rgba(0,0,0,'+(0.6*dim)+')';x.fillRect(cx0,cy0,CW,CH)}
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(cx0,cy0+CH-62,CW,62);x.restore();
+ x.save();x.globalAlpha=GA;x.lineWidth=hl>0.01?10:4;x.strokeStyle=hl>0.01?'rgba('+HLC+','+hl+')':'rgba(255,255,255,.35)';x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.stroke();x.restore();
+ txt(WORLDS[i],cx0+CW-36,cy0+58,44,'#fff',1,'Anton','right');
+ const st=[[T_E+1.4,'POINTS NORTH','#7dffa8'],[T_M+3.0,'NO DIRECTION','#ff8a7a'],[T_R+4.6,'FOLLOWS ROCKS','#ff8a7a'],[T_A,'POINTS SOUTH!','#7dffa8']][i];
+ if(u>=st[0])txt(st[1],cx0+CW/2,cy0+CH-14,fit(st[1],48,380),st[2],ease((u-st[0])/.2));
+ else if(i==3&&u>=T_J)txt('POINTS ?',cx0+CW/2,cy0+CH-14,48,'#ffd166',0.75+0.25*Math.sin(u*7))}
+let HLC='255,209,102';
+function chips(u){if(u>=T_A+1.6)return;const a=u<0?1:ease((T_A+1.6-u)/.3);const L=[['MOON',255],['MARS',495],['JUPITER',735]];
+ for(let k=0;k<3;k++){const [s,cx]=L[k];const out=(k==0&&u>=T_M+3.0)||(k==1&&u>=T_R+4.6);const win=k==2&&u>=T_A;
+  x.save();x.globalAlpha=a*(out?0.35:1);x.fillStyle=win?'#1f9d55':'rgba(20,24,32,.88)';x.beginPath();x.roundRect(cx-112,482,224,84,22);x.fill();x.strokeStyle=win?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=6;x.beginPath();x.moveTo(cx-90,524);x.lineTo(cx+90,524);x.stroke()}x.restore();
+  txt(s,cx,542,fit(s,50,196),'#fff',a*(out?0.45:1))}}
+const CARDS=[[-1,T_E,'SAME COMPASS, 4 WORLDS','WHICH ONE POINTS SOUTH?'],[T_E,T_M,'EARTH: POINTS NORTH','A GIANT MAGNET INSIDE'],[T_M,T_R,'MOON: NO GLOBAL MAGNET','NO NORTH TO FIND'],
+ [T_R,T_J,'MARS: ITS MAGNET DIED','ONLY MAGNETIC ROCKS'],[T_J,T_A,'JUPITER: GUESS!',''],[T_A,T_G,'JUPITER:','IT POINTS SOUTH!'],[T_G,T_GE,"JUPITER'S MAGNET IS FLIPPED",'AND 20,000 TIMES STRONGER'],
+ [T_GE,T_F,'WOULD YOU TRUST','A COMPASS IN SPACE?'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME COMPASS, 4 WORLDS','WHICH ONE POINTS SOUTH?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,66,840),l2?fit(l2,66,840):66);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);
+ if(!l2){txt(l1,495,420,Math.min(fit(l1,74,840),74),'#fff',al);continue}
+ const yy=394;
+ txt(l1,495,yy,sz,'#fff',al);txt(l2,495,yy+sz*1.08,sz,'#ffd166',al)}}
+// ---- comparison: Earth vs Jupiter globes with their inner magnets ----
+function magnetGlobe(cx,cy,r,isJ,a){x.save();x.globalAlpha=a;
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+ if(isJ&&JUP.complete){const d=1032*0.985;x.drawImage(JUP,cx-r*1032/d,cy-r*1032/d,2*r*1032/d,2*r*1032/d)}
+ else{const g=x.createRadialGradient(cx-r*.35,cy-r*.35,r*.1,cx,cy,r);g.addColorStop(0,'#5fa8ff');g.addColorStop(.7,'#1d4f9e');g.addColorStop(1,'#0b2a5a');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);
+  x.fillStyle='rgba(80,160,70,.85)';for(const [p,q,s] of [[-.3,-.2,.35],[.25,.1,.3],[-.1,.45,.22],[.4,-.45,.18]]){x.beginPath();x.ellipse(cx+p*r,cy+q*r,s*r,s*r*.6,.5,0,7);x.fill()}
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.ellipse(cx,cy-r*.97,r*.5,r*.12,0,0,7);x.fill()}
+ x.fillStyle='rgba(0,0,0,.45)';x.fillRect(cx-r,cy-r,2*r,2*r);x.restore();
+ // spin axis
+ x.setLineDash([12,10]);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=4;x.beginPath();x.moveTo(cx,cy-r-50);x.lineTo(cx,cy+r+30);x.stroke();x.setLineDash([]);
+ txt('NORTH',cx,cy-r-60,30,'#fff',a,'Mont');
+ // field lines (dipole loops) with arrows: Earth: out of the south end, in at the north; Jupiter: the other way round
+ x.save();x.translate(cx,cy);x.rotate(isJ?0.16:-0.16);
+ for(const k of [1.2,1.5,1.85]){for(const sd of [-1,1]){x.strokeStyle='rgba(140,200,255,.55)';x.lineWidth=3;x.beginPath();
+  for(let s=0;s<=60;s++){const th=0.12+s/60*(Math.PI-0.24);const rr=r*k*Math.pow(Math.sin(th),2)*1.15;const px=sd*rr*Math.sin(th),py=-rr*Math.cos(th);s?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  // arrow at the equator: points toward the south end on Earth (field goes N-pole of magnet -> S-pole), i.e. up for Earth, down for Jupiter
+  const ex=sd*r*k*1.15,dir=isJ?1:-1;x.fillStyle='rgba(170,215,255,.9)';x.beginPath();x.moveTo(ex,dir*16);x.lineTo(ex-10,-dir*6);x.lineTo(ex+10,-dir*6);x.closePath();x.fill()}}
+ // bar magnet: red = magnet's N pole
+ const bh=r*0.55,bw=r*0.2;const top=isJ?'#ff4a3d':'#3d7bff',bot=isJ?'#3d7bff':'#ff4a3d';x.fillStyle=top;x.fillRect(-bw/2,-bh,bw,bh);x.fillStyle=bot;x.fillRect(-bw/2,0,bw,bh);
+ x.font=Math.round(bw*0.8)+'px Mont';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(isJ?'N':'S',0,-bh*0.55);x.fillText(isJ?'S':'N',0,bh*0.55);x.restore();
+ // compass on the northern hemisphere
+ const ccx=cx+r*0.62,ccy=cy-r*0.62,cr=Math.max(30,r*0.2);x.fillStyle='#c9a24f';x.beginPath();x.arc(ccx,ccy,cr+6,0,7);x.fill();x.fillStyle='#0f1830';x.beginPath();x.arc(ccx,ccy,cr,0,7);x.fill();
+ x.save();x.translate(ccx,ccy);x.rotate(isJ?Math.PI:0);x.fillStyle='#ff4a3d';x.beginPath();x.moveTo(0,-cr*0.85);x.lineTo(cr*0.18,0);x.lineTo(-cr*0.18,0);x.closePath();x.fill();
+ x.fillStyle='#f4f5f7';x.beginPath();x.moveTo(0,cr*0.85);x.lineTo(cr*0.18,0);x.lineTo(-cr*0.18,0);x.closePath();x.fill();x.restore();
+ x.restore()}
+function compare(u){if(u<T_G-0.4||u>=T_GE+0.3)return 0;const a=Math.min(ease((u-T_G+0.4)/.5),ease((T_GE+0.3-u)/.4));
+ x.fillStyle='rgba(3,5,12,'+(0.97*a)+')';x.fillRect(0,0,W,H);
+ magnetGlobe(260,1110,125,false,a);magnetGlobe(690,1090,195,true,a);
+ txt('EARTH',260,1380,52,'#fff',a);txt('JUPITER',690,1380,52,'#fff',a);
+ txt('COMPASS → NORTH',260,1426,26,'#7dffa8',a,'Mont');txt('COMPASS → SOUTH',690,1426,26,'#7dffa8',a,'Mont');
+ txt('GLOBES NOT TO SCALE',495,800,22,'rgba(255,255,255,.6)',a,'Mont');return a}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ const bg=x.createRadialGradient(540,1000,100,540,1000,1100);bg.addColorStop(0,'#1a2140');bg.addColorStop(1,'#05060b');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.2+0.4*s[2])+')';x.fillRect(s[0]*W,s[1]*H,2,2)}
+ const z=1+0.004*cl(u,0,20);x.translate(495,995);x.scale(z,z);x.translate(-495,-995);
+ for(let i=0;i<4;i++){let hl=0,dim=0;
+  if(i==0&&u>=T_E&&u<T_M){hl=Math.min(ease((u-T_E)/.3),ease((T_M+.3-u)/.3));HLC='125,255,168'}
+  if(i==1&&u>=T_M&&u<T_R){hl=Math.min(ease((u-T_M)/.3),ease((T_R+.3-u)/.3));HLC='255,138,122'}
+  if(i==2&&u>=T_R&&u<T_J){hl=Math.min(ease((u-T_R)/.3),ease((T_J+.3-u)/.3));HLC='255,138,122'}
+  if(i==3&&u>=T_J&&u<T_A){hl=0.6+0.4*Math.sin(u*6);HLC='255,209,102'}
+  if(i==3&&u>=T_A&&u<T_G+0.2){hl=Math.min(ease((u-T_A)/.2),ease((T_G+0.2-u)/.3));HLC='125,255,168'}
+  if(i!=3&&u>=T_J&&u<T_G)dim=Math.min(ease((u-T_J)/.4),ease((T_G-u)/.4));
+  cell(i,u,hl,dim)}
+ x.setTransform(1,0,0,1,0,0);
+ compare(u);
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont'),new Promise(r=>{if(JUP.complete)r();else JUP.onload=r})]).then(()=>{window.TEXREADY=true});
+</script>
