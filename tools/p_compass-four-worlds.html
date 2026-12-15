@@ -12,7 +12,7 @@
      Illustration: the Mars patch directions are made up (real patches vary); Jupiter has no surface: imagined at the cloud tops;
      the comparison globes are not to scale with each other. Jupiter cell/globe = real Cassini photo PIA02873 (NASA/JPL/Univ. of Arizona). -->
 <script>
-const W=1080,H=1920,FPS=30,D=39.2,LOOP=39.0;
+const W=1080,H=1920,FPS=30,D=40.3,LOOP=40.1;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -23,14 +23,14 @@ function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globa
  x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
 function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
 // timeline
-const T_E=5.7,T_M=11.3,T_R=16.3,T_J=23.8,T_A=28.0,T_G=29.6,T_GE=35.3,T_Q=35.3,T_F=37.6;
+const T_E=5.7,T_M=11.3,T_R=16.3,T_J=23.8,T_A=28.0,T_G=29.6,T_GE=36.4,T_Q=36.4,T_F=38.7;
 const WORLDS=['EARTH','MOON','MARS','JUPITER'];
 const CELLS=[[70,600],[510,600],[70,1000],[510,1000]],CW=420,CH=390;
 // ---- needle angles (0 = up = geographic north, clockwise +) ----
 function angEarth(u){u=Math.max(0,u);return 1.15*Math.exp(-u/1.3)*Math.cos(u*4.2)+0.03*Math.sin(u*1.7)}
 function angMoon(u){return 2.15+0.015*Math.sin(u*0.6)}
 // Mars: magnetized crust patches scroll past (60 px/s); each patch has its own field direction (illustrative)
-const PATCH=[0.7,-2.0,2.6,1.3,-0.5,3.0,-1.3,0.2,2.0,-2.6,1.0,-0.9,2.3,-1.7,0.5,2.9,-0.2,1.7,-2.3,0.9],PW=150,SPD=55;
+const PATCH=[0.7,-1.6,1.9,1.2,-0.5,1.8,-1.3,0.2,-1.9,1.5,-0.9,0.4,1.7,-1.7,0.5,-1.2,1.0,-0.3,1.6,0.9],PW=150,SPD=55;
 function patchAt(px,u){const k=Math.floor((px+Math.max(0,u)*SPD)/PW);return ((k%PATCH.length)+PATCH.length)%PATCH.length}
 function angMars(u){// damped spring toward the local patch direction under the compass (x = 210)
  let a=PATCH[patchAt(210,0)],v=0;const dt=1/90;for(let s=0;s<Math.max(0,u);s+=dt){let tg=PATCH[patchAt(210,s)];let d=tg-a;d=Math.atan2(Math.sin(d),Math.cos(d));v+=(d*22-v*5.5)*dt;a+=v*dt}return a}
@@ -67,7 +67,7 @@ function cellBg(i,cx0,cy0,u){
   // magnetized crust patches (vertical bands) with their local field arrows
   for(let k=-1;k<5;k++){const off=(Math.max(0,u)*SPD)%PW,bx=cx0+k*PW-off;const id=patchAt(k*PW-off+PW*0.5+0.01,u);
    x.save();x.beginPath();x.rect(cx0,cy0,CW,CH);x.clip();x.fillStyle=(Math.floor((k*PW-off+Math.max(0,u)*SPD)/PW+100))%2?'rgba(120,40,15,.32)':'rgba(255,210,160,.10)';x.fillRect(bx,cy0,PW,CH);
-   const ax=bx+PW/2,ay=cy0+CH*0.84,a=PATCH[id];x.translate(ax,ay);x.rotate(a);x.strokeStyle='rgba(255,240,220,.75)';x.fillStyle='rgba(255,240,220,.75)';x.lineWidth=5;
+   const ax=bx+PW/2,ay=cy0+CH*0.70,a=PATCH[id];x.translate(ax,ay);x.rotate(a);x.scale(1.5,1.5);x.strokeStyle='rgba(255,240,220,.75)';x.fillStyle='rgba(255,240,220,.75)';x.lineWidth=5;
    x.beginPath();x.moveTo(0,22);x.lineTo(0,-14);x.stroke();x.beginPath();x.moveTo(0,-26);x.lineTo(10,-10);x.lineTo(-10,-10);x.closePath();x.fill();x.restore()}}
  else{x.fillStyle='#b89a78';x.fillRect(cx0,cy0,CW,CH);if(JUP.complete){const s=1.9,sw=CW/s,sh=CH/s;const sx=516-sw/2+((u*8)%60)-30,sy=430-sh/2;x.drawImage(JUP,sx,sy,sw,sh,cx0,cy0,CW,CH)}
   x.fillStyle='rgba(0,0,0,.12)';x.fillRect(cx0,cy0,CW,CH)}}
@@ -92,7 +92,7 @@ function chips(u){if(u>=T_A+1.6)return;const a=u<0?1:ease((T_A+1.6-u)/.3);const 
   if(out){x.strokeStyle='#ff6b5a';x.lineWidth=6;x.beginPath();x.moveTo(cx-90,524);x.lineTo(cx+90,524);x.stroke()}x.restore();
   txt(s,cx,542,fit(s,50,196),'#fff',a*(out?0.45:1))}}
 const CARDS=[[-1,T_E,'SAME COMPASS, 4 WORLDS','WHICH ONE POINTS SOUTH?'],[T_E,T_M,'EARTH: POINTS NORTH','A GIANT MAGNET INSIDE'],[T_M,T_R,'MOON: NO GLOBAL MAGNET','NO NORTH TO FIND'],
- [T_R,T_J,'MARS: ITS MAGNET DIED','ONLY MAGNETIC ROCKS'],[T_J,T_A,'JUPITER: GUESS!',''],[T_A,T_G,'JUPITER:','IT POINTS SOUTH!'],[T_G,T_GE,"JUPITER'S MAGNET IS FLIPPED",'AND 20,000 TIMES STRONGER'],
+ [T_R,T_J,'MARS: ITS MAGNET DIED','ONLY MAGNETIC ROCKS'],[T_J,T_A,'JUPITER: GUESS!',''],[T_A,T_G,'JUPITER:','IT POINTS SOUTH!'],[T_G,T_GE,"JUPITER'S MAGNET IS FLIPPED",'ITS MAGNET: 20,000 TIMES EARTH\'S'],
  [T_GE,T_F,'WOULD YOU TRUST','A COMPASS IN SPACE?'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME COMPASS, 4 WORLDS','WHICH ONE POINTS SOUTH?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,66,840),l2?fit(l2,66,840):66);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);
@@ -133,7 +133,7 @@ function compare(u){if(u<T_G-0.4||u>=T_GE+0.3)return 0;const a=Math.min(ease((u-
 function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
  const bg=x.createRadialGradient(540,1000,100,540,1000,1100);bg.addColorStop(0,'#1a2140');bg.addColorStop(1,'#05060b');x.fillStyle=bg;x.fillRect(0,0,W,H);
  for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.2+0.4*s[2])+')';x.fillRect(s[0]*W,s[1]*H,2,2)}
- const z=1+0.004*cl(u,0,20);x.translate(495,995);x.scale(z,z);x.translate(-495,-995);
+ const z=1+0.002*cl(u,0,20);x.translate(495,995);x.scale(z,z);x.translate(-495,-995);
  for(let i=0;i<4;i++){let hl=0,dim=0;
   if(i==0&&u>=T_E&&u<T_M){hl=Math.min(ease((u-T_E)/.3),ease((T_M+.3-u)/.3));HLC='125,255,168'}
   if(i==1&&u>=T_M&&u<T_R){hl=Math.min(ease((u-T_M)/.3),ease((T_R+.3-u)/.3));HLC='255,138,122'}

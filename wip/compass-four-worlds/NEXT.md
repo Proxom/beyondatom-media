@@ -7,5 +7,9 @@ Scene tools/p_compass-four-worlds.html (canvas 2-D, Jupiter = PIA02873). Serve t
 VO tools/compass-four-worlds.vo.py (kokoro-onnx am_michael 1.08, l1 1.14) -> vo/; bed tools/compass-four-worlds.sound.py.
 Mix: mix-vo.py vo bed.wav mix0.wav 39.2 l1=0.15 l2=5.9 l3=11.5 l4=16.5 l5=24.0 l6=28.0 l7=29.7 l8=35.4; highshelf -4 @3.8k, +1.3 dB, afade in 0.06 / out 39.12, alimiter 0.63.
 Encode: libx264 -preset slow -crf 18 yuv420p, AAC 192k.
-## Gate v1
+## Gate v1 (superseded)
 1080x1920, 30 fps, CRF 18, AAC 192k, 39.2 s; -15.0 LUFS, -3.7 dBTP; HF (>4 kHz) 29.5 dB below; first/last mean luma 49.5/49.5; text zones {}; spelling clean (names/code only).
+## Review r1 (fresh subagent): avg 6.75 (hook 7, visual 7, clarity 7, payoff 6); no wrong facts (20,000x recomputed from NSSDC: 4.30 G Rj^3 vs 0.306 G Re^3 = ~19,800 as dipole moment). Misleading: "20,000 times stronger" right after "cloud tops" (cloud-top field only ~10-20x). Logic hole: some Mars patch angles pointed south. Fixed once (v2): card "ITS MAGNET: 20,000 TIMES EARTH'S", l7 "...And as a whole, it's about twenty thousand times stronger." (6.5 s; timeline +1.1 s: T_GE 36.4, l8 36.5, follow 38.7, loop 40.1, D 40.3); description adds the cloud-top 10-20x line; Mars PATCH |a| < 2.0 rad; Mars arrows 1.5x and higher; zoom capped at 1.04.
+Mix v2: l1=0.15 l2=5.9 l3=11.5 l4=16.5 l5=24.0 l6=28.0 l7=29.7 l8=36.5, D 40.3 (fade out 40.22).
+## Gate v2
+1080x1920, 30 fps, CRF 18, AAC 192k, 40.3 s; -15.0 LUFS, -3.8 dBTP; HF (>4 kHz) 29.8 dB below; first/last mean luma 49.3/49.3; text zones {}; spelling clean. media/compass-four-worlds/.

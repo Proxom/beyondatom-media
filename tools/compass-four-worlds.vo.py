@@ -8,7 +8,7 @@ L = {
  'l4': "Mars lost its global magnet billions of years ago. Now the needle just follows patches of magnetic rock.",
  'l5': "And Jupiter? Imagine floating at its cloud tops.",
  'l6': "It points south!",
- 'l7': "Jupiter's magnet is flipped compared with Earth's. And about twenty thousand times stronger.",
+ 'l7': "Jupiter's magnet is flipped compared with Earth's. And as a whole, it's about twenty thousand times stronger.",
  'l8': "Would you trust a compass in space?",
 }
 only = sys.argv[1:] or list(L)

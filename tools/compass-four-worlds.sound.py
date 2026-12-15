@@ -1,8 +1,8 @@
-# Original bed for "compass on 4 worlds" (39.2 s). Soft low pads, a low rumble that rises during the guess,
+# Original bed for "compass on 4 worlds" (40.3 s). Soft low pads, a low rumble that rises during the guess,
 # low thumps when the day ends, at the Moon reveal and at the one-week card, low whooshes on card changes. No beeps or bright tones.
 # usage: python3 compass-four-worlds.sound.py bed.wav
 import numpy as np, wave, sys
-SR = 48000; D = 39.2; N = int(SR * D); t = np.arange(N) / SR
+SR = 48000; D = 40.3; N = int(SR * D); t = np.arange(N) / SR
 rng = np.random.default_rng(71)
 L = np.zeros(N); R = np.zeros(N)
 def env(points):
@@ -26,8 +26,8 @@ P = pad([73.42, 110.0, 146.83], 0, 6.0, .05) + pad([65.41, 98.0, 130.81], 5.7, 1
 P += pad([61.74, 92.5, 123.47], 16.3, 24.1, .05, 600) + pad([55.0, 82.41, 110.0], 23.8, 28.3, .055, 450) + pad([73.42, 110.0, 146.83], 28.0, D, .05, 750)
 add(P, -.25); add(np.roll(P, 900), .25)
 for m, a in [(1, .4), (2, .14)]:
-    add(env([(0, .3), (23.8, .3), (28.0, .7), (28.8, .3), (39.2, .3)]) * a * np.sin(2 * np.pi * 41.2 * m * t + m), 0)
-rum = lp(rng.standard_normal(N), 200) * env([(0, .1), (23.8, .12), (28.0, .6), (28.7, .15), (29.6, .2), (30.3, .3), (35, .15), (39.2, .1)])
+    add(env([(0, .3), (23.8, .3), (28.0, .7), (28.8, .3), (40.3, .3)]) * a * np.sin(2 * np.pi * 41.2 * m * t + m), 0)
+rum = lp(rng.standard_normal(N), 200) * env([(0, .1), (23.8, .12), (28.0, .6), (28.7, .15), (29.6, .2), (30.3, .3), (36, .15), (40.3, .1)])
 add(rum * .6, -.3); add(np.roll(rum, 700) * .6, .3)
 def thump(t0, amp, f0=90, f1=45, dur=1.4, pan=0):
     n = int(dur * SR); tt = np.arange(n) / SR; f = f1 + (f0 - f1) * np.exp(-tt / .08)
@@ -37,8 +37,8 @@ thump(7.1, .35); thump(14.3, .4); thump(20.9, .4); thump(28.0, .8); thump(29.7, 
 def whoosh(tc, amp, dur=.9):
     n = int(dur * SR); w = lp(rng.standard_normal(n), 700); e = np.sin(np.pi * np.linspace(0, 1, n)) ** 2
     add(w * e * amp * 2.5, -.4, int((tc - dur / 2) * SR)); add(np.roll(w, 500) * e * amp * 2.5, .4, int((tc - dur / 2) * SR))
-for tc, a in [(5.7, .35), (11.3, .3), (16.3, .3), (23.8, .3), (29.6, .4), (35.3, .3), (37.6, .3)]: whoosh(tc, a)
-whoosh(39.15, .3, .5); whoosh(0.0, .25, .5)
+for tc, a in [(5.7, .35), (11.3, .3), (16.3, .3), (23.8, .3), (29.6, .4), (36.4, .3), (38.7, .3)]: whoosh(tc, a)
+whoosh(40.25, .3, .5); whoosh(0.0, .25, .5)
 mx = np.stack([L, R], 1); mx /= np.abs(mx).max() * 1.12
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype('<i2').tobytes())
