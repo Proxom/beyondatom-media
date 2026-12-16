@@ -1,6 +1,6 @@
-# learnings/current — 5 kural (son güncelleme 15 Kas 05:12)
+# learnings/current — 5 kural (son güncelleme 16 Ara 09:15)
 1. Kazanan kalıp: insan figürü + yan yana karşılaştırma ya da canlı sayaç + tek şok sayı + tahmin sorusu (7.1K / 5.5K).
-2. Başlık soru ya da şok olsun, cevabı vermesin ("Mars Sunsets Are Blue — Here's Why" en zayıf 1.012).
+2. Başlık soru ya da şok olsun, cevabı vermesin ("Mars Sunsets Are Blue — Here's Why" en zayıf 1.012). Başlık ve açıklamada asla < veya > (ör. "->") olmasın: YouTube "invalid video description" ile reddediyor (15 Ara balon Short'u yayınlanamadı). Kurmadan önce `python3 tools/check-description.py wip/<id>/description.txt "<başlık>"` çalıştır.
 3. İlk kare tehlikenin ya da şokun ortasından açılsın, sayı + soru ekranda olsun (pazar taraması 9 Kas: insan + uç tehlike hikâyeleri en hızlı büyüyenler).
 4. Gerçek NASA görüntüsü varsa ana görüntü o olsun; kurgu durağan 'gerçekler slaytı' olmasın, kesintisiz ileri hareket + tuhaf yönelimdeki insanlar (ISS turu referans 5 -> 7). 360° SVS filmlerinden v360 ile dikey kamera çıkarılır (tools/bh-remake). Konu kareyi doldursun, Anton yazı tipi, aynı anda tek yazı. Video küçük takip satırı ve döngüyle bitsin.
 5. Takipçi başına 1.000 izlenme ana ölçüt; Metricool 4 Kas sonrası video metriği vermiyor, karar için kanal toplamı (YTEV01/05/06) kullanılıyor.
