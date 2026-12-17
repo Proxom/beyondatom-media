@@ -9,3 +9,7 @@ Mix: mix-vo.py vo bed.wav mix.wav 37.4 l1=0.15 l2=4.5 l3=8.5 l4=13.6 l5=16.6 l6=
 Encode: -af "highshelf=f=3800:g=-4,volume=1.3dB,afade=t=in:d=0.06,afade=t=out:st=37.32:d=0.08,alimiter=limit=0.63:level=0" (NOTE: alimiter needs level=0, otherwise it auto-levels to ~-11 LUFS); libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 37.4 s; -15.2 LUFS, -3.8 dB peak; HF (>4 kHz) 23.0 dB below; first/last mean luma 35.9/35.9; text zones {}; spelling clean (names/URLs/code only); check-description OK (2.8 KB).
+## Review r1 (fresh subagent): avg 6.25 (hook 6, visual 6, clarity 7, payoff 6); all numbers confirmed (re-checked with Skyfield). Found: Sydney Sun mirrored (rose on the W side), "S" label over "DAY SIDE", "sun" = daylight, Tromso counter red from frame 0. Polar-night first day: reviewer got a 20-min sunrise on 27 Nov, my run none -> description says "about 27 November".
+Fixed once (v2): removed mirror (Sydney rises at E, looking north), DAY SIDE moved top, board "HOURS OF DAYLIGHT", question + l8 "How much daylight do you get today?" (2.09 s), Tromso counter white until 8.4 s.
+## Gate v2
+1080x1920, 30 fps, CRF 18, AAC 192k, 37.4 s; -15.2 LUFS, -3.8 dB peak; HF 23.1 dB below; first/last mean luma 36.0/36.0; text zones {}; spelling clean. media/solstice-four-places/.

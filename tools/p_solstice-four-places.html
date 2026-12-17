@@ -56,7 +56,7 @@ function cell(i,t){const [cx0,cy0]=CELLS[i];const h=clockAt(t);const [alt,az]=su
  const [top,bot]=skyCols(alt);const hy=cy0+CH*0.64;const g=x.createLinearGradient(0,cy0,0,hy);g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(bot));x.fillStyle=g;x.fillRect(cx0,cy0,CW,CH);
  const sa=cl((-alt-2)/10);if(sa>0.01)for(const s of STARS.slice(0,40)){x.fillStyle='rgba(255,255,255,'+(sa*(0.3+0.6*s[2]))+')';x.fillRect(cx0+s[0]*CW,cy0+s[1]*CH*0.6,2,2)}
  // sun: x from azimuth (facing the equator), y from altitude
- const ref=hem>0?180:0;let da=az-ref;if(da>180)da-=360;if(da<-180)da+=360;if(hem<0)da=-da;
+ const ref=hem>0?180:0;let da=az-ref;if(da>180)da-=360;if(da<-180)da+=360;
  const sx=cx0+CW/2+da*(CW*0.46/130),sy=hy-alt*(CH*0.58/80);
  const glow=x.createRadialGradient(sx,sy,4,sx,sy,170);glow.addColorStop(0,'rgba(255,225,150,'+(0.55*cl((alt+8)/8))+')');glow.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=glow;x.fillRect(cx0,cy0,CW,CH);
  if(alt>-2){x.fillStyle='#fff6d6';x.shadowColor='rgba(255,220,120,1)';x.shadowBlur=40;x.beginPath();x.arc(sx,sy,24,0,7);x.fill();x.shadowBlur=0}
@@ -71,11 +71,11 @@ function cell(i,t){const [cx0,cy0]=CELLS[i];const h=clockAt(t);const [alt,az]=su
  txt(CITY[i][0],cx0+CW-30,cy0+58,fit(CITY[i][0],44,300),'#fff',1,'Anton','right');
  txt(clockStr(h),cx0+28,cy0+52,30,'rgba(255,255,255,.85)',1,'Mont','left');
  const dl=daylight(i,h),up=alt>-0.833&&CITY[i][2]!=null;
- txt('☀ '+hm(dl),cx0+CW/2,cy0+CH-14,46,up?'#ffd166':(i==1?'#ff8a7a':'#ffffff'),1)}
+ txt('☀ '+hm(dl),cx0+CW/2,cy0+CH-14,46,up?'#ffd166':(i==1&&t>=8.4?'#ff8a7a':'#ffffff'),1)}
 // ---- cards ----
 const CARDS=[[-1,4.2,'SAME DAY, 4 PLACES','WHO GETS NO SUN AT ALL?'],[4.2,8.4,'21 DECEMBER','LONDON: SUNRISE 8:03 AM'],[8.4,13.4,'TROMSØ, NOON:','THE SUN NEVER RISES'],
  [13.4,16.5,'LONDON: SUNSET 3:53 PM','BEFORE 4 PM!'],[16.5,T_B,'SINGAPORE, NEAR THE EQUATOR:','ABOUT 12 HOURS'],[T_B,T_T,'SAME DAY, SAME PLANET',''],
- [T_T,T_Q,'EARTH IS TILTED 23.4°','THE NORTH LEANS AWAY'],[T_Q,T_F,'HOW MUCH SUN','DO YOU GET TODAY?'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME DAY, 4 PLACES','WHO GETS NO SUN AT ALL?']];
+ [T_T,T_Q,'EARTH IS TILTED 23.4°','THE NORTH LEANS AWAY'],[T_Q,T_F,'HOW MUCH DAYLIGHT','DO YOU GET TODAY?'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME DAY, 4 PLACES','WHO GETS NO SUN AT ALL?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,66,840),l2?fit(l2,66,840):66);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);
  if(!l2){txt(l1,495,430,Math.min(fit(l1,74,840),74),'#fff',al);continue}
@@ -84,7 +84,7 @@ function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al
 const ORDER=[1,0,2,3];
 function board(t){if(t<T_B-0.4||t>=T_T+0.3)return;const a=Math.min(ease((t-T_B+0.4)/.5),ease((T_T+0.3-t)/.4));
  x.fillStyle='rgba(3,5,12,'+a+')';x.fillRect(0,0,W,H);x.save();x.globalAlpha=a;
- const full=24,bx=110,bw=760;txt('HOURS OF SUN ON 21 DECEMBER',495,630,34,'rgba(255,255,255,.8)',a,'Mont');
+ const full=24,bx=110,bw=760;txt('HOURS OF DAYLIGHT ON 21 DECEMBER',495,630,34,'rgba(255,255,255,.8)',a,'Mont');
  for(let r=0;r<4;r++){const k=ORDER[r],c=CITY[k];const y=690+r*170;const hrs=c[2]==null?0:c[3]-c[2];const st=T_B+0.3+r*1.1;const g=ease((t-st)/0.9);
   txt(c[0],bx,y+44,50,'#fff',ease((t-st+0.3)/.3),'Anton','left');
   x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.roundRect(bx,y+64,bw,50,14);x.fill();
@@ -117,7 +117,7 @@ function tilt(t){if(t<T_T-0.4||t>=T_Q+0.3)return;const a=Math.min(ease((t-T_T+0.
   let s0=(cx-x1)/(x2-x1);s0=cl(s0);if(s0<1){x.strokeStyle='rgba(255,209,102,'+app+')';x.beginPath();x.moveTo(lerp(x1,x2,s0),lerp(y1,y2,s0));x.lineTo(x2,y2);x.stroke()}
   x.fillStyle='rgba(255,255,255,'+app+')';x.beginPath();x.arc(x1,y1,8,0,7);x.fill();
   txt(nm,x1-16,y1+10,26,'#fff',app,'Mont','right')}
- txt('DAY SIDE',cx+r*0.62,cy+r+62,30,'#ffd166',a,'Mont');txt('NIGHT SIDE',cx-r*0.62,cy+r+62,30,'rgba(190,200,230,.9)',a,'Mont');
+ txt('DAY SIDE',cx+r*0.5,cy-r-24,30,'#ffd166',a,'Mont');txt('NIGHT SIDE',cx-r*0.62,cy+r+62,30,'rgba(190,200,230,.9)',a,'Mont');
  txt('NOT TO SCALE • TILT 23.4°',495,1428,24,'rgba(255,255,255,.55)',a,'Mont');x.restore()}
 function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
  const bg=x.createRadialGradient(540,1000,100,540,1000,1100);bg.addColorStop(0,'#1a2140');bg.addColorStop(1,'#05060b');x.fillStyle=bg;x.fillRect(0,0,W,H);

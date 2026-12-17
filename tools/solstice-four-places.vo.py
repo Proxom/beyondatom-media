@@ -9,7 +9,7 @@ L = {
  'l5': "Singapore, near the equator, gets about twelve hours.",
  'l6': "Tromsø: zero. London: seven hours forty-nine. And Sydney? Almost fourteen and a half hours.",
  'l7': "Same day! Earth is tilted, so the north leans away from the Sun, and the south leans toward it.",
- 'l8': "How much sun do you get today?",
+ 'l8': "How much daylight do you get today?",
 }
 only = sys.argv[1:] or list(L)
 for n in only:
