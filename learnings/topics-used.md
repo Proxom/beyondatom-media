@@ -97,9 +97,10 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 80 | 12 Ara 17:00 | What If Betelgeuse Replaced the Sun? 🔴 | betelgeuse size | planlı (Metricool 462096916) |
 | 81 | 13 Ara 17:00 | Same Solar Panel on 4 Worlds: How Long on Pluto? 🔋 | solar power on planets | planlı (Metricool 463635058) |
 | 82 | 14 Ara 17:00 | What If You Stood on Io? 🌋 | io surface conditions | planlı (Metricool 465002330) |
-| 83 | 15 Ara 17:00 | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (Metricool 466040248) |
+| 83 | 18 Ara 17:00 (15 Ara YouTube'da başarısız, taşındı) | Balloon Ride on 4 Worlds: How Big on Mars? 🎈 | balloon lift on planets | planlı (Metricool 470806519) |
 | 84 | 16 Ara 17:00 | Would You Get Sick in Space? 🤢 | space motion sickness | planlı (Metricool 467343689) |
 | 85 | 17 Ara 17:00 | Same Compass on 4 Worlds: Which Points South? 🧭 | planetary magnetic fields | planlı (Metricool 469125367) |
+| 86 | 19 Ara 17:00 | Same Day, 4 Places: Who Gets No Sun at All? ☀️ | solstice daylight by latitude | planlı (Metricool 472507399) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -143,3 +144,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - space motion sickness = space adaptation syndrome = space sickness = astronaut nausea/vomiting = otolith/inner ear in space = vestibular adaptation = 'which way is down' (en fazla 10'da 7, 2-3 gün, otolit kristalleri + jel + tüy hücreleri, göz-kulak uyumsuzluğu, Dünya'ya dönüşte %27 kozmonot KULLANILDI; denge/yürüme zorluğu dönüşte ayrı video yapılmaz; fluid shift #58 ayrı)
 
 - planetary magnetic fields = compass on planets = magnetic polarity = 'which planet flips your compass' = planetary dynamo / magnetosphere strength (Dünya kuzey, Ay global alan yok, Mars kabuk lekeleri + dinamo >3,5 milyar yıl önce durdu, Jüpiter ters kutup + 20.000 kat dipol KULLANILDI; auroralar, Jüpiter radyasyon kuşakları, Uranüs/Neptün eğik alanı ayrı konu sayılabilir ama önce kontrol et)
+
+- solstice daylight by latitude = shortest day / longest day = winter solstice day length = polar night (tromsø) = 'same day, 4 places' daylight (21 Ara: Tromsø 0, Londra 7 sa 49 dk, Singapur 12 sa 2 dk, Sidney 14 sa 24 dk + eğiklik 23,4° diyagramı KULLANILDI; Haziran gündönümü / gece yarısı güneşi aynı mekanizma sayılır — önce kontrol et; earth perihelion #9 ve uranus tilt #7 ayrı)
