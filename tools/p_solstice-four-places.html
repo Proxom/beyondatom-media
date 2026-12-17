@@ -1,0 +1,132 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- solstice-four-places (series "same experiment, 4 places"): the same day, 21 Dec 2026 (December solstice), in London, Tromso, Singapore and Sydney.
+     Sun tracks: img/solstice-sun.json = apparent altitude/azimuth every 5 min of local time, 00:00-24:00, computed with Skyfield + JPL DE421
+     (wip/solstice-four-places/sun.py). Sunrise/sunset (upper limb, standard refraction, Skyfield almanac): London 08:03:44-15:53:23 (7 h 49 m 39 s),
+     Singapore 07:01:14-19:04:02 (12 h 2 m 48 s), Tromso: no sunrise (max altitude -3.1 deg), Sydney 05:40:38-20:05:23 (14 h 24 m 45 s).
+     Solstice 21 Dec 2026 20:50:14 UTC. Earth's obliquity 23.44 deg (NSSDC). Landscapes are illustrations. -->
+<script>
+const W=1080,H=1920,FPS=30,D=37.4,LOOP=37.2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(21);const STARS=[];for(let i=0;i<140;i++)STARS.push([R(),R(),R()]);
+let SUN=null;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// ---- timeline ----
+const H0=6.5,H1=21,T0=0.3,T1=20.0;                 // local clock 06:30 -> 21:00 while t goes 0.3 -> 20.0 s
+const CK=[[0.3,6.5],[9.0,11.7],[13.6,15.9],[18.4,19.07],[20.2,21.0]];// clock keyframes (t s, local hour): Tromso noon ~9 s, London sunset ~13.6 s
+function clockAt(t){if(t<=CK[0][0])return CK[0][1];for(let k=1;k<CK.length;k++)if(t<=CK[k][0]){const [a,b]=CK[k-1],[c,d]=CK[k];return b+(d-b)*(t-a)/(c-a)}return CK[CK.length-1][1]}
+const T_B=20.4,T_T=27.0,T_Q=33.0,T_F=35.4;               // results board, tilt diagram, question, follow
+// cities: [name, key, rise h, set h, daylight label, hemisphere(+1 N,-1 S)]
+const CITY=[['LONDON','LONDON',8+3/60+44/3600,15+53/60+23/3600,'7 H 49 M',1],['TROMSØ','TROMSO',null,null,'0 H 0 M',1],
+ ['SINGAPORE','SINGAPORE',7+1/60+14/3600,19+4/60+2/3600,'12 H 2 M',1],['SYDNEY','SYDNEY',5+40/60+38/3600,20+5/60+23/3600,'14 H 24 M',-1]];
+const CELLS=[[70,600],[510,600],[70,1000],[510,1000]],CW=420,CH=390;
+function sunAt(k,h){const d=SUN[CITY[k][1]];const f=cl(h*12,0,288),i=Math.min(287,Math.floor(f)),r=f-i;
+ let a0=d.az[i],a1=d.az[i+1];if(a1-a0>180)a1-=360;if(a0-a1>180)a1+=360;return [lerp(d.alt[i],d.alt[i+1],r),lerp(a0,a1,r)]}
+function daylight(k,h){const c=CITY[k];if(c[2]==null)return 0;return cl(h,c[2],c[3])-c[2]}
+function hm(hrs){const m=Math.floor(hrs*60+1e-6);return Math.floor(m/60)+' H '+(m%60)+' M'}
+function clockStr(h){const m=Math.floor(h*60);let hh=Math.floor(m/60),mm=m%60;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')}
+// sky colour from solar altitude (deg)
+function mix(c1,c2,k){return c1.map((v,i)=>Math.round(lerp(v,c2[i],cl(k))))}
+function skyCols(alt){const night=[[6,9,22],[14,20,44]],blue=[[22,44,96],[70,96,150]],dawn=[[60,96,170],[230,150,110]],day=[[52,120,214],[160,205,240]];
+ let top,bot;if(alt<-12){top=night[0];bot=night[1]}else if(alt<-4){const k=(alt+12)/8;top=mix(night[0],blue[0],k);bot=mix(night[1],blue[1],k)}
+ else if(alt<2){const k=(alt+4)/6;top=mix(blue[0],dawn[0],k);bot=mix(blue[1],dawn[1],k)}else{const k=cl((alt-2)/12);top=mix(dawn[0],day[0],k);bot=mix(dawn[1],day[1],k)}
+ return [top,bot]}
+const rgb=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
+function ground(i,cx0,cy0,hy,alt){const lit=cl((alt+6)/14,0.18,1);
+ if(i==0){x.fillStyle=rgb(mix([12,18,14],[70,92,60],lit));x.fillRect(cx0,hy,CW,CH);// London: river skyline silhouette
+  x.fillStyle=rgb(mix([5,7,10],[40,46,56],lit));const B=[[10,60,40],[60,90,34],[100,40,60],[170,120,26],[205,70,50],[262,50,44],[312,100,30],[350,64,60]];for(const [bx,bh,bw] of B)x.fillRect(cx0+bx,hy-bh,bw,bh);
+  x.beginPath();x.moveTo(cx0+178,hy-120);x.lineTo(cx0+183,hy-150);x.lineTo(cx0+188,hy-120);x.fill();
+  x.fillStyle=rgb(mix([20,30,46],[90,120,150],lit));x.fillRect(cx0,hy+26,CW,26)}
+ else if(i==1){x.fillStyle=rgb(mix([28,36,60],[170,185,210],lit));x.beginPath();x.moveTo(cx0,hy+10);x.lineTo(cx0+70,hy-70);x.lineTo(cx0+150,hy-10);x.lineTo(cx0+240,hy-95);x.lineTo(cx0+330,hy-30);x.lineTo(cx0+420,hy-60);x.lineTo(cx0+CW,hy+40);x.lineTo(cx0+CW,cy0+CH);x.lineTo(cx0,cy0+CH);x.fill();
+  x.fillStyle=rgb(mix([50,62,92],[225,232,245],lit));x.fillRect(cx0,hy+18,CW,CH);// snow
+  x.fillStyle='rgba(255,210,120,.85)';for(const [a,b] of [[60,40],[110,48],[160,36],[300,44],[350,40]]){x.fillRect(cx0+a,hy+b,10,8)}}
+ else if(i==2){x.fillStyle=rgb(mix([8,20,16],[40,110,70],lit));x.fillRect(cx0,hy,CW,CH);
+  x.fillStyle=rgb(mix([4,10,8],[24,70,44],lit));for(const [a,s] of [[40,1],[330,1.2]]){x.fillRect(cx0+a,hy-110*s,10,110*s);for(let k=0;k<5;k++){x.beginPath();x.ellipse(cx0+a+5+Math.cos(k*1.3)*36*s,hy-110*s+Math.sin(k*1.3)*8,40*s,9,k*1.3,0,7);x.fill()}}
+  x.fillStyle=rgb(mix([6,8,12],[60,70,84],lit));x.fillRect(cx0+160,hy-130,46,130);x.fillRect(cx0+216,hy-130,46,130);x.fillRect(cx0+150,hy-142,122,14)}
+ else{x.fillStyle=rgb(mix([10,22,44],[40,120,180],lit));x.fillRect(cx0,hy,CW,CH);// Sydney: harbour, shell roofs
+  x.fillStyle=rgb(mix([16,18,26],[236,236,228],lit));for(const [a,w,h] of [[120,70,56],[170,80,72],[230,64,50]]){x.beginPath();x.moveTo(cx0+a,hy);x.quadraticCurveTo(cx0+a+w*0.2,hy-h,cx0+a+w,hy-h*0.9);x.lineTo(cx0+a+w*0.7,hy);x.fill()}
+  x.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<5;k++)x.fillRect(cx0+30+k*80,hy+30+k%2*14,40,3)}}
+function cell(i,t){const [cx0,cy0]=CELLS[i];const h=clockAt(t);const [alt,az]=sunAt(i,h);const hem=CITY[i][5];
+ x.save();x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.clip();
+ const [top,bot]=skyCols(alt);const hy=cy0+CH*0.64;const g=x.createLinearGradient(0,cy0,0,hy);g.addColorStop(0,rgb(top));g.addColorStop(1,rgb(bot));x.fillStyle=g;x.fillRect(cx0,cy0,CW,CH);
+ const sa=cl((-alt-2)/10);if(sa>0.01)for(const s of STARS.slice(0,40)){x.fillStyle='rgba(255,255,255,'+(sa*(0.3+0.6*s[2]))+')';x.fillRect(cx0+s[0]*CW,cy0+s[1]*CH*0.6,2,2)}
+ // sun: x from azimuth (facing the equator), y from altitude
+ const ref=hem>0?180:0;let da=az-ref;if(da>180)da-=360;if(da<-180)da+=360;if(hem<0)da=-da;
+ const sx=cx0+CW/2+da*(CW*0.46/130),sy=hy-alt*(CH*0.58/80);
+ const glow=x.createRadialGradient(sx,sy,4,sx,sy,170);glow.addColorStop(0,'rgba(255,225,150,'+(0.55*cl((alt+8)/8))+')');glow.addColorStop(1,'rgba(255,170,90,0)');x.fillStyle=glow;x.fillRect(cx0,cy0,CW,CH);
+ if(alt>-2){x.fillStyle='#fff6d6';x.shadowColor='rgba(255,220,120,1)';x.shadowBlur=40;x.beginPath();x.arc(sx,sy,24,0,7);x.fill();x.shadowBlur=0}
+ ground(i,cx0,cy0,hy,alt);
+ // compass letters on the horizon
+ const e=hem>0?['E','W']:['W','E'];txt(e[0],cx0+36,hy+40,24,'rgba(255,255,255,.6)',1,'Mont');txt(e[1],cx0+CW-36,hy+40,24,'rgba(255,255,255,.6)',1,'Mont');
+ txt(hem>0?'LOOKING SOUTH':'LOOKING NORTH',cx0+CW/2,hy+40,20,'rgba(255,255,255,.55)',1,'Mont');
+ // Tromso: below-horizon sun marker at noon
+ if(i==1&&alt>-6){const a=cl((alt+6)/2.5);txt('SUN BELOW THE HORIZON',cx0+CW/2,cy0+116,24,'#ffd98a',a,'Mont')}
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(cx0,cy0+CH-62,CW,62);x.restore();
+ x.save();x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.roundRect(cx0,cy0,CW,CH,28);x.stroke();x.restore();
+ txt(CITY[i][0],cx0+CW-30,cy0+58,fit(CITY[i][0],44,300),'#fff',1,'Anton','right');
+ txt(clockStr(h),cx0+28,cy0+52,30,'rgba(255,255,255,.85)',1,'Mont','left');
+ const dl=daylight(i,h),up=alt>-0.833&&CITY[i][2]!=null;
+ txt('☀ '+hm(dl),cx0+CW/2,cy0+CH-14,46,up?'#ffd166':(i==1?'#ff8a7a':'#ffffff'),1)}
+// ---- cards ----
+const CARDS=[[-1,4.2,'SAME DAY, 4 PLACES','WHO GETS NO SUN AT ALL?'],[4.2,8.4,'21 DECEMBER','LONDON: SUNRISE 8:03 AM'],[8.4,13.4,'TROMSØ, NOON:','THE SUN NEVER RISES'],
+ [13.4,16.5,'LONDON: SUNSET 3:53 PM','BEFORE 4 PM!'],[16.5,T_B,'SINGAPORE, NEAR THE EQUATOR:','ABOUT 12 HOURS'],[T_B,T_T,'SAME DAY, SAME PLANET',''],
+ [T_T,T_Q,'EARTH IS TILTED 23.4°','THE NORTH LEANS AWAY'],[T_Q,T_F,'HOW MUCH SUN','DO YOU GET TODAY?'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'SAME DAY, 4 PLACES','WHO GETS NO SUN AT ALL?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,66,840),l2?fit(l2,66,840):66);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+280);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,280);
+ if(!l2){txt(l1,495,430,Math.min(fit(l1,74,840),74),'#fff',al);continue}
+ txt(l1,495,394,sz,'#fff',al);txt(l2,495,394+sz*1.08,sz,'#ffd166',al)}}
+// ---- results board ----
+const ORDER=[1,0,2,3];
+function board(t){if(t<T_B-0.4||t>=T_T+0.3)return;const a=Math.min(ease((t-T_B+0.4)/.5),ease((T_T+0.3-t)/.4));
+ x.fillStyle='rgba(3,5,12,'+a+')';x.fillRect(0,0,W,H);x.save();x.globalAlpha=a;
+ const full=24,bx=110,bw=760;txt('HOURS OF SUN ON 21 DECEMBER',495,630,34,'rgba(255,255,255,.8)',a,'Mont');
+ for(let r=0;r<4;r++){const k=ORDER[r],c=CITY[k];const y=690+r*170;const hrs=c[2]==null?0:c[3]-c[2];const st=T_B+0.3+r*1.1;const g=ease((t-st)/0.9);
+  txt(c[0],bx,y+44,50,'#fff',ease((t-st+0.3)/.3),'Anton','left');
+  x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.roundRect(bx,y+64,bw,50,14);x.fill();
+  const w=bw*hrs/full*g;if(w>2){const gg=x.createLinearGradient(bx,0,bx+bw,0);gg.addColorStop(0,'#ff9f43');gg.addColorStop(1,'#ffe08a');x.fillStyle=gg;x.beginPath();x.roundRect(bx,y+64,Math.max(28,w),50,14);x.fill()}
+  txt(hm(hrs*g),bx+bw,y+44,50,k==1?'#ff8a7a':(k==3?'#7dffa8':'#ffd166'),ease((t-st+0.3)/.3),'Anton','right')}
+ const sy=t>=T_B+4.6;txt('SYDNEY: ITS LONGEST DAYS OF THE YEAR',495,1385,fit('SYDNEY: ITS LONGEST DAYS OF THE YEAR',40,820,'Mont'),'#7dffa8',ease((t-T_B-4.6)/.3),'Mont');
+ txt('BAR = 24 HOURS',495,1428,22,'rgba(255,255,255,.55)',a,'Mont');x.restore()}
+// ---- tilt diagram: Earth seen side-on, Sun to the right, axis tilted 23.44 deg away from the Sun ----
+function tilt(t){if(t<T_T-0.4||t>=T_Q+0.3)return;const a=Math.min(ease((t-T_T+0.4)/.5),ease((T_Q+0.3-t)/.4));
+ x.fillStyle='rgba(3,5,12,'+a+')';x.fillRect(0,0,W,H);x.save();x.globalAlpha=a;
+ const cx=500,cy=1030,r=250,ob=23.44*Math.PI/180;
+ // sunlight from the right
+ for(let k=0;k<7;k++){const y=cy-r+k*r/3;x.strokeStyle='rgba(255,210,120,.35)';x.lineWidth=5;x.beginPath();x.moveTo(925,y);x.lineTo(cx+r+40,y);x.stroke();
+  x.fillStyle='rgba(255,210,120,.5)';x.beginPath();x.moveTo(cx+r+30,y);x.lineTo(cx+r+52,y-10);x.lineTo(cx+r+52,y+10);x.fill()}
+ txt('SUNLIGHT',800,cy-r-60,34,'#ffd166',a,'Mont');
+ // globe: day half (right) and night half (left)
+ const g=x.createLinearGradient(cx-r,0,cx+r,0);g.addColorStop(0,'#0b1a38');g.addColorStop(.5,'#0d2347');g.addColorStop(.501,'#2f6fc4');g.addColorStop(1,'#5fa8ff');
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ // axis (north tilted to the left, away from the Sun)
+ const ax=Math.sin(-ob),ay=-Math.cos(ob);const sp=0.5*(t-T_T);
+ x.setLineDash([14,10]);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=5;x.beginPath();x.moveTo(cx-ax*(r+70),cy-ay*(r+70));x.lineTo(cx+ax*(r+70),cy+ay*(r+70));x.stroke();x.setLineDash([]);
+ txt('N',cx+ax*(r+100),cy+ay*(r+100)+14,44,'#fff',a);txt('S',cx-ax*(r+100),cy-ay*(r+100)+14,44,'#fff',a);
+ // latitude lines seen edge-on: lit part bright yellow
+ const L=[['TROMSØ',69.65],['LONDON',51.51],['SINGAPORE',1.35],['SYDNEY',-33.87]];
+ for(let k=0;k<4;k++){const [nm,lat]=L[k];const p=lat*Math.PI/180;const c=Math.sin(p)*r,rr=Math.cos(p)*r;// centre offset along axis, half-length
+  const mx=cx+ax*c,my=cy+ay*c,ux=Math.cos(ob),uy=-Math.sin(ob);// direction perpendicular to the axis, in the plane
+  const x1=mx-ux*rr,y1=my-uy*rr,x2=mx+ux*rr,y2=my+uy*rr;const app=ease((t-T_T-0.6-k*0.5)/.4);
+  x.lineWidth=7;x.strokeStyle='rgba(150,170,210,'+(0.7*app)+')';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();
+  // daylight part: points with screen-x > cx
+  let s0=(cx-x1)/(x2-x1);s0=cl(s0);if(s0<1){x.strokeStyle='rgba(255,209,102,'+app+')';x.beginPath();x.moveTo(lerp(x1,x2,s0),lerp(y1,y2,s0));x.lineTo(x2,y2);x.stroke()}
+  x.fillStyle='rgba(255,255,255,'+app+')';x.beginPath();x.arc(x1,y1,8,0,7);x.fill();
+  txt(nm,x1-16,y1+10,26,'#fff',app,'Mont','right')}
+ txt('DAY SIDE',cx+r*0.62,cy+r+62,30,'#ffd166',a,'Mont');txt('NIGHT SIDE',cx-r*0.62,cy+r+62,30,'rgba(190,200,230,.9)',a,'Mont');
+ txt('NOT TO SCALE • TILT 23.4°',495,1428,24,'rgba(255,255,255,.55)',a,'Mont');x.restore()}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ const bg=x.createRadialGradient(540,1000,100,540,1000,1100);bg.addColorStop(0,'#1a2140');bg.addColorStop(1,'#05060b');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.2+0.4*s[2])+')';x.fillRect(s[0]*W,s[1]*H,2,2)}
+ const z=1+0.002*cl(u,0,20);x.translate(495,995);x.scale(z,z);x.translate(-495,-995);
+ for(let i=0;i<4;i++)cell(i,Math.max(0,u));
+ x.setTransform(1,0,0,1,0,0);
+ // local clock label
+ txt('LOCAL TIME, 21 DEC',495,1428,26,'rgba(255,255,255,.7)',1,'Mont');
+ board(u);tilt(u);cards(t)}
+fetch('img/solstice-sun.json').then(r=>r.json()).then(j=>{SUN=j;return Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')])}).then(()=>{window.TEXREADY=true});
+</script>

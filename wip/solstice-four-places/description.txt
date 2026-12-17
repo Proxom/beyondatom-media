@@ -1,0 +1,26 @@
+How many hours of sun do you get today? Tell us where you are 👇
+
+The same day, 21 December 2026 (the December solstice), in four places on Earth:
+Tromsø, Norway: 0 hours. The Sun never rises (it stays about 3 degrees below the horizon even at noon). The city gets a few hours of blue twilight around midday instead. There, the Sun stays below the horizon every day from 27 November 2026 to 14 January 2027 (the polar night).
+London: 7 hours 49 minutes (sunrise 8:03 am, sunset 3:53 pm).
+Singapore, near the equator: about 12 hours (12 h 2 min, 7:01 am to 7:04 pm).
+Sydney: about 14 hours 24 minutes (5:40 am to 8:05 pm). These are Sydney's longest days of the year (21 and 22 December differ by about a second, because there the solstice falls on the morning of 22 December, local time).
+Why? Earth's axis is tilted by about 23.4 degrees. On the December solstice the north half leans away from the Sun and the south half leans toward it, so the farther north you are, the shorter the day (and north of about 67.4 degrees, a little past the Arctic Circle because the air bends sunlight, the Sun doesn't rise at all on this day). The exact solstice moment is 21 December 2026 at 20:50 UTC. From then on, days in the north get longer again.
+
+About the numbers: sunrise and sunset are for the top edge of the Sun with standard atmospheric refraction, at sea level, in local time; we computed them with NASA JPL's DE421 ephemeris (Skyfield) (London's times match Sunrise-Sunset.org). Mountains around Tromsø keep the Sun hidden even a little longer.
+About the video: an original animation. The skylines and landscapes are illustrations. The Sun's position in each sky follows the computed track (side to side by compass direction, up and down by height above the horizon). In the Earth diagram the tilt is drawn at 23.4 degrees, but the globe, the sunlight and the lines of latitude are simplified and not to scale.
+
+Sources:
+NASA JPL Solar System Dynamics, Planetary and Lunar Ephemerides (DE421, used for the Sun positions): https://ssd.jpl.nasa.gov/planets/eph_export.html
+Skyfield (astronomy software used for sunrise, sunset and the solstice time): https://rhodesmill.org/skyfield/
+NASA NSSDC, Earth Fact Sheet (obliquity to orbit 23.44 degrees): https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+Sunrise-Sunset.org, London, December 2026 (21 Dec: 7 h 49 min of daylight): https://sunrise-sunset.org/gb/london/2026/12
+Wikipedia, Polar night (the Sun stays below the horizon for more than 24 hours; around midday there can still be twilight): https://en.wikipedia.org/wiki/Polar_night
+
+Footage: none; everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #solstice #earth #shorts
