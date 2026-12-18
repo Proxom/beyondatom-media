@@ -101,6 +101,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 84 | 16 Ara 17:00 | Would You Get Sick in Space? 🤢 | space motion sickness | planlı (Metricool 467343689) |
 | 85 | 17 Ara 17:00 | Same Compass on 4 Worlds: Which Points South? 🧭 | planetary magnetic fields | planlı (Metricool 469125367) |
 | 86 | 19 Ara 17:00 | Same Day, 4 Places: Who Gets No Sun at All? ☀️ | solstice daylight by latitude | planlı (Metricool 472507399) |
+| 87 | 20 Ara 17:00 | Does Space Make You Younger? ⏳ | iss time dilation | planlı (yt-0909-1812) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -146,3 +147,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - planetary magnetic fields = compass on planets = magnetic polarity = 'which planet flips your compass' = planetary dynamo / magnetosphere strength (Dünya kuzey, Ay global alan yok, Mars kabuk lekeleri + dinamo >3,5 milyar yıl önce durdu, Jüpiter ters kutup + 20.000 kat dipol KULLANILDI; auroralar, Jüpiter radyasyon kuşakları, Uranüs/Neptün eğik alanı ayrı konu sayılabilir ama önce kontrol et)
 
 - solstice daylight by latitude = shortest day / longest day = winter solstice day length = polar night (tromsø) = 'same day, 4 places' daylight (21 Ara: Tromsø 0, Londra 7 sa 49 dk, Singapur 12 sa 2 dk, Sidney 14 sa 24 dk + eğiklik 23,4° diyagramı KULLANILDI; Haziran gündönümü / gece yarısı güneşi aynı mekanizma sayılır — önce kontrol et; earth perihelion #9 ve uranus tilt #7 ayrı)
+
+- iss time dilation = astronauts age slower = twin paradox (orbit) = 'does space make you younger' = clock rate in orbit (ISS hız -28 µs/gün, yükseklik +4 µs/gün, net ~25 µs/gün, 1 yıl ~0,009 s, 1.111 gün ~0,027 s, 1 saniye için 111 yıl KULLANILDI; GPS saat düzeltmesi (+38 µs/gün) ayrı konu sayılabilir ama önce kontrol et; kara delik yakınında zaman #36/#37 ayrı)

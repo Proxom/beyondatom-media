@@ -1,0 +1,169 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- space-younger (series "Your Body in Space" / What If): ISS time dilation, twin paradox at orbital speed.
+     Our calculation (h = 400-420 km, GM = 3.986004e14, R = 6371 km): v = 7.66-7.67 km/s (~27,600 km/h; NASA: ~28,000 km/h / 17,500 mph);
+     speed term v^2/2c^2 = 28.2-28.3 us/day slow; height term (GM/c^2)(1/R - 1/r) = 3.6-3.7 us/day fast; net 24.5-24.7 us/day slow.
+     1 year (365.25 d): 8.95-9.04 ms; 6 months: ~4.5 ms (Smithsonian NASM: ~0.005 s); 1,111 days (Kononenko record, NASA 23 Sep 2024): 27.2-27.5 ms;
+     1 s needs 110.7-111.8 years. Blink: 0.1-0.4 s (Harvard BioNumbers 100706).
+     Drawing: people, station, Earth and clocks are illustrations; the clock lag in the speed scene is exaggerated (labelled). -->
+<script>
+const W=1080,H=1920,FPS=30,D=40.8,LOOP=40.6;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const R=rnd(1812);const ST=[];for(let i=0;i<190;i++)ST.push([R()*W,R()*H,R()*1.9+0.4,R()]);
+const LAND=[];for(let i=0;i<26;i++)LAND.push([R()*2-1,R()*1.6-0.8,0.12+R()*0.22,0.08+R()*0.16,R()*3]);
+const CLOUD=[];for(let i=0;i<40;i++)CLOUD.push([R()*2-1,R()*1.8-0.9,0.08+R()*0.2,0.02+R()*0.04,R()*3]);
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const win=(u,a,b,fi=.35,fo=.35)=>u>=a&&u<b?Math.min(ease((u-a)/fi),ease((b-u)/fo)):0;
+function stars(u,a){x.save();x.globalAlpha=a;for(const s of ST){x.fillStyle='rgba(220,230,255,'+(0.35+0.4*Math.sin(u*1.5+s[3]*9)**2)+')';x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()}x.restore()}
+// ---------- Earth globe (rotating land blobs + clouds, day/night shading) ----------
+function globe(cx,cy,r,u,spin){x.save();
+ let g=x.createRadialGradient(cx,cy,r*0.9,cx,cy,r*1.14);g.addColorStop(0,'rgba(120,190,255,.55)');g.addColorStop(1,'rgba(120,190,255,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.14,0,7);x.fill();
+ x.beginPath();x.arc(cx,cy,r,0,7);x.clip();
+ g=x.createRadialGradient(cx-r*0.35,cy-r*0.35,r*0.1,cx,cy,r);g.addColorStop(0,'#3d8fe0');g.addColorStop(1,'#123d7a');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);
+ for(const l of LAND){let lon=((l[0]+u*spin)%2+2)%2-1;const px=cx+Math.sin(lon*Math.PI/2*1.0)*r*Math.sqrt(1-l[1]*l[1]*0.3),py=cy+l[1]*r;const sq=Math.cos(lon*Math.PI/2);if(sq<=0.02)continue;
+  x.fillStyle=(l[1]<-0.65||l[1]>0.7)&&r<500?'#eef4f8':(l[4]>1.5?'#4f8a3a':'#8a7a4a');x.beginPath();x.ellipse(px,py,l[2]*r*sq,l[3]*r,l[4],0,7);x.fill()}
+ for(const c of CLOUD){let lon=((c[0]+u*spin*1.3)%2+2)%2-1;const sq=Math.cos(lon*Math.PI/2);if(sq<=0.02)continue;const px=cx+Math.sin(lon*Math.PI/2)*r,py=cy+c[1]*r;
+  x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.ellipse(px,py,Math.min(c[2]*r,150)*sq,Math.min(c[3]*r,40),c[4]*0.3,0,7);x.fill()}
+ g=x.createLinearGradient(cx-r,cy-r*0.3,cx+r,cy+r*0.3);g.addColorStop(0,'rgba(0,0,10,0)');g.addColorStop(.55,'rgba(0,0,10,.05)');g.addColorStop(1,'rgba(0,0,10,.8)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);
+ x.restore()}
+// ---------- space station (simple silhouette) ----------
+function station(px,py,sc,rot,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.rotate(rot);x.scale(sc,sc);
+ x.fillStyle='#c9ced6';x.fillRect(-150,-7,300,14);// truss
+ for(const s of [-1,1])for(const o of [110,150]){x.fillStyle='#1d3f86';x.fillRect(s*o-16,-70,32,140);x.strokeStyle='#d8b35a';x.lineWidth=3;x.strokeRect(s*o-16,-70,32,140);x.strokeStyle='rgba(216,179,90,.6)';x.lineWidth=1.5;for(let k=-60;k<70;k+=20){x.beginPath();x.moveTo(s*o-16,k);x.lineTo(s*o+16,k);x.stroke()}}
+ x.fillStyle='#e4e7ec';x.beginPath();x.roundRect(-22,-46,44,92,12);x.fill();x.beginPath();x.roundRect(-60,-14,120,28,10);x.fill();x.fillStyle='#9aa3ae';x.fillRect(-6,-46,12,92);
+ x.fillStyle='#f2f2f2';for(const s of [-1,1]){x.fillRect(s*40-10,-30,20,8)}
+ x.restore()}
+// ---------- a person: outfit 'casual' or 'suit'; age 0..1 = grey hair + long white beard ----------
+function person(px,py,sc,rot,outfit,age,floating,u){x.save();x.translate(px,py);x.scale(sc,sc);x.rotate(rot);
+ const suit=outfit=='suit';const body=suit?'#e9ecf1':'#d9534f',leg=suit?'#dfe3e9':'#2f4f7f',skin='#e8b896';
+ x.lineCap='round';x.strokeStyle=leg;x.lineWidth=36;
+ const lg=floating?[[-30,140,-90+Math.sin(u*1.3)*10,300],[30,140,60,320+Math.sin(u*1.1)*10]]:[[-32,140,-48,330],[32,140,48,330]];
+ for(const l of lg){x.beginPath();x.moveTo(l[0],l[1]);x.lineTo(l[2],l[3]);x.stroke()}
+ x.fillStyle=suit?'#9aa3ae':'#1b1f26';for(const l of lg){x.beginPath();x.ellipse(l[2]+(l[2]<0?-8:8),l[3]+8,34,18,0,0,7);x.fill()}
+ x.fillStyle=body;x.beginPath();x.roundRect(-82,-120,164,270,42);x.fill();
+ if(suit){x.fillStyle='#2b62c9';x.beginPath();x.arc(-40,-70,16,0,7);x.fill();x.fillStyle='#d94b4b';x.fillRect(22,-80,34,20);x.fillStyle='#b8c0cb';x.fillRect(-82,40,164,16)}
+ x.strokeStyle=body;x.lineWidth=36;
+ if(floating){x.beginPath();x.moveTo(-70,-90);x.lineTo(-170,-160+Math.sin(u*1.7)*12);x.stroke();x.beginPath();x.moveTo(70,-90);x.lineTo(165,-170+Math.sin(u*1.5+1)*12);x.stroke()}
+ else{x.beginPath();x.moveTo(-70,-90);x.lineTo(-120,40);x.stroke();x.beginPath();x.moveTo(70,-90);x.lineTo(150,-160);x.stroke()}// waving
+ x.fillStyle=skin;const hands=floating?[[-170,-160+Math.sin(u*1.7)*12],[165,-170+Math.sin(u*1.5+1)*12]]:[[-120,40],[150,-160]];for(const h of hands){x.beginPath();x.arc(h[0],h[1],22,0,7);x.fill()}
+ // head (identical twins: same face)
+ x.fillStyle=skin;x.beginPath();x.arc(0,-195,72,0,7);x.fill();
+ const hair=age>0?'rgb('+Math.round(lerp(59,235,age))+','+Math.round(lerp(42,235,age))+','+Math.round(lerp(32,235,age))+')':'#3b2a20';
+ x.fillStyle=hair;x.beginPath();x.arc(0,-210,75,Math.PI*1.02,Math.PI*1.98);x.fill();x.beginPath();x.ellipse(-52,-215,26,40,0.5,0,7);x.fill();x.beginPath();x.ellipse(52,-215,26,40,-0.5,0,7);x.fill();
+ x.fillStyle='#2b1d14';x.beginPath();x.arc(-25,-195,8,0,7);x.fill();x.beginPath();x.arc(25,-195,8,0,7);x.fill();
+ x.strokeStyle='#5b3d2c';x.lineWidth=6;x.beginPath();x.arc(0,-170,16,0.25,Math.PI-0.25);x.stroke();
+ if(age>0.01){x.fillStyle='rgba(245,245,245,'+cl(age*1.4)+')';const bl=lerp(20,330,age);x.beginPath();x.moveTo(-62,-180);x.quadraticCurveTo(-70,-140,-40,-120+bl*0.2);x.quadraticCurveTo(-30+Math.sin(u*1.4)*14,-120+bl,Math.sin(u*1.2)*18,-120+bl*1.08);x.quadraticCurveTo(30+Math.sin(u*1.4)*14,-120+bl,40,-120+bl*0.2);x.quadraticCurveTo(70,-140,62,-180);x.quadraticCurveTo(0,-140,-62,-180);x.fill();
+  x.strokeStyle='rgba(200,200,200,'+cl(age)+')';x.lineWidth=4;x.beginPath();x.moveTo(-30,-160);x.quadraticCurveTo(0,-172,30,-160);x.stroke()}
+ if(suit){x.strokeStyle='rgba(200,220,255,.55)';x.lineWidth=8;x.beginPath();x.arc(0,-195,98,0,7);x.stroke();x.fillStyle='rgba(180,210,255,.08)';x.beginPath();x.arc(0,-195,98,0,7);x.fill()}
+ x.restore()}
+// ---------- digital clock box (no UI box: text with a soft dark band) ----------
+function digital(cx,cy,label,val,col,al,sz){if(al<=0.01)return;txt(label,cx,cy-sz*0.95,sz*0.42,'#cfd8e6',al,'Mont');txt(val,cx,cy,sz,col,al)}
+// ---------- analog clock dial ----------
+function dial(cx,cy,r,ang,label,col,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.fillStyle='rgba(8,12,22,.82)';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle=col;x.lineWidth=10;x.stroke();
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=6;for(let i=0;i<12;i++){const a=i*Math.PI/6;x.beginPath();x.moveTo(cx+Math.cos(a)*r*0.8,cy+Math.sin(a)*r*0.8);x.lineTo(cx+Math.cos(a)*r*0.92,cy+Math.sin(a)*r*0.92);x.stroke()}
+ x.strokeStyle=col;x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(ang)*r*0.78,cy-Math.cos(ang)*r*0.78);x.stroke();x.fillStyle=col;x.beginPath();x.arc(cx,cy,14,0,7);x.fill();x.restore();
+ txt(label,cx,cy+r+62,52,col,al)}
+// ---------- balance (speed vs gravity) ----------
+function balance(cx,cy,tilt,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.fillStyle='#c9ced6';x.beginPath();x.moveTo(cx-40,cy+250);x.lineTo(cx+40,cy+250);x.lineTo(cx+8,cy);x.lineTo(cx-8,cy);x.fill();
+ x.translate(cx,cy);x.rotate(-tilt);x.fillStyle='#e4e7ec';x.fillRect(-280,-9,560,18);x.restore();
+ for(const s of [-1,1]){const ex=cx+s*280*Math.cos(tilt);const py=cy-s*280*Math.sin(tilt);
+  x.save();x.globalAlpha=al;x.strokeStyle='#c9ced6';x.lineWidth=5;x.beginPath();x.moveTo(ex,py);x.lineTo(ex-110,py+150);x.moveTo(ex,py);x.lineTo(ex+110,py+150);x.stroke();
+  x.fillStyle=s<0?'#d9534f':'#3d9be9';x.beginPath();x.ellipse(ex,py+150,130,30,0,0,7);x.fill();x.restore()}
+ const lp=cy+280*Math.sin(tilt),rp=cy-280*Math.sin(tilt);
+ txt('SPEED',cx-280,lp+100,58,'#ffb3b3',al);txt('SLOWER',cx-280,lp+250,46,'#fff',al,'Mont');txt('−28 µs',cx-280,lp+310,52,'#ffb3b3',al);
+ txt('HEIGHT',cx+280,rp+100,58,'#a8d8ff',al);txt('FASTER',cx+280,rp+250,46,'#fff',al,'Mont');txt('+4 µs',cx+280,rp+310,52,'#a8d8ff',al)}
+// ---------- eye (blink) ----------
+function eye(cx,cy,s,open,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);const h=42*open;
+ x.fillStyle='#fff';x.beginPath();x.moveTo(-80,0);x.quadraticCurveTo(0,-h*1.6,80,0);x.quadraticCurveTo(0,h*1.6,-80,0);x.fill();
+ if(open>0.15){x.save();x.beginPath();x.moveTo(-80,0);x.quadraticCurveTo(0,-h*1.6,80,0);x.quadraticCurveTo(0,h*1.6,-80,0);x.clip();x.fillStyle='#3d8f95';x.beginPath();x.arc(0,0,32,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(0,0,14,0,7);x.fill();x.restore()}
+ x.strokeStyle='#e8b896';x.lineWidth=12;x.beginPath();x.moveTo(-86,0);x.quadraticCurveTo(0,-h*1.6-6,86,0);x.stroke();x.restore()}
+// ---------- guess chips ----------
+const CH=[['A DAY',260],['A SECOND',540],['LESS',820]];
+function chips(u){const on1=u<7.9,on2=u>=25.4&&u<28.6;if(!on1&&!on2)return;const a0=on1?-9:25.4,a1=on1?7.9:28.6;const a=Math.min(ease((u-a0)/.3),ease((a1-u)/.3));const rev=on2&&u>=26.8;
+ for(let i=0;i<3;i++){const [s,cx]=CH[i];const ai=a*ease((u-a0-i*0.15)/.25);if(ai<=0.01)continue;const w=i==2&&rev,lose=i!=2&&rev;const cy=on1?1100:1010;
+  x.save();x.globalAlpha=ai*(lose?0.35:1);x.fillStyle=w?'#1f9d55':'rgba(14,18,28,.88)';x.beginPath();x.roundRect(cx-125,cy-60,250,100,24);x.fill();x.strokeStyle=w?'#8dffb8':'#ffd166';x.lineWidth=5;x.stroke();x.restore();
+  txt(s,cx,cy+12,fit(s,60,215),'#fff',ai*(lose?0.35:1));
+  if(lose){x.save();x.globalAlpha=ai*0.9;x.strokeStyle='#ff5a5a';x.lineWidth=8;x.beginPath();x.moveTo(cx-105,cy-8);x.lineTo(cx+105,cy-8);x.stroke();x.restore()}}}
+const CARDS=[[-1,3.75,'1 YEAR IN SPACE.','HOW MUCH YOUNGER?'],[3.75,8.0,'GUESS NOW:','A DAY, A SECOND OR LESS?'],[8.0,12.2,'THE STATION FLIES AT','28,000 KM/H'],[12.2,16.7,'EINSTEIN: FASTER MOVING','= SLOWER CLOCK'],
+ [16.7,19.05,'FARTHER FROM EARTH:','CLOCKS A BIT FASTER'],[19.05,20.1,'BUT','SPEED WINS'],[20.1,25.4,'EVERY DAY THE CLOCK LOSES','25 MILLIONTHS OF A SECOND'],[25.4,26.76,'AFTER','A WHOLE YEAR?'],[26.76,30.05,'ABOUT 0.009 SECONDS','LESS THAN A BLINK'],
+ [30.05,33.7,'MOST DAYS IN SPACE EVER:','1,111 (OVER 5 FLIGHTS)'],[33.7,35.7,'ABOUT','0.027 SECONDS'],[35.7,37.6,'ONE FULL SECOND','YOUNGER?'],[37.6,39.8,'STAY UP THERE','111 YEARS'],[39.8,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'1 YEAR IN SPACE.','HOW MUCH YOUNGER?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,80,840),fit(l2,92,840));const g=x.createLinearGradient(0,320,0,640);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,320,W,320);
+ txt(l1,495,425,Math.min(sz,80),'#fff',al);txt(l2,495,425+sz*1.12,sz,'#ffd166',al)}}
+// ---------- scenes ----------
+const days=u=>Math.max(0,u)*45.6;// opening: the year runs in 8 s
+function fmtDay(d){return 'DAY '+Math.min(365,Math.floor(d))}
+function split(u,a){// top: Earth twin on the ground; bottom: space twin floating, station + Earth below
+ if(a<=0.01)return;x.save();x.globalAlpha=a;
+ // top panel
+ x.save();x.beginPath();x.rect(0,0,W,955);x.clip();let g=x.createLinearGradient(0,0,0,955);g.addColorStop(0,'#2c6cb8');g.addColorStop(.86,'#a6d3f2');g.addColorStop(.87,'#6a9a45');g.addColorStop(1,'#3d6a2a');x.fillStyle=g;x.fillRect(0,0,W,955);
+ x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<4;i++){const cx=((i*330+u*28)%1450)-180,cy=260+i*60;x.beginPath();x.ellipse(cx,cy,120,36,0,0,7);x.ellipse(cx+70,cy-22,80,36,0,0,7);x.fill()}
+ // house
+ x.save();x.translate(120,690);x.scale(0.8,0.8);x.fillStyle='#c98a5a';x.fillRect(0,90,230,170);x.fillStyle='#8a3c2c';x.beginPath();x.moveTo(-20,95);x.lineTo(115,0);x.lineTo(250,95);x.fill();x.fillStyle='#ffe6a8';x.fillRect(40,130,60,55);x.fillStyle='#5a3a2a';x.fillRect(140,160,50,100);x.restore();
+ x.restore();
+ x.save();x.beginPath();x.rect(0,0,W,955);x.clip();person(790,738,0.62,0,'casual',0,false,u);x.restore();
+ // bottom panel
+ x.save();x.beginPath();x.rect(0,965,W,H-965);x.clip();x.fillStyle='#03060d';x.fillRect(0,965,W,H-965);stars(u,1);
+ globe(540,3050,1400,u,0.004);
+ const sx=((u*190)%1700)-300;station(sx,1340,1.0,-0.05,1);
+ person(560,1565+Math.sin(u*1.2)*14,0.75,-0.2+Math.sin(u*0.7)*0.12,'suit',0,true,u);x.restore();
+ x.fillStyle='#e9eef6';x.fillRect(0,955,W,10);
+ txt('EARTH',190,920,54,'#fff',a,'Mont');txt('SPACE STATION',290,1245,50,'#fff',a,'Mont');
+ // the year runs
+ const d=Math.min(365,days(u));txt(fmtDay(d),810,920,58,'#ffd166',a);txt(fmtDay(d),810,1245,58,'#ffd166',a);
+ x.restore()}
+function orbitScene(u,a){if(a<=0.01)return;x.save();x.globalAlpha=a;x.fillStyle='#03060d';x.fillRect(0,0,W,H);stars(u,1);
+ const cx=540,cy=1060,r=300;globe(cx,cy,r,u,0.05);
+ // orbit ring + station racing (orbit radius exaggerated)
+ x.strokeStyle='rgba(255,209,102,.35)';x.lineWidth=4;x.setLineDash([14,14]);x.beginPath();x.ellipse(cx,cy,r*1.3,r*1.3,0,0,7);x.stroke();x.setLineDash([]);
+ const th=u*1.25;for(let k=0;k<26;k++){const tt=th-k*0.045;x.fillStyle='rgba(255,209,102,'+(0.5*(1-k/26))+')';x.beginPath();x.arc(cx+Math.cos(tt)*r*1.3,cy+Math.sin(tt)*r*1.3,9*(1-k/30),0,7);x.fill()}
+ station(cx+Math.cos(th)*r*1.3,cy+Math.sin(th)*r*1.3,0.35,th+Math.PI/2,1);
+ // speed counter
+ const sp=lerp(0,7.7,ease((u-8.6)/1.4));if(u<13.2)txt(sp.toFixed(1)+' KM EVERY SECOND',495,1430,fit('7.7 KM EVERY SECOND',90,800),'#fff',win(u,8.6,13.2,.3,.3));
+ if(u<12.9)txt('NOT TO SCALE',540,640,34,'#c8d2e0',0.75*win(u,8.0,12.9,.3,.3),'Mont');
+ // clocks: station clock lags (exaggerated)
+ const ck=win(u,12.9,16.9,.4,.35);if(ck>0.01){x.save();x.globalAlpha=ck*0.75;x.fillStyle='#03060d';x.fillRect(0,640,W,760);x.restore();
+  const base=(u-12.9)*2.2;dial(300,960,170,base,'EARTH','#8dffb8',ck);dial(780,960,170,base*0.82,'STATION','#ffb3b3',ck);txt('LAG EXAGGERATED',540,1290,34,'#c8d2e0',ck*0.8,'Mont')}
+ // balance: speed vs height
+ const bk=win(u,16.7,20.0,.4,.35);if(bk>0.01){x.save();x.globalAlpha=bk*0.8;x.fillStyle='#03060d';x.fillRect(0,640,W,820);x.restore();
+  balance(510,860,0.2*ease((u-19.0)/0.6),bk);txt('CLOCK CHANGE PER DAY',540,1330,40,'#c8d2e0',bk,'Mont')}
+ x.restore()}
+function clocksScene(u,a){// 20.05-35.7: day counter; the gap
+ if(a<=0.01)return;x.save();x.globalAlpha=a;x.fillStyle='#03060d';x.fillRect(0,0,W,H);stars(u,1);
+ globe(540,2330,1120,u,0.006);station(((u-20)*60)%1500-200,600,0.55,-0.08,0.9*(1-win(u,25.4,30.0,.3,.3)));
+ let d,rec=u>=30.05;
+ if(u<25.4)d=u<23.0?lerp(0,1,ease((u-20.4)/2.0)):lerp(1,2,ease((u-23.3)/1.3));
+ else if(u<30.05)d=lerp(2,365.25,ease((u-25.6)/1.4));
+ else d=lerp(365.25,1111,ease((u-31.0)/2.3));
+ const gap=Math.floor(d+1e-9)*24.6e-6;// seconds, for whole days shown
+ const sec=(d%1)*86400;
+ // station person floats in the middle, the year/record counter above
+ const ek0=win(u,28.6,30.0,.25,.25);x.save();x.globalAlpha=a*(1-win(u,25.4,30.0,.3,.3));person(540,1010+Math.sin(u*1.2)*12,0.62,Math.sin(u*0.6)*0.2,'suit',0,true,u);x.restore();
+ const dd=Math.floor(d+1e-9);txt((dd>=1111?'1,111':dd.toLocaleString('en-US'))+(dd==1?' DAY':' DAYS'),495,760,110,'#fff',a);
+ txt('BEHIND EARTH CLOCKS BY',495,1290,44,'#c8d2e0',a,'Mont');
+ const gs=gap<1e-3?Math.round(gap*1e6)+' MILLIONTHS OF A SEC':gap.toFixed(3)+' SECONDS';const gc=u>=26.9&&u<30.05?'#8dffb8':rec&&u>=33.6?'#8dffb8':'#ffd166';
+ txt(gap<1e-6?'0':gs,495,1395,fit(gs,92,800),gc,a);
+ // blink eye
+ const ek=win(u,28.6,30.0,.25,.25);if(ek>0.01){const op=1-Math.max(0,Math.sin(cl((u-29.0)/0.5)*Math.PI));eye(540,1000,1.5,op,ek);txt('A BLINK: 0.1 TO 0.4 S',540,1160,48,'#fff',ek,'Mont')}
+ x.restore()}
+function yearsScene(u,a){// 35.7-40.6: 111 years in orbit; beard grows
+ if(a<=0.01)return;x.save();x.globalAlpha=a;x.fillStyle='#03060d';x.fillRect(0,0,W,H);stars(u,1);globe(540,2330,1120,u,0.006);station(((u-20)*60)%1500-200,600,0.55,-0.08,0.9);
+ const k=ease((u-37.6)/1.9),yrs=Math.round(lerp(0,111,k));const age=k;
+ person(540,1000+Math.sin(u*1.2)*12,0.75,Math.sin(u*0.6)*0.15,'suit',age,true,u);
+ txt(yrs+(yrs==1?' YEAR':' YEARS')+' UP THERE',495,690,fit('111 YEARS UP THERE',100,840),'#fff',a*ease((u-37.4)/.3));
+ const g=yrs/111;txt('YOUNGER BY',495,1290,44,'#c8d2e0',a,'Mont');const gs=g.toFixed(3)+(yrs>=111?' SECOND!':' SECONDS');txt(gs,495,1395,fit('0.000 SECONDS',92,800),yrs>=111?'#8dffb8':'#ffd166',a);
+ x.restore()}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const sA=u<8.3?(u<7.9?1:1-ease((u-7.9)/.4)):u>=39.85?ease((u-39.85)/.15):0;
+ const oA=u>=7.9&&u<20.4?Math.min(ease((u-7.9)/.4),ease((20.4-u)/.35)):0;
+ const cA=u>=20.05&&u<36.0?Math.min(ease((u-20.05)/.35),ease((36.0-u)/.3)):0;
+ const yA=u>=35.7&&u<39.98?Math.min(ease((u-35.7)/.3),ease((39.98-u)/.15)):0;
+ if(oA>0)orbitScene(u,oA);if(cA>0)clocksScene(u,cA);if(yA>0)yearsScene(u,yA);if(sA>0)split(u,sA);
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>

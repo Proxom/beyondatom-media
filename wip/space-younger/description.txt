@@ -1,0 +1,29 @@
+Guess before the end: a day, a second, or less? 👇
+
+Imagine identical twins: one spends a year on the International Space Station, the other stays on Earth. When the space twin lands, they really are a tiny bit younger. Here is why, and by how much.
+Speed: the station flies at about 28,000 km/h (17,500 mph). Einstein's special relativity says a moving clock ticks slower, and at the station's speed that slows its clocks by about 28 millionths of a second per day.
+Height: the station is farther from Earth, higher up in its gravity, and general relativity says clocks there tick a bit faster: about 4 millionths of a second per day back.
+Speed wins: every day on the station, a clock falls behind Earth clocks by about 25 millionths of a second (0.000025 s).
+After a whole year: about 0.009 seconds (9 thousandths). A blink takes about 0.1 to 0.4 seconds, so that is less than a blink. (After 6 months: about 0.005 s.)
+Most days in space ever: cosmonaut Oleg Kononenko has spent 1,111 days in orbit over five flights (record set in 2024; the longest single flight is a different record). That is about 0.027 seconds.
+To be one full second younger, you would need about 111 years in orbit.
+In NASA's real Twins Study, Scott Kelly spent 340 days on the station while his twin Mark stayed on Earth; published estimates of the age gap from that year range from about 5 to 10 thousandths of a second (Mark had also flown 54 days himself).
+
+About the numbers: we calculated them for a circular orbit 400 to 420 km high (Earth's GM = 398,600 km³/s², radius 6,371 km): speed 7.66 km/s, speed effect v²/2c² = 28.2 microseconds a day slower, height effect (GM/c²)(1/R - 1/r) = 3.7 microseconds a day faster, net 24.6 microseconds a day (Earth's own spin is left out; the result changes by less than 1 % between 400 and 420 km).
+About the video: an original animation. The people, the station, Earth and the clocks are illustrations; the orbit height is exaggerated, and the clock lag in the speed scene is hugely exaggerated so you can see it.
+
+Sources:
+NASA, Spot the Station FAQ (the station travels at about 17,500 mph, 28,000 km/h): https://www.nasa.gov/missions/station/spot-the-station-frequently-asked-questions
+NASA Ames, Interesting Fact of the Month, December 2018 (moving faster makes you age slower; closer to a gravity well also makes you age slower; Scott Kelly's year in space): https://www.nasa.gov/space-science-and-astrobiology-at-ames/interesting-fact-of-the-month-current/interesting-fact-of-the-month-2018
+Smithsonian National Air and Space Museum, The Real-Life Effects of Lightyear's Time Dilation (astronauts returning after 6 months on the ISS have aged about 0.005 seconds less): https://airandspace.si.edu/stories/editorial/real-life-effects-lightyear-time-dilation
+NASA, NASA Astronaut Tracy C. Dyson, Crewmates Return from Space Station (Kononenko: record of 1,111 days in orbit): https://www.nasa.gov/news-release/nasa-astronaut-tracy-c-dyson-crewmates-return-from-space-station
+Exploring the Twin Paradox: From Einstein's Theory to NASA's Twin Astronauts (PMC; Scott Kelly's 340 days, about 0.01 s from speed alone): https://pmc.ncbi.nlm.nih.gov/articles/PMC11336052
+Harvard BioNumbers, average duration of a single eye blink (0.1 to 0.4 s): https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706
+
+Footage: none; everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #astronaut #relativity #shorts
