@@ -1,0 +1,26 @@
+Guess before the end: the Mars dust storm or the Venus breeze? 👇
+
+Which wind pushes you harder: one of the strongest dust storms on Mars, or a slow breeze on the surface of Venus?
+Earth: a 97 km/h (60 mph) storm. That's our full-force reference.
+Mars: the strongest Martian dust storms top out at about 97 km/h (60 mph), the same speed. But Mars's air is only about 1 % as dense as ours (about 0.016 kg/m³). So that storm pushes on you about as hard as an 11 km/h breeze on Earth.
+Venus: the wind at the surface is only 0.3 to 1 m/s, up to about 3.6 km/h, slower than walking. But the air there is about 65 kg/m³, over 50 times denser than ours. So even that slow wind pushes like a 26 km/h wind on Earth: more than a Mars dust storm!
+Why: the push of the wind (drag) grows with the air's density times the speed squared. Thick air beats fast wind.
+So the famous movie scene of a Mars storm knocking over a crew can't really happen: NASA says even the largest Martian dust storms likely could not tip or rip apart major equipment.
+
+About the numbers: same person, same shape, so the push scales with density times speed squared. "Feels like" speed on Earth = wind speed times the square root of (the air's density / 1.217 kg/m³). Mars: 97 km/h at 0.016 kg/m³ gives about 11 km/h (Mars's surface density varies, 0.016 ± 0.006 kg/m³, so about 9 to 13 km/h). Venus: 1 m/s (3.6 km/h, the top of the measured range) at 65 kg/m³ gives about 26 km/h. At Venus's slowest measured surface wind, 0.3 m/s, it would feel like only about 8 km/h, so the Venus breeze beats the Mars storm when it blows faster than about 0.4 m/s. Earth: 1.217 kg/m³.
+About the video: an original animation. The people, flags, landscapes and skies are illustrations; the flags and leaning only show the idea. The wind streaks and air dots are slowed down by the same amount on every world (more dots = denser air). Venus's surface is about 464 °C under 92 bar, so you'd need a very special suit.
+
+Sources:
+NASA, The Fact and Fiction of Martian Dust Storms (the strongest winds top out at about 60 mph; Mars's atmosphere is about 1 percent as dense as Earth's): https://www.nasa.gov/solar-system/the-fact-and-fiction-of-martian-dust-storms/
+NASA NSSDC, Mars Fact Sheet (surface density ~0.016 ± 0.006 kg/m³; dust storm winds 17-30 m/s at the Viking Lander sites): https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html
+NASA NSSDC, Venus Fact Sheet (surface density ~65 kg/m³; surface wind speeds 0.3 to 1.0 m/s; 92 bar): https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html
+NASA NSSDC, Earth Fact Sheet (surface density 1.217 kg/m³): https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html
+NASA Glenn Research Center, The Drag Equation (drag depends on the air's density and the square of the velocity): https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/
+
+Footage: none; everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #mars #venus #shorts

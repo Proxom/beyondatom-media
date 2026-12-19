@@ -1,0 +1,128 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- wind-mars-venus (series "same experiment on several worlds"): how hard does the wind push you?
+     Wind force (drag) = Cd * rho * V^2 / 2 * A (NASA Glenn, Drag Equation). Same person, same shape -> push scales with rho * V^2.
+     "Feels like" on Earth = V * sqrt(rho / 1.217).
+       Earth  storm 97 km/h (60 mph), rho 1.217 (NSSDC)                         -> 97 km/h
+       Mars   strongest storms ~60 mph = 97 km/h (NASA 2015), rho ~0.016 +/- 0.006 (NSSDC) -> 11.1 km/h (8.8 - 13.1)
+       Venus  surface wind 0.3 - 1.0 m/s (NSSDC) -> 1.0 m/s = 3.6 km/h, rho ~65  -> 26.3 km/h
+     Streak and dot speeds are slowed down by the same factor (0.33) on every world; flags and leaning are illustrations. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=40.7,D=40.9;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// timeline (s)
+const T_E=5.5,T_M=10.1,T_M2=16.6,T_V=20.4,T_V2=25.8,ANS=30.0,T_W=34.3,T_W2=36.3,T_F=40.0;
+const VS=0.33;// visual slow-down of wind for streaks/dots
+const WD=[
+ {n:'EARTH',a:0,b:7,ax:3.5,v:97,feel:97,rho:1.217,sky:['#3a4a5e','#6e8296','#a9b6c2'],gr:['#4e6e3a','#26381b'],dots:2.2,streak:[255,255,255,.42,3.2],dust:0,lean:-11,fl:86},
+ {n:'MARS',a:7,b:14,ax:10.5,v:97,feel:11,rho:0.016,sky:['#6a3a20','#b0704a','#d9a07a'],gr:['#a0532e','#5a2a16'],dots:0.25,streak:[255,236,214,.22,1.6],dust:1,lean:-1.5,fl:12},
+ {n:'VENUS',a:14,b:21,ax:17.5,v:3.6,feel:26,rho:65,sky:['#4a3512','#90682a','#cfa552'],gr:['#4a3a2c','#211810'],dots:9,streak:[255,238,200,.5,5],dust:0,lean:-4,fl:25}];
+const SKYH=9;
+const DOTS=WD.map((w,i)=>{const r=rnd(70+i*13),L=[];const n=Math.round(w.dots*(w.b-w.a)*SKYH);for(let k=0;k<n;k++)L.push([r()*(w.b-w.a),0.1+r()*SKYH,r()*6.28,0.3+r()*0.7]);return L});
+const STR=WD.map((w,i)=>{const r=rnd(300+i*29),L=[];const n=i==2?70:i==0?34:22;for(let k=0;k<n;k++)L.push([r()*(w.b-w.a),0.15+r()*7.5,0.5+r()*0.8,r()*6.28]);return L});
+const DUST=(()=>{const r=rnd(777),L=[];for(let k=0;k<520;k++)L.push([r()*7,r()*r()*7,0.5+r()*1.1,r()*6.28]);return L})();
+const KEYS=[[0,10.5,178],[2.5,10.5,214],[3.5,10.5,41],[5.0,10.5,41],[5.9,3.5,200],[9.8,3.5,200],[10.7,10.5,200],[20.1,10.5,200],[21.0,17.5,200],[34.0,17.5,200],[35.1,10.5,41],[LOOP-0.9,10.5,41],[LOOP,10.5,178]];
+const lg=Math.log;
+function cam(u){if(u<0)u=0;for(let k=0;k<KEYS.length-1;k++){const [t0,c0,s0]=KEYS[k],[t1,c1,s1]=KEYS[k+1];if(u>=t0&&u<t1){const p=ease((u-t0)/(t1-t0));return [lerp(c0,c1,p),Math.exp(lerp(lg(s0),lg(s1),p))]}}
+ const k=KEYS[KEYS.length-1];return [k[1],k[2]]}
+let CX=0,S=1;const GY=1330;
+const SX=wx=>495+(wx-CX)*S,SY=wy=>GY-wy*S;
+function seg(w){let x0=SX(w.a),x1=SX(w.b);if(w.a==0)x0=Math.min(x0,-10);if(w.b==21)x1=Math.max(x1,W+10);return [x0,x1]}
+function world(i,u){const w=WD[i];const [x0,x1]=seg(w);if(x1<-5||x0>W+5)return;const span=w.b-w.a,vv=w.v/3.6*VS;
+ x.save();x.beginPath();x.rect(x0,0,x1-x0,H);x.clip();
+ const g=x.createLinearGradient(0,0,0,GY);g.addColorStop(0,w.sky[0]);g.addColorStop(.6,w.sky[1]);g.addColorStop(1,w.sky[2]);x.fillStyle=g;x.fillRect(x0,0,x1-x0,GY);
+ if(i==1){// dust haze rolling through
+  for(let k=0;k<3;k++){const ph=((u*vv*0.6+k*2.4)%span+span)%span;const hx=SX(w.a+ph),R=2.4*S;const hg=x.createRadialGradient(hx,GY-0.8*S,0,hx,GY-0.8*S,R);hg.addColorStop(0,'rgba(200,118,66,.55)');hg.addColorStop(1,'rgba(196,112,62,0)');x.fillStyle=hg;x.fillRect(hx-R,GY-0.8*S-R,2*R,2*R)}}
+ const hz=x.createLinearGradient(0,GY-260,0,GY);hz.addColorStop(0,'rgba(255,255,255,0)');hz.addColorStop(1,'rgba(255,245,230,.16)');x.fillStyle=hz;x.fillRect(x0,GY-260,x1-x0,260);
+ const hr=rnd(400+i);x.fillStyle='rgba(0,0,0,.16)';x.beginPath();x.moveTo(x0,GY);for(let k=0;k<=24;k++){const wx=w.a+span*k/24;x.lineTo(SX(wx),GY-(0.25+0.5*hr())*S*0.8)}x.lineTo(x1,GY);x.fill();
+ // air dots (more dots = denser air; illustration), drifting with the wind
+ for(const [p0,py,ph,sz] of DOTS[i]){const px=w.a+(((p0+vv*u*0.5)%span)+span)%span;const xx=SX(px),yy=SY(py+0.08*Math.sin(u*1.3+ph));if(xx<x0-4||xx>x1+4||yy<-4||yy>GY)continue;
+  x.fillStyle='rgba(255,255,255,'+(0.18+0.22*sz)+')';x.beginPath();x.arc(xx,yy,Math.max(1.2,(0.012+0.014*sz)*S),0,7);x.fill()}
+ // wind streaks
+ const [sr,sg,sb,sa,sw]=w.streak;x.lineCap='round';
+ for(const [p0,py,len,ph] of STR[i]){const L=len*(i==2?0.35:1.4);const px=w.a+(((p0+vv*u*(0.85+0.3*Math.sin(ph)))%(span+L))+span+L)%(span+L)-L;
+  const xa=SX(px),xb=SX(px+L),yy=SY(py+0.06*Math.sin(u*2+ph));if(xb<x0||xa>x1)continue;
+  const lgr=x.createLinearGradient(xa,0,xb,0);lgr.addColorStop(0,`rgba(${sr},${sg},${sb},0)`);lgr.addColorStop(1,`rgba(${sr},${sg},${sb},${sa})`);
+  x.strokeStyle=lgr;x.lineWidth=Math.max(1.2,sw*S/190);x.beginPath();x.moveTo(xa,yy);x.lineTo(xb,yy);x.stroke()}
+ // Mars dust grains blasting past
+ if(w.dust){for(const [p0,py,sp,ph] of DUST){const px=w.a+(((p0+vv*u*sp)%span)+span)%span;const xx=SX(px),yy=SY(py+0.1*Math.sin(u*3+ph));if(xx<x0||xx>x1)continue;
+  const L=Math.max(4,0.3*sp*S);x.strokeStyle='rgba(232,160,104,.75)';x.lineWidth=Math.max(1.5,0.022*S);x.beginPath();x.moveTo(xx-L,yy);x.lineTo(xx,yy);x.stroke()}}
+ const gg=x.createLinearGradient(0,GY,0,H);gg.addColorStop(0,w.gr[0]);gg.addColorStop(1,w.gr[1]);x.fillStyle=gg;x.fillRect(x0,GY,x1-x0,H-GY);
+ const rr=rnd(900+i*7);for(let k=0;k<Math.round(span*4);k++){const wx=w.a+rr()*span,dep=rr();const yy=GY+8+dep*560,rs=(0.04+0.1*rr())*S*(0.5+dep);
+  x.fillStyle='rgba(0,0,0,'+(0.18+0.15*rr())+')';x.beginPath();x.ellipse(SX(wx),yy,rs*1.6,rs*0.6,0,0,7);x.fill()}
+ x.restore();
+ if(i>0){const xd=SX(w.a);x.fillStyle='rgba(255,255,255,.55)';x.fillRect(xd-2,0,4,H)}}
+function flag(i,u){const w=WD[i];const px=w.ax+0.95,top=2.3;
+ // pole
+ x.strokeStyle='#d9dde3';x.lineWidth=Math.max(2,0.05*S);x.beginPath();x.moveTo(SX(px),SY(0));x.lineTo(SX(px),SY(top));x.stroke();
+ x.fillStyle='#e8c95a';x.beginPath();x.arc(SX(px),SY(top),Math.max(2,0.045*S),0,7);x.fill();
+ const th=(w.fl+(i==0?3:1.5)*Math.sin(u*(i==0?7:2.2)))*Math.PI/180,dx=Math.sin(th),dy=-Math.cos(th);
+ const amp=(i==0?0.07:i==1?0.015:0.03),fq=i==0?9:i==1?3:1.4,FL=1.25,HO=0.72;
+ const P=(s,h)=>{const wv=amp*s*Math.sin(s*5-u*fq+i);return [SX(px+s*FL*dx+wv*(-dy)),SY(top-h+s*FL*dy+wv*dx)]};
+ const N=14;for(let k=0;k<N;k++){const s0=k/N,s1=(k+1)/N;const sh=0.82+0.18*Math.sin(s0*5-u*fq+i);
+  x.fillStyle=`rgb(${Math.round(225*sh)},${Math.round(60*sh)},${Math.round(52*sh)})`;x.beginPath();let q=P(s0,0);x.moveTo(q[0],q[1]);q=P(s1,0);x.lineTo(q[0]+0.5,q[1]);q=P(s1,HO);x.lineTo(q[0]+0.5,q[1]);q=P(s0,HO);x.lineTo(q[0],q[1]);x.fill()}}
+function astronaut(i,u){const w=WD[i];const px=SX(w.ax-0.25),py=SY(0),k=S/100;
+ const lean=(w.lean+(i==0?2.5*Math.sin(u*5.3)+1.5*Math.sin(u*11):0.6*Math.sin(u*1.1+i)))*Math.PI/180;
+ x.save();x.translate(px,py);x.scale(k,k);x.rotate(lean);x.lineCap='round';
+ x.strokeStyle='#d8dce2';x.lineWidth=22;x.beginPath();x.moveTo(-12,-82);x.lineTo(i==0?-24:-16,-4);x.moveTo(12,-82);x.lineTo(i==0?22:16,-4);x.stroke();
+ x.fillStyle='#9aa0aa';x.beginPath();x.roundRect(i==0?-34:-26,-10,20,10,4);x.roundRect(i==0?12:6,-10,20,10,4);x.fill();
+ x.fillStyle='#c4c9d1';x.beginPath();x.roundRect(-30,-150,60,66,10);x.fill();
+ x.fillStyle='#eef0f3';x.beginPath();x.roundRect(-26,-146,52,74,18);x.fill();
+ x.fillStyle='#3a76c4';x.fillRect(-18,-128,16,10);
+ x.strokeStyle='#eef0f3';x.lineWidth=17;x.beginPath();
+ if(i==0){x.moveTo(-20,-136);x.lineTo(-44,-150);x.moveTo(20,-136);x.lineTo(-6,-168)}else{x.moveTo(-22,-136);x.lineTo(-30,-92);x.moveTo(22,-136);x.lineTo(30,-92)}x.stroke();
+ x.fillStyle='#f4f5f7';x.beginPath();x.arc(0,-162,24,0,7);x.fill();
+ const gv=x.createLinearGradient(-18,-176,18,-150);gv.addColorStop(0,'#ffcf6b');gv.addColorStop(1,'#7a4a10');x.fillStyle=gv;x.beginPath();x.ellipse(-4,-161,17,13,0,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-10,-166,5,3,-.5,0,7);x.fill();x.restore()}
+// gauge (screen space): wind speed line + "feels like" bar with ghost ticks for worlds already measured
+const GA=[// world, show from, fill start, fill end, until
+ [0,T_E+0.5,7.6,8.8,T_M],[1,T_M+0.5,16.8,17.9,T_V],[2,T_V+0.5,29.1,30.2,T_W]];
+function gauge(u){for(const [i,a0,f0,f1,a1] of GA){if(u<a0||u>=a1)continue;const w=WD[i];const al=Math.min(ease((u-a0)/.3),ease((a1-u)/.3));
+ txt('WIND SPEED: '+(w.v<10?w.v.toFixed(1):w.v)+' KM/H',495,742,40,'#fff',al);
+ const X0=150,X1=840,Y=790,HH=58,sc=v=>X0+(X1-X0)*v/100;
+ x.save();x.globalAlpha=al;x.fillStyle='rgba(14,16,22,.78)';x.beginPath();x.roundRect(X0-8,Y-8,X1-X0+16,HH+16,20);x.fill();
+ const p=ease((u-f0)/(f1-f0)),v=w.feel*p;
+ if(v>0.2){const gr=x.createLinearGradient(X0,0,X1,0);gr.addColorStop(0,'#ffd166');gr.addColorStop(1,'#ff6b3d');x.fillStyle=gr;x.beginPath();x.roundRect(X0,Y,Math.max(16,sc(v)-X0),HH,14);x.fill()}
+ // ghost ticks of earlier worlds
+ for(let j=0;j<i;j++){const gx=sc(WD[j].feel);x.fillStyle='#fff';x.fillRect(gx-3,Y-12,6,HH+20)}
+ x.restore();
+ for(let j=0;j<i;j++){const gx=sc(WD[j].feel);const lab=WD[j].n+' '+WD[j].feel;x.font='26px Mont';const hw=x.measureText(lab).width/2;txt(lab,cl(gx,62+hw,928-hw),Y-20,26,'#fff',al*0.9,'Mont')}
+ const lab=p>0?'FEELS LIKE '+Math.round(v)+' KM/H':'FEELS LIKE: ?';if(p<=0){txt(lab,520,Y+44,38,'#fff',al);continue}const win=i==2&&u>=ANS;
+ txt(lab,i==0&&p>0.5?X0+24:Math.min(X1-14,Math.max(sc(v)+18,X0+24)),Y+44,38,win?'#7dffa8':'#fff',al,'Anton',(i==0&&p>0.5)?'left':(sc(v)+18+x.measureText(lab).width>X1?'right':'left'))}}
+function flash(u){const t0=29.1+1.1*0.31;// fill passes 11 of 26
+ const al=cl(1-(u-t0)/0.5)*(u>=t0?1:0);if(al<=0.01)return;const X=150+690*0.11;x.save();x.globalAlpha=al*0.9;const g=x.createRadialGradient(X,819,0,X,819,160);g.addColorStop(0,'rgba(125,255,168,.9)');g.addColorStop(1,'rgba(125,255,168,0)');x.fillStyle=g;x.fillRect(X-160,659,320,320);x.restore();
+ txt('PASSES MARS!',495,940,52,'#7dffa8',cl(1-(u-t0-0.9)/0.4)*(u>=t0?1:0))}
+function labels(u){const big=S>100;for(let i=0;i<3;i++){const w=WD[i],cx=SX(w.ax);const s1=big?48:40;x.font=s1+'px Anton';const hw=x.measureText(w.n).width/2;
+ if(cx-hw<62||cx+hw>928)continue;txt(w.n,cx,1396,s1,'#fff',1);
+ if(!big){const shown=(i==0&&u>=8.8)||(i==1&&u>=17.9)||(i==2&&u>=30.2);const al=shown?1:0;const sv='FEELS '+w.feel+' KM/H';x.font='28px Mont';const h3=x.measureText(sv).width/2;
+  if(al&&cx-h3>=62&&cx+h3<=928)txt(sv,cx,1436,28,i==2&&u>=ANS?'#7dffa8':'#ffd166',al,'Mont')}}}
+function chips(u){const on=(u>=-0.3&&u<5.3)||(u>=T_V2-0.3&&u<ANS+1.2);if(!on)return;
+ const a=u<5.3?ease((5.3-u)/.3):Math.min(ease((u-T_V2+0.3)/.3),ease((ANS+1.2-u)/.3));
+ const L=[['MARS STORM',300],['VENUS BREEZE',690]];
+ for(let k=0;k<2;k++){const [s,cx]=L[k];const ai=a*(u<5.3&&u>=0?ease((u+0.3-k*0.12)/.2):1);if(ai<=0.01)continue;
+  const out=u>=ANS&&k==0,win=u>=ANS&&k==1;const pz=(u<5.3||u<ANS)?1+0.04*Math.sin(u*6+k*1.6):1;x.save();x.translate(cx,637);x.scale(pz,pz);x.translate(-cx,-637);
+  x.save();x.globalAlpha=ai*(out?0.45:1);x.fillStyle=win?'#1f9d55':'rgba(20,24,32,.86)';x.beginPath();x.roundRect(cx-170,592,340,90,22);x.fill();x.strokeStyle=win?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=7;x.beginPath();x.moveTo(cx-140,637);x.lineTo(cx+140,637);x.stroke()}x.restore();
+  txt(s,cx,658,54,'#fff',ai*(out?0.55:1));x.restore()}}
+const CARDS=[[-1,T_E,'MARS STORM OR VENUS BREEZE:','WHICH PUSHES HARDER?'],[T_E,T_M,'EARTH: A 97 KM/H STORM','THIS IS FULL FORCE'],
+ [T_M,T_M2,'MARS DUST STORM: SAME SPEED','AIR: ABOUT 1% AS THICK'],[T_M2,T_V,'MARS STORM PUSHES LIKE','11 KM/H ON EARTH'],
+ [T_V,T_V2,'VENUS SURFACE WIND','SLOWER THAN A WALK'],[T_V2,ANS,'BUT VENUS AIR IS','OVER 50 TIMES THICKER'],[ANS,T_W,'VENUS BREEZE PUSHES LIKE','26 KM/H: IT WINS!'],
+ [T_W,T_W2,'THICK AIR','BEATS FAST WIND'],[T_W2,T_F,'A MARS DUST STORM','CAN\'T KNOCK YOU OVER'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'MARS STORM OR VENUS BREEZE:','WHICH PUSHES HARDER?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,84,820),l2?fit(l2,84,820):84);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,300);
+ txt(l1,495,436,sz,'#fff',al);if(l2)txt(l2,495,436+sz*1.1,sz,'#ffd166',al)}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ [CX,S]=cam(u);x.fillStyle='#000';x.fillRect(0,0,W,H);
+ for(let i=0;i<3;i++)world(i,u);
+ for(let i=0;i<3;i++){const [x0,x1]=seg(WD[i]);if(x1<-5||x0>W+5)continue;flag(i,u);astronaut(i,u)}
+ labels(u);gauge(u);flash(u);
+ if(u>=T_W-0.2&&u<T_F)txt('PUSH GROWS WITH AIR DENSITY TIMES SPEED SQUARED',495,344,22,'rgba(255,255,255,.85)',Math.min(ease((u-T_W+0.2)/.3),ease((T_F-u)/.3)),'Mont');
+ chips(u);cards(t)}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>
