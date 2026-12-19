@@ -102,6 +102,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 85 | 17 Ara 17:00 | Same Compass on 4 Worlds: Which Points South? 🧭 | planetary magnetic fields | planlı (Metricool 469125367) |
 | 86 | 19 Ara 17:00 | Same Day, 4 Places: Who Gets No Sun at All? ☀️ | solstice daylight by latitude | planlı (Metricool 472507399) |
 | 87 | 20 Ara 17:00 | Does Space Make You Younger? ⏳ | iss time dilation | planlı (yt-0909-1812) |
+| 88 | 21 Ara 17:00 | Mars Storm vs Venus Breeze: Which Hits Harder? 🌪️ | wind force on planets | planlı (Metricool 475656037) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -149,3 +150,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - solstice daylight by latitude = shortest day / longest day = winter solstice day length = polar night (tromsø) = 'same day, 4 places' daylight (21 Ara: Tromsø 0, Londra 7 sa 49 dk, Singapur 12 sa 2 dk, Sidney 14 sa 24 dk + eğiklik 23,4° diyagramı KULLANILDI; Haziran gündönümü / gece yarısı güneşi aynı mekanizma sayılır — önce kontrol et; earth perihelion #9 ve uranus tilt #7 ayrı)
 
 - iss time dilation = astronauts age slower = twin paradox (orbit) = 'does space make you younger' = clock rate in orbit (ISS hız -28 µs/gün, yükseklik +4 µs/gün, net ~25 µs/gün, 1 yıl ~0,009 s, 1.111 gün ~0,027 s, 1 saniye için 111 yıl KULLANILDI; GPS saat düzeltmesi (+38 µs/gün) ayrı konu sayılabilir ama önce kontrol et; kara delik yakınında zaman #36/#37 ayrı)
+
+- wind force on planets = wind push / drag by air density = 'mars storm vs venus breeze' = dust storm force on mars = 'feels like' wind speed (Dünya 97 km/sa fırtına, Mars en güçlü toz fırtınası 97 km/sa ama hava ~%1 -> 11 km/sa gibi, Venüs yüzey rüzgârı 3,6 km/sa ama hava 53 kat -> 26 km/sa gibi KULLANILDI; balon #83 = kaldırma kuvveti, ayrı; Neptün/Jüpiter en hızlı rüzgârlar ve Mars toz fırtınası (küresel fırtına, Opportunity) ayrı konu sayılabilir ama önce kontrol et)
