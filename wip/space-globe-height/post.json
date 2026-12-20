@@ -1,0 +1,42 @@
+{
+ "autoPublish": true,
+ "descendants": [],
+ "draft": false,
+ "firstCommentText": "",
+ "hasNotReadNotes": false,
+ "media": [
+  "https://raw.githubusercontent.com/Proxom/beyondatom-media/main/media/space-globe-height/space-globe-height.mp4"
+ ],
+ "mediaAltText": [
+  "Original animation with narration. Earth is shown as a 30 cm desk globe, slowly turning, with a dashed line and a question mark rising from its top. The question asks how high the space station is on that globe: 1 meter, 10 centimeters or 1 centimeter? The camera zooms in to the globe's edge: a sheet of paper lies on the surface, and half of all the air is a thin glowing layer about as thick as the paper, 0.13 mm. Zooming out, a dashed line marks where space starts, 100 km up: 2.4 mm on the globe. The space station flies along its orbit about 1 cm above the surface, and the answer 1 cm turns green. Further out, the highest crewed orbit, Polaris Dawn in 2024, reaches 3.3 cm. The whole globe on its stand appears, with a geostationary satellite 84 cm away. Back at the station as it speeds past: space is close, and staying up takes 28,000 km/h. A follow line, then it loops."
+ ],
+ "providers": [
+  {
+   "network": "youtube"
+  }
+ ],
+ "publicationDate": {
+  "dateTime": "2026-12-22T17:00:00",
+  "timezone": "Europe/London"
+ },
+ "shortener": false,
+ "text": "Guess before the end: 1 meter, 10 cm or 1 cm? 👇\n\nShrink Earth down to a 30 cm (12 inch) desk globe. How high above it is the International Space Station?\nScale: Earth is about 12,742 km across, so on a 30 cm globe 1 cm stands for about 425 km.\nThe air: half of all the air in Earth's atmosphere is below about 5.5 km. On the globe that's 0.13 mm, about the thickness of a sheet of copy paper (about 0.1 mm).\nSpace: the most used boundary, the Kármán line, is 100 km up. On the globe: 2.4 mm. (NASA, the FAA and the US military often use 80 km, 50 miles, instead: 1.9 mm.)\nThe space station: about 400 km (250 miles) up. On the globe: about 1 cm (0.94 cm).\nThe highest any crew has flown in Earth orbit: 1,400.7 km, Polaris Dawn, September 2024 (Guinness lists 1,400.7 km; the Polaris Program gives a peak of 1,408.1 km, 3.3 cm either way; only the crews that flew to the Moon went farther). On the globe: 3.3 cm.\nGeostationary satellites, which orbit in step with Earth's spin and so stay over one spot above the equator: 35,786 km up. On the globe: 84 cm away.\nSo space is close. The hard part is going fast enough to stay up there: the station flies at about 28,000 km/h (17,500 mph).\n\nAbout the numbers: globe scale = 12,742 km / 30 cm = 424.7 km per cm. 5.5 km = 0.013 cm, 100 km = 0.24 cm, 400 km = 0.94 cm, 1,400.7 km = 3.30 cm, 35,786 km = 84.3 cm.\nAbout the video: an original animation. The globe is drawn to scale with the heights; the glow of the air fades with height like the real atmosphere (scale height about 8.5 km). The space station, the capsule and the satellite are drawn much bigger than they would be at this scale (at this scale the station would be about 0.003 mm long). The Polaris Dawn orbit is drawn with its high point straight up.\n\nSources:\nNASA JPL Education, How Far Away Is Space? (the edge of space, the Kármán line, is 62 miles, 100 km, above sea level; the ISS orbits about 250 miles, 400 km, up): https://www.jpl.nasa.gov/edu/resources/lesson-plan/how-far-away-is-space\nNASA, What Is the International Space Station? (average altitude about 250 miles; 17,500 mph): https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-the-international-space-station\nBritannica, Kármán line (the FAI uses 100 km; NASA, the FAA and the US Air Force favor 80 km): https://www.britannica.com/science/Karman-line\nNASA NSSDC, Earth Fact Sheet (volumetric mean radius 6,371 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html\nAmerican Meteorological Society, The Atmosphere Aloft (half of all air molecules are within 5.5 km of sea level): https://www.ametsoc.org/sites/ams/assets/ProjectAtmosphere_Module_The_Atmosphere_Aloft_2026.pdf\nGuinness World Records, Highest altitude crewed flight in Earth orbit (Polaris Dawn, 1,400.7 km, 11 September 2024): https://www.guinnessworldrecords.com/world-records/775653-highest-altitude-crewed-flight-in-earth-orbit\nNASA Earthdata, Orbits (geosynchronous orbit at 35,786 km): https://www.earthdata.nasa.gov/learn/earth-observation-data-basics/orbits\nNational Nanotechnology Initiative, Just How Small Is Nano? (a sheet of paper is about 100,000 nanometers, 0.1 mm, thick): https://www.nano.gov/about-nanotechnology/just-how-small-is-nano\n\nFootage: none. Globe texture: NASA Blue Marble, NASA Goddard Space Flight Center Scientific Visualization Studio (data courtesy of Reto Stöckli, NASA GSFC), https://svs.gsfc.nasa.gov/2915 (public domain). Everything else is drawn in code.\nNarration: AI voice (Kokoro). Music and sound: original.\n\nFollow for more: new space Shorts every day.\nMore space every day on BeyondAtom.\n\n#space #iss #earth #shorts",
+ "youtubeData": {
+  "title": "Earth as a Desk Globe: How High Is Space? 🌍",
+  "type": "short",
+  "privacy": "public",
+  "tags": [
+   "iss",
+   "space station",
+   "karman line",
+   "edge of space",
+   "earth",
+   "space",
+   "astronomy",
+   "science"
+  ],
+  "category": "SCIENCE_TECHNOLOGY",
+  "madeForKids": false,
+  "isAiGeneratedContent": false
+ }
+}

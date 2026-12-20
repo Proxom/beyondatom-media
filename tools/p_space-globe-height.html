@@ -1,0 +1,128 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- space-globe-height ("How Big Is It?" / scale shock): shrink Earth to a 30 cm desk globe. How high is space?
+     Earth mean diameter 12,742 km (NSSDC) -> 30 cm globe: 1 cm = 424.7 km.
+       half the air below 5.5 km (AMS / NWS)            -> 0.013 cm = 0.13 mm (copy paper ~0.1 mm, nano.gov)
+       space: Karman line 100 km (NASA JPL; FAI)         -> 0.235 cm = 2.4 mm
+       ISS ~400 km (NASA)                                -> 0.94 cm = about 1 cm
+       Polaris Dawn 2024 apogee 1,400.7 km (Guinness), perigee ~196 km -> 3.30 cm
+       geostationary 35,786 km (NASA Earthdata / NOAA)   -> 84.3 cm
+     Air glow uses an 8.5 km scale height (0.02 cm). Spacecraft icons are hugely enlarged (not to scale).
+     Texture: NASA Blue Marble (NASA GSFC SVS 2915, Reto Stockli), public domain. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=39.4,D=39.6,R=15,KMCM=12742/30;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// heights in cm on the globe
+const hAIR=5.5/KMCM,hK=100/KMCM,hISS=400/KMCM,hPDa=1400.7/KMCM,hPDp=196/KMCM,hGEO=35786/KMCM;
+// timeline
+const T_AIR=4.6,T_SP=11.2,T_ISS=16.5,ANS=20.8,T_PD=22.1,T_GEO=26.9,T_END=31.8,T_END2=33.6,T_F=38.2;
+// camera keys [t, S (px per cm), YS (screen y of the globe's top point)]
+const KEYS=[[0,52,1120],[4.3,55,1120],[5.7,8500,1250],[10.8,7600,1250],[12.0,900,1330],[16.2,820,1330],[17.4,300,1330],[21.7,280,1330],
+ [22.9,90,1300],[26.5,84,1300],[27.9,9.5,1380],[31.4,9.2,1380],[32.8,300,1330],[37.9,265,1330],[LOOP,52,1120]];
+function cam(u){if(u<0)u=0;for(let k=0;k<KEYS.length-1;k++){const [t0,s0,y0]=KEYS[k],[t1,s1,y1]=KEYS[k+1];if(u>=t0&&u<t1){const p=ease((u-t0)/(t1-t0));return [Math.exp(lerp(Math.log(s0),Math.log(s1),p)),lerp(y0,y1,p)]}}
+ const k=KEYS[KEYS.length-1];return [k[1],k[2]]}
+let S=52,YS=1120;const CXS=495;
+const SX=wx=>CXS+wx*S,SY=wy=>YS-(wy-R)*S;
+// globe rotation: constant on-screen surface speed, precomputed
+const PHI0=-50*Math.PI/180,LAM=[];{let l=0.35;for(let i=0;i<=Math.ceil(D*FPS)+2;i++){LAM.push(l);const [s]=cam(i/FPS);l-=Math.min(0.2,0.12*52/s)/FPS}}
+let TEX=null,TW=0,TH=0;
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);TEX=g.getImageData(0,0,im.width,im.height).data;TW=im.width;TH=im.height;chk()};im.src='img/earth-bluemarble-2048.jpg'}
+const STARS=(()=>{const r=rnd(5),L=[];for(let k=0;k<260;k++)L.push([r()*W,r()*H,0.6+r()*1.8,r()*6.28,0.3+r()*0.7]);return L})();
+function bg(u){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03050c');g.addColorStop(.7,'#071027');g.addColorStop(1,'#0b1838');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const par=Math.log(S)*18;for(const [sx,sy,sz,ph,b] of STARS){const yy=((sy+par)%H+H)%H;x.fillStyle='rgba(220,230,255,'+(b*(0.6+0.4*Math.sin(u*1.7+ph)))+')';x.beginPath();x.arc(sx,yy,sz,0,7);x.fill()}}
+function globe(fi){const Rp=R*S,cx=CXS,cy=YS+Rp,lam0=LAM[Math.max(0,Math.min(LAM.length-1,fi))];
+ const glow=Math.max(7,0.14*S),H0=Math.max(2.6,0.02*S);
+ const y0=Math.max(0,Math.floor(cy-Rp-glow)),y1=Math.min(H,Math.ceil(cy+Rp+glow));if(y1<=y0)return;
+ const img=x.getImageData(0,y0,W,y1-y0),d=img.data;const sp=Math.sin(PHI0),cp=Math.cos(PHI0);
+ const Lx=-0.45,Ly=0.55,Lz=0.70,Ln=Math.hypot(Lx,Ly,Lz);
+ for(let py=y0;py<y1;py++){const dy=cy-py-0.5;const ny=dy/Rp;
+  const rowOut=Rp+glow;if(Math.abs(dy)>rowOut)continue;const hw=Math.sqrt(Math.max(0,rowOut*rowOut-dy*dy));
+  const xa=Math.max(0,Math.floor(cx-hw)),xb=Math.min(W,Math.ceil(cx+hw));
+  for(let px=xa;px<xb;px++){const dx=px+0.5-cx;const r2=dx*dx+dy*dy;const o=((py-y0)*W+px)*4;
+   if(r2>Rp*Rp){const h=Math.sqrt(r2)-Rp;const a=0.85*Math.exp(-h/H0);if(a<0.004)continue;
+    d[o]=lerp(d[o],110,a);d[o+1]=lerp(d[o+1],170,a);d[o+2]=lerp(d[o+2],255,a);continue}
+   const nx=dx/Rp,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));
+   const lat=Math.asin(cl(nz*sp+ny*cp,-1,1)),lon=lam0+Math.atan2(nx,nz*cp-ny*sp);
+   let u=(lon/(2*Math.PI)+0.5)%1;if(u<0)u+=1;const v=0.5-lat/Math.PI;
+   const fx=u*TW-0.5,fy=cl(v*TH-0.5,0,TH-1.001);const ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy;
+   const i00=(iy*TW+((ix%TW)+TW)%TW)*4,i10=(iy*TW+((ix+1)%TW))*4,i01=((iy+1)*TW+((ix%TW)+TW)%TW)*4,i11=((iy+1)*TW+((ix+1)%TW))*4;
+   const sh=0.32+0.78*Math.max(0,(nx*Lx+ny*Ly+nz*Lz)/Ln);const hz=0.55*Math.exp(-nz/0.10);
+   for(let c=0;c<3;c++){const t=(TEX[i00+c]*(1-ax)+TEX[i10+c]*ax)*(1-ay)+(TEX[i01+c]*(1-ax)+TEX[i11+c]*ax)*ay;
+    d[o+c]=cl(lerp(t*sh,[150,196,255][c],hz),0,255)}}}
+ x.putImageData(img,0,y0)}
+function stand(){// desk-globe pedestal (only seen when the whole globe is in view)
+ const yb=SY(-R);if(yb>H+40)return;x.save();x.fillStyle='#6b4a2e';x.strokeStyle='#c9a227';x.lineWidth=Math.max(2,0.25*S);
+ x.beginPath();x.moveTo(SX(-0.6),yb);x.lineTo(SX(-0.9),SY(-R-3.2));x.lineTo(SX(0.9),SY(-R-3.2));x.lineTo(SX(0.6),yb);x.fill();
+ x.fillStyle='#4a3220';x.beginPath();x.ellipse(SX(0),SY(-R-3.6),8*S,1.4*S,0,0,7);x.fill();x.fillStyle='#7a5636';x.beginPath();x.ellipse(SX(0),SY(-R-3.3),8*S,1.2*S,0,0,7);x.fill();x.restore()}
+function dashedArc(rad,al,col,wid,dash){if(al<=0.01)return;const rp=rad*S;x.save();x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=wid;x.setLineDash(dash||[18,14]);x.beginPath();
+ x.arc(CXS,YS+R*S,rp,0,Math.PI*2);x.stroke();x.restore()}
+function issIcon(px,py,sc,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.scale(sc,sc);
+ x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=14;x.fillStyle='#cfd6e0';x.fillRect(-62,-3,124,6);x.shadowBlur=0;
+ for(const s of [-1,1])for(const o of [34,52]){x.fillStyle='#c48a2a';x.fillRect(s*o-7,-34,14,28);x.fillRect(s*o-7,6,14,28);x.strokeStyle='#ffd27a';x.lineWidth=1.5;x.strokeRect(s*o-7,-34,14,28);x.strokeRect(s*o-7,6,14,28)}
+ x.fillStyle='#eef1f5';x.beginPath();x.roundRect(-22,-9,44,18,6);x.fill();x.fillStyle='#b9c2cf';x.fillRect(-6,-20,12,40);x.restore()}
+function capsule(px,py,ang,sc,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.rotate(ang);x.scale(sc,sc);x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=12;
+ x.fillStyle='#f2f4f7';x.beginPath();x.moveTo(-16,-14);x.lineTo(10,-8);x.quadraticCurveTo(16,0,10,8);x.lineTo(-16,14);x.closePath();x.fill();x.fillStyle='#2b2f36';x.fillRect(-22,-12,6,24);x.restore()}
+function satIcon(px,py,sc,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.scale(sc,sc);x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=12;
+ x.fillStyle='#d8b45a';x.fillRect(-14,-12,28,24);x.shadowBlur=0;x.fillStyle='#2f5fa8';x.fillRect(-62,-8,40,16);x.fillRect(22,-8,40,16);x.strokeStyle='#9ec2ff';x.lineWidth=1.5;x.strokeRect(-62,-8,40,16);x.strokeRect(22,-8,40,16);
+ x.fillStyle='#eee';x.beginPath();x.arc(0,16,8,0,Math.PI);x.fill();x.restore()}
+function bracket(bx,ya,yb,al,col){if(al<=0.01)return;x.save();x.globalAlpha=al;x.strokeStyle=col||'#ffd166';x.lineWidth=5;x.lineCap='round';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+ x.beginPath();x.moveTo(bx,ya);x.lineTo(bx,yb);x.moveTo(bx-16,ya);x.lineTo(bx+16,ya);x.moveTo(bx-16,yb);x.lineTo(bx+16,yb);x.stroke();x.restore()}
+const win=(u,a,b,f=0.35)=>Math.min(ease((u-a)/f),ease((b-u)/f));
+function scene(u){const top=SY(R);// globe top point
+ // hook: dashed '?' line up from the surface
+ if(u<T_AIR+0.3){const al=win(u,-1,T_AIR-0.1);const yq=880+22*Math.sin(u*3.2);x.save();x.globalAlpha=al;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([16,14]);x.lineDashOffset=-u*40;
+  x.beginPath();x.moveTo(CXS,top-6);x.lineTo(CXS,yq+40);x.stroke();x.restore();const pz=1+0.08*Math.sin(u*6);txt('?',CXS,yq+24,96*pz,'#ffd166',al)}
+ // air: paper sheet + bracket
+ {const al=win(u,T_AIR+0.9,T_SP-0.2);if(al>0.01){const pt=0.01;// 0.1 mm paper
+  const xa=SX(-0.046),xb=SX(-0.016),yb=SY(R),yt=SY(R+pt),dep=26;x.save();x.globalAlpha=al;x.fillStyle='#f4f1ea';x.fillRect(xa,yt,xb-xa,yb-yt);
+  x.fillStyle='#ffffff';x.beginPath();x.moveTo(xa,yt);x.lineTo(xa+dep,yt-dep*0.6);x.lineTo(xb+dep,yt-dep*0.6);x.lineTo(xb,yt);x.fill();x.fillStyle='#d9d4c8';x.beginPath();x.moveTo(xb,yt);x.lineTo(xb+dep,yt-dep*0.6);x.lineTo(xb+dep,yb-dep*0.6);x.lineTo(xb,yb);x.fill();x.restore();
+  txt('PAPER',(xa+xb)/2+10,yt-34,52,'#fff',al);bracket(SX(0.035),SY(R),SY(R+hAIR),al);txt('HALF THE AIR',SX(0.035)-30,SY(R+hAIR)-30,52,'#ffd166',al,'Anton','right')}}
+ // Karman line
+ {const al=u<T_ISS?win(u,T_SP+0.6,T_END+9):(u<T_PD+0.6?0.45:0);if(al>0.01){dashedArc(R+hK,al,'#7fd8ff',4,[22,16]);
+  if(u<T_ISS+0.4){const al2=win(u,T_SP+0.9,T_ISS+0.2);bracket(SX(0.42),SY(R),SY(R+hK),al2);txt('SPACE STARTS',SX(0.42)-30,SY(R+hK)-26,46,'#7fd8ff',al2,'Anton','right')}}}
+ // ISS orbit + icon
+ {const al=u>=T_ISS-0.4&&u<T_GEO+5?(u<T_PD+0.5?win(u,T_ISS+0.6,99):(u<T_GEO-0.5?0.55:win(u,0,T_GEO+0.4)*0.55)):(u>=T_END?win(u,T_END+0.6,LOOP-0.6):0);
+  if(al>0.01){const rr=R+hISS;dashedArc(rr,al*0.8,'#ffffff',3,[10,12]);
+   const ia=u>=T_END?win(u,T_END+0.5,LOOP-0.7):win(u,T_ISS+0.6,T_PD+0.3);
+   const ph=u>=T_END?(u-T_END-2.9)*0.85:(u-T_ISS-2.6)*0.3;const ang=ph*(150/(R*S));// screen-speed based
+   const px=CXS+Math.sin(ang)*rr*S,py=YS+R*S-Math.cos(ang)*rr*S;issIcon(px,py,1.0,ia);
+   if(u>=T_END){// speed streak
+    const L=320*ia;const gr=x.createLinearGradient(px-L,0,px-60,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(255,255,255,.5)');x.save();x.globalAlpha=ia;x.strokeStyle=gr;x.lineWidth=7;x.beginPath();x.moveTo(px-L,py+L*L/(2*rr*S));x.lineTo(px-60,py);x.stroke();x.restore()}
+   const ba=win(u,ANS-0.1,T_PD+0.1);bracket(SX(0.78),SY(R),SY(R+hISS),ba);}}
+ // Polaris Dawn ellipse (focus at the globe centre, apogee straight up)
+ {const al=u>=T_PD-0.5&&u<T_END?(u<T_GEO-0.4?win(u,T_PD+0.6,99):win(u,0,T_GEO+0.6)*0.5):0;if(al>0.01){const ra=R+hPDa,rp=R+hPDp,a=(ra+rp)/2,b=Math.sqrt(ra*rp),c0=(ra-rp)/2;
+  x.save();x.globalAlpha=al;x.strokeStyle='#ff9a5c';x.lineWidth=4;x.setLineDash([20,14]);x.beginPath();x.ellipse(CXS,YS+R*S-c0*S,b*S,a*S,0,0,7);x.stroke();x.restore();
+  const th=Math.PI/2+(u-T_PD-2.4)*0.03;const ex=b*Math.cos(th),ey=c0+a*Math.sin(th);// world (globe centre = 0,0)
+  capsule(CXS+ex*S,YS+R*S-ey*S,-(th-Math.PI/2)+Math.PI,2.0,u<T_GEO-0.4?al:0);
+  bracket(SX(0.9),SY(R),SY(R+hPDa),u<T_GEO-0.4?win(u,T_PD+0.8,T_GEO-0.5):0,'#ff9a5c')}}
+ // geostationary ring + satellite
+ {const al=u>=T_GEO-0.3&&u<T_END+0.8?win(u,T_GEO+0.8,T_END+0.5):0;if(al>0.01){dashedArc(R+hGEO,al,'#9ec2ff',4,[22,16]);
+  const sy=SY(R+hGEO);satIcon(CXS,sy,1.0,al);x.save();x.globalAlpha=al;x.strokeStyle='rgba(255,209,102,.9)';x.lineWidth=4;x.setLineDash([12,12]);x.beginPath();x.moveTo(CXS,SY(R)-8);x.lineTo(CXS,sy+34);x.stroke();x.restore();
+  txt('84 CM',CXS+40,lerp(SY(R),sy,0.5)+20,64,'#ffd166',win(u,T_GEO+1.6,31.4,0.3),'Anton','left')}}}
+function chips(u){const on=(u>=-0.3&&u<T_AIR+0.1)||(u>=ANS-0.2&&u<T_PD+0.2);if(!on)return;
+ const a=u<T_AIR+0.1?ease((T_AIR+0.1-u)/.3):win(u,ANS-0.2,T_PD+0.2,.25);const L=[['1 M?',245],['10 CM?',495],['1 CM?',745]];
+ for(let k=0;k<3;k++){const [s,cx]=L[k];const ai=a;if(ai<=0.01)continue;const ans=u>=ANS;const ok=ans&&k==2,out=ans&&k<2;
+  const pz=!ans?1+0.045*Math.sin(u*6+k*1.6):(ok?1+0.06*Math.max(0,1-(u-ANS)/0.5):1);const cy=650;x.save();x.translate(cx,cy);x.scale(pz,pz);x.translate(-cx,-cy);
+  x.save();x.globalAlpha=ai*(out?0.45:1);x.fillStyle=ok?'#1f9d55':'rgba(20,24,32,.86)';x.beginPath();x.roundRect(cx-112,cy-46,224,92,22);x.fill();x.strokeStyle=ok?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=7;x.beginPath();x.moveTo(cx-90,cy);x.lineTo(cx+90,cy);x.stroke()}x.restore();txt(ok?'1 CM':s,cx,cy+22,58,'#fff',ai*(out?0.55:1));x.restore()}}
+const CARDS=[[-1,T_AIR,'EARTH = A 30 CM GLOBE','HOW HIGH IS THE ISS?'],[T_AIR,T_SP,'HALF OF ALL AIR: 0.13 MM','ABOUT A SHEET OF PAPER'],
+ [T_SP,T_ISS,'SPACE STARTS AT 100 KM','ON THE GLOBE: 2.4 MM'],[T_ISS,ANS,'SPACE STATION: 400 KM UP','ON THE GLOBE: ?'],[ANS,T_PD,'SPACE STATION: 400 KM UP','ON THE GLOBE: ABOUT 1 CM'],
+ [T_PD,T_GEO,'HIGHEST CREW ORBIT (2024)','1,400 KM = 3.3 CM'],[T_GEO,T_END,'SATELLITES FIXED OVER ONE SPOT','84 CM AWAY'],
+ [T_END,T_END2,'SPACE IS CLOSE:','ABOUT 1 CM UP'],[T_END2,T_F,'STAYING UP IS THE HARD PART:','28,000 KM/H'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'EARTH = A 30 CM GLOBE','HOW HIGH IS THE ISS?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const cont=(a==ANS);const al=Math.min(a<=0||b>D||cont?1:ease((t-a)/.2),b>D||b==ANS?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,84,820),l2?fit(l2,84,820):84);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,300);
+ txt(l1,495,436,sz,'#fff',al);if(l2){const pop=a==ANS?1+0.08*Math.max(0,1-(t-ANS)/0.4):1;txt(l2,495,436+sz*1.1,sz*pop,a==ANS?'#7dffa8':'#ffd166',al)}}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;[S,YS]=cam(u);
+ bg(u);stand();globe(Math.round(Math.max(0,u)*FPS));scene(u);chips(u);cards(t);
+ if(u>=T_SP+0.5&&u<T_ISS)txt('100 KM IS THE MOST USED LINE',495,1412,30,'rgba(255,255,255,.8)',win(u,T_SP+0.6,T_ISS-0.1),'Mont');
+ if(u>=T_ISS+0.5&&u<T_GEO)txt('SPACECRAFT DRAWN MUCH BIGGER',495,1412,30,'rgba(255,255,255,.8)',win(u,T_ISS+0.6,T_GEO-0.1),'Mont');
+ if(u>=T_END+0.5&&u<T_F)txt('SPACE STATION DRAWN MUCH BIGGER',495,1412,30,'rgba(255,255,255,.8)',win(u,T_END+0.6,T_F-0.1),'Mont')}
+let fontsOk=false;Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{fontsOk=true;chk()});
+function chk(){if(fontsOk&&TEX)window.TEXREADY=true}
+</script>
