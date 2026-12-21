@@ -104,6 +104,8 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 87 | 20 Ara 17:00 | Does Space Make You Younger? ⏳ | iss time dilation | planlı (yt-0909-1812) |
 | 88 | 21 Ara 17:00 | Mars Storm vs Venus Breeze: Which Hits Harder? 🌪️ | wind force on planets | planlı (Metricool 475656037) |
 | 89 | 22 Ara 17:00 | Earth as a Desk Globe: How High Is Space? 🌍 | space boundary altitude | planlı (Metricool 476794180) |
+| 90 | 23 Ara 17:00 | Snow on 4 Worlds: Which One Is Metal? ❄️ | snow on other planets | planlı (yt-0909-2112) |
+| 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
 
@@ -155,3 +157,6 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - wind force on planets = wind push / drag by air density = 'mars storm vs venus breeze' = dust storm force on mars = 'feels like' wind speed (Dünya 97 km/sa fırtına, Mars en güçlü toz fırtınası 97 km/sa ama hava ~%1 -> 11 km/sa gibi, Venüs yüzey rüzgârı 3,6 km/sa ama hava 53 kat -> 26 km/sa gibi KULLANILDI; balon #83 = kaldırma kuvveti, ayrı; Neptün/Jüpiter en hızlı rüzgârlar ve Mars toz fırtınası (küresel fırtına, Opportunity) ayrı konu sayılabilir ama önce kontrol et)
 
 - space boundary altitude = how high is space = karman line = edge of space = iss altitude to scale = 'earth as a desk globe' = atmosphere thickness to scale (30 cm küre: havanın yarısı 0,13 mm / kâğıt, uzay 100 km = 2,4 mm, ISS 400 km = 1 cm, Polaris Dawn 1.400 km = 3,3 cm, yerdurağan 35.786 km = 84 cm KULLANILDI; Ay uzaklığı #20/#29 ayrı ve burada kullanılmadı; Baumgartner #40 atlayış, ayrı; Kármán hattının tanımı/80 km tartışması ve 'uzaya arabayla 1 saat' ayrı video yapılmaz)
+
+- snow on other planets = snow/frost/hail on planets = mars dry-ice (co2) snow = cube snowflakes = jupiter mushballs (ammonia hail) = venus metal snow/frost (lead/bismuth sulfide, maxwell montes) = 'snow on 4 worlds' (Dünya 6 kenar, Mars kuru buz küpleri + kutup/gece/bulut, Jüpiter mushball, Venüs 464 °C + ağır metal kırağısı KULLANILDI; Neptün/Uranüs 'elmas yağmuru', Titan metan yağmuru ve Mars su-buzu karı ayrı konu sayılabilir ama önce kontrol et)
+- moon same face = tidal locking = synchronous rotation = 'why we only see one side of the moon' = earth never rises from the moon's surface (31 Eki moon-same-face yapıldı; Earthrise/Apollo 8 fikri 21 Ara bu yüzden atlandı)
