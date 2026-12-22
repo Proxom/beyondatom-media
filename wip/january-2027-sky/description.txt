@@ -1,0 +1,26 @@
+Which night has the biggest Moon of the year? Guess before the end 👇
+
+January 2027: four nights to save.
+January 3: Venus reaches its greatest western elongation, about 47° from the Sun, its farthest point from the Sun in this morning appearance. It shines at about magnitude -4.4, a brilliant "morning star" in the east before sunrise.
+Night of January 3-4: the Quadrantid meteor shower peaks (predicted maximum January 4, about 03:25 UT, evening of January 3 in North America). Under ideal dark skies up to about 80 meteors an hour (it can vary from about 60 to 200), but the peak is short, so watch around the predicted time. It's best from the Northern Hemisphere. The Moon is only a thin crescent, a few days before the New Moon of January 7, so the sky stays dark.
+January 22: Full Moon (12:17 UT), the closest Full Moon of 2027, about 357,600 km away, less than a day after perigee. That makes it a supermoon: about 14% wider than the smallest Full Moon of the year, on July 18 (33.4 vs 29.4 arcminutes). Look for it on the evenings of January 21 or 22.
+January 23: the next night, the Moon passes close to Jupiter, about 1.4° apart (closest about 23:20 UT; from the Americas, the evening of January 23).
+
+About the video: an original animation. The sky, the meteors, the landscape, Venus, Jupiter and the 47° line are illustrations, not a star chart. The dashed circle shows the smallest Full Moon of 2027 to scale against January's. Times are in UT (UTC); convert them to your own time zone.
+
+Sources:
+IMO, 2027 Meteor Shower Calendar (Quadrantids: maximum January 4, 03:25 UT, ZHR 80, can vary 60-200; peak shortly before New Moon): https://imo.net/files/meteor-shower/cal2027.pdf
+In-The-Sky.org, Venus at greatest elongation west (3 January 2027, magnitude -4.4, morning sky): https://in-the-sky.org/news.php?id=20270103_11_102
+In-The-Sky.org, Close approach of the Moon and Jupiter (23 January 2027, 23:20 UTC, 1°21'): https://in-the-sky.org/news.php?id=20270123_15_100
+In-The-Sky.org, Full Moon (22 January 2027, 12:17 UTC, 357,000 km, 33.4 arcminutes): https://in-the-sky.org/news.php?id=20270122_08_100
+Astropixels (Fred Espenak), Full Moon at Perigee 2001-2100 (22 January 2027 12:17, 357,644 km, perigee January 21): https://astropixels.com/ephemeris/moon/fullperigee2001.html
+National Astronomical Observatory of Japan, the closest Full Moon of 2027 is January 22 (farthest July 19 JST, 29'25"): https://www.nao.ac.jp/astro/sky/2027/01-topics05.html
+Moon Giant, Moon phases January 2027 (New Moon January 7, Full Moon January 22): https://www.moongiant.com/moonphases/january/2027/
+
+Footage: no video footage. Image: the Moon, NASA Goddard Space Flight Center Scientific Visualization Studio (GSFC_20171208_Archive_e001861), https://images.nasa.gov/details/GSFC_20171208_Archive_e001861 (public domain). Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #supermoon #astronomy #shorts
