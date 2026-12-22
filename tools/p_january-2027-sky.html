@@ -13,7 +13,7 @@
      Drawing: sky, meteors, landscape and the tilted Earth are illustrations (not a real star chart); Moon photo NASA GSFC SVS (GSFC_20171208_Archive_e001861);
      Earth photo Apollo 17 "Blue Marble" AS17-148-22727 (NASA). -->
 <script>
-const W=1080,H=1920,FPS=30,D=28.3,LOOP=28.0;
+const W=1080,H=1920,FPS=30,D=29.1,LOOP=28.8;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -39,45 +39,45 @@ function land(t,mr){// lake reflecting the sky, then dark hills at the horizon
 const RAD=[640,560]; // Quadrantid radiant (illustrative, not a star chart)
 function meteors(t,rate,al){if(al<=0.01)return;for(let i=0;i<MET.length;i++){const m=MET[i];const per=3.2/rate,ph=((t+m[0]*per*7)/per)%7;if(ph>1)continue;
  const ang=m[1]*Math.PI*2,start=60+m[2]*260,len=220+m[3]*260,p=ease(ph);const sx=RAD[0]+Math.cos(ang)*(start+len*p*0.6),sy=RAD[1]+Math.sin(ang)*(start+len*p*0.6);
- const tx=sx-Math.cos(ang)*len*0.5*(1-ph*0.5),ty=sy-Math.sin(ang)*len*0.5*(1-ph*0.5);const a=al*Math.sin(Math.PI*ph);
+ const tx=sx-Math.cos(ang)*len*0.5*(1-ph*0.5),ty=sy-Math.sin(ang)*len*0.5*(1-ph*0.5);const a=al*Math.sin(Math.PI*ph)*cl((Math.min(sy,ty)-560)/90);
  const g=x.createLinearGradient(tx,ty,sx,sy);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(230,240,255,'+a+')');x.strokeStyle=g;x.lineWidth=3+m[3]*3;x.lineCap='round';x.beginPath();x.moveTo(tx,ty);x.lineTo(sx,sy);x.stroke();
  x.fillStyle='rgba(255,255,255,'+a+')';x.beginPath();x.arc(sx,sy,2.5+m[3]*2,0,7);x.fill()}}
 function moonImg(cx,cy,r,al){if(al<=0.01)return;x.save();x.globalAlpha=al;const gl=x.createRadialGradient(cx,cy,r*0.9,cx,cy,r*2.2);gl.addColorStop(0,'rgba(230,235,255,.35)');gl.addColorStop(1,'rgba(230,235,255,0)');x.fillStyle=gl;x.beginPath();x.arc(cx,cy,r*2.2,0,7);x.fill();
  x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=r/225*240;x.drawImage(MOON,cx-k,cy-k,2*k,2*k);x.restore()}
-function crescent(cx,cy,r,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.beginPath();x.rect(0,0,W,H);x.arc(cx-r*0.55,cy-r*0.12,r*0.98,0,7);x.clip('evenodd');x.fillStyle='#f4f1e6';x.shadowColor='rgba(255,250,230,.8)';x.shadowBlur=20;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.restore()}
+function crescent(cx,cy,r,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.beginPath();x.rect(0,0,W,H);x.arc(cx-r*0.32,cy-r*0.48,r*0.98,0,7);x.clip('evenodd');x.fillStyle='#f4f1e6';x.shadowColor='rgba(255,250,230,.8)';x.shadowBlur=20;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.restore()}
 
 function venus(t,al){if(al<=0.01)return;const vx=620,vy=760;x.save();x.globalAlpha=al;const g=x.createRadialGradient(vx,vy,0,vx,vy,140);g.addColorStop(0,'rgba(255,255,245,1)');g.addColorStop(.08,'rgba(255,250,230,.9)');g.addColorStop(.3,'rgba(255,240,210,.25)');g.addColorStop(1,'rgba(255,240,210,0)');
  x.fillStyle=g;x.beginPath();x.arc(vx,vy,140,0,7);x.fill();const sp=1+0.08*Math.sin(t*5);x.strokeStyle='rgba(255,250,235,.55)';x.lineWidth=3;x.beginPath();x.moveTo(vx-110*sp,vy);x.lineTo(vx+110*sp,vy);x.moveTo(vx,vy-110*sp);x.lineTo(vx,vy+110*sp);x.stroke();x.restore();
- const k=ease((t-7.6)/1.2);if(k>0){x.save();x.globalAlpha=al;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([16,12]);x.beginPath();x.moveTo(890,HZ-10);x.lineTo(lerp(890,vx+30,k),lerp(HZ-10,vy+40,k));x.stroke();x.restore();
-  txt('47°',lerp(890,vx+30,0.5)+50,lerp(HZ-10,vy+40,0.5)+20,64,'#ffd166',al*ease((t-8.4)/.4));txt('FROM THE SUN',lerp(890,vx+30,0.5)+50,lerp(HZ-10,vy+40,0.5)+66,36,'#ffd166',al*ease((t-8.4)/.4))}
+ const k=ease((t-7.6)/1.2);if(k>0){x.save();x.globalAlpha=al;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([16,12]);x.beginPath();x.moveTo(840,1160);x.lineTo(lerp(840,vx+30,k),lerp(1160,vy+40,k));x.stroke();x.restore();
+  txt('47°',lerp(840,vx+30,0.5)+70,lerp(1160,vy+40,0.5)-10,64,'#ffd166',al*ease((t-8.4)/.4));txt('FROM THE SUN',lerp(840,vx+30,0.5)+70,lerp(1160,vy+40,0.5)+36,36,'#ffd166',al*ease((t-8.4)/.4))}
  txt('VENUS',vx,vy-150,56,'#fff',al*ease((t-6.0)/.4))}
-const TILES=[['JAN','3',5.5],['JAN','3-4',12.0],['JAN','22',17.2],['JAN','23',22.0]];
-function tiles(t,al){const y=1190,w=190,h=128,gap=24,x0=495-(4*w+3*gap)/2;for(let i=0;i<4;i++){const [m,d,ta]=TILES[i],on=t>=ta&&(i==3?t<25.5:t<TILES[i+1][2]),past=t>=ta;
+const TILES=[['JAN','3',5.5],['JAN','3-4',12.8],['JAN','22',18.0],['JAN','23',22.8]];
+function tiles(t,al){const y=1190,w=190,h=128,gap=24,x0=495-(4*w+3*gap)/2;for(let i=0;i<4;i++){const [m,d,ta]=TILES[i],on=t>=ta&&(i==3?t<26.3:t<TILES[i+1][2]),past=t>=ta;
  const q=t>=2.4&&t<5.5?0.5+0.5*Math.sin((t-2.4)*6.3-i*1.2):0; // pulsing options during the question
  const xx=x0+i*(w+gap);x.save();x.globalAlpha=al*(on?1:past?0.75:0.5+0.4*q);x.fillStyle=on?'#ffd166':'rgba(255,255,255,'+(0.16+0.18*q)+')';x.beginPath();x.roundRect(xx,y,w,h,18);x.fill();x.restore();
  if(on){x.save();x.globalAlpha=al;x.fillStyle='#1a1300';x.textAlign='center';x.font='32px Anton';x.fillText(m,xx+w/2,y+44);x.font=(d.length>2?54:62)+'px Anton';x.fillText(d,xx+w/2,y+108);x.restore()}
  else{txt(m,xx+w/2,y+44,32,'#e8eefc',al*0.85,'Anton');txt(d,xx+w/2,y+108,d.length>2?54:62,'#fff',al*0.85,'Anton')}}}
-const CARDS=[[-1,2.4,'JANUARY 2027 SKY:','4 NIGHTS TO SAVE'],[2.4,5.5,'WHICH NIGHT HAS','THE BIGGEST MOON?'],[5.5,12.0,'JAN 3: VENUS','FARTHEST FROM THE SUN'],[12.0,17.2,'JAN 3-4: QUADRANTIDS','THIN MOON, DARK SKIES'],
- [17.2,22.0,'JAN 22: SUPERMOON','CLOSEST FULL MOON OF 2027'],[22.0,25.5,'JAN 23: THE MOON','MEETS JUPITER'],[25.5,27.2,'BIGGEST MOON: JAN 22','WHICH ONE WILL YOU WATCH?'],[27.2,28.0,'FOLLOW →','MORE EVERY DAY'],[28.0,D+1,'JANUARY 2027 SKY:','4 NIGHTS TO SAVE']];
+const CARDS=[[-1,2.4,'JANUARY 2027 SKY:','4 NIGHTS TO SAVE'],[2.4,5.5,'WHICH NIGHT HAS','THE BIGGEST MOON?'],[5.5,12.8,'JAN 3: VENUS','FARTHEST FROM THE SUN IN OUR SKY'],[12.8,18.0,'JAN 3-4: QUADRANTIDS','THIN MOON, DARK SKIES'],
+ [18.0,22.8,'JAN 22: SUPERMOON','CLOSEST FULL MOON OF 2027'],[22.8,26.3,'JAN 23: THE MOON','MEETS JUPITER'],[26.3,28.0,'BIGGEST MOON: JAN 22','WHICH ONE WILL YOU WATCH?'],[28.0,28.8,'FOLLOW →','MORE EVERY DAY'],[28.8,D+1,'JANUARY 2027 SKY:','4 NIGHTS TO SAVE']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,76,840),fit(l2,76,840));txt(l1,495,410,sz,'#fff',al);txt(l2,495,410+sz*1.08,sz,'#ffd166',al)}}
 function jupiter(cx,cy,al){if(al<=0.01)return;x.save();x.globalAlpha=al;const g=x.createRadialGradient(cx,cy,0,cx,cy,80);g.addColorStop(0,'rgba(255,248,225,1)');g.addColorStop(.15,'rgba(255,240,205,.8)');g.addColorStop(1,'rgba(255,235,200,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,80,0,7);x.fill();x.restore()}
 function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
- const vs=u>=5.5&&u<12.0?Math.min(ease((u-5.5)/.5),ease((12.0-u)/.4)):0;
- const dark=u>=12.0&&u<17.2?1:0.5;sky(u,dark,vs);
- meteors(u,1.6,u<5.5?1:0);meteors(u,7.0,u>=12.0&&u<17.2?Math.min(ease((u-12.0)/.5),ease((17.2-u)/.4)):0);
- const hm=u<5.7?ease((5.7-u)/.5):(u>=27.2?ease((u-27.2)/.7):0);if(hm>0)moonImg(540,u<5.7?lerp(1160,1010,ease((u+0.3)/6.0)):1160,290,hm);
- venus(u,vs);if(vs>0)txt('BRIGHT BEFORE SUNRISE',495,1110,46,'#e8eefc',vs*ease((u-9.5)/.4),'Anton');
- if(u>=12.0&&u<17.2){const a=Math.min(ease((u-12.6)/.4),ease((17.2-u)/.3));txt('QUADRANTIDS',RAD[0],RAD[1]+16,44,'rgba(200,215,255,.95)',a,'Anton');
-  txt('UP TO 80 AN HOUR, IDEAL SKIES',495,1110,46,'#e8eefc',ease((u-13.4)/.4)*ease((17.2-u)/.3),'Anton');
-  crescent(870,lerp(1420,960,ease((u-12.8)/3.0)),44,ease((u-12.6)/.4)*ease((17.2-u)/.3))}
- if(u>=17.2&&u<22.0){const k=ease((u-17.2)/2.0),a=Math.min(1,ease((u-17.2)/.3))*ease((22.0-u)/.3),cy=lerp(1500,850,k),r=290;moonImg(540,cy,r,a);
-  const c=ease((u-19.3)/.5)*ease((22.0-u)/.3);if(c>0){x.save();x.globalAlpha=c;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([14,10]);x.beginPath();x.arc(540,cy,r*29.4/33.4,0,7);x.stroke();x.restore();
+ const vs=u>=5.5&&u<12.8?Math.min(ease((u-5.5)/.5),ease((12.8-u)/.4)):0;
+ const dark=u>=12.8&&u<18.0?1:0.5;sky(u,dark,vs);
+ meteors(u,1.6,u<5.5?1:0);meteors(u,7.0,u>=12.8&&u<18.0?Math.min(ease((u-12.8)/.5),ease((18.0-u)/.4)):0);
+ const hm=u<5.7?ease((5.7-u)/.5):(u>=28.0?ease((u-28.0)/.7):0);if(hm>0)moonImg(540,u<5.7?lerp(1160,1010,ease((u+0.3)/6.0)):1160,290,hm);
+ venus(u,vs);if(vs>0)txt('BRIGHT BEFORE SUNRISE',420,1110,46,'#e8eefc',vs*ease((u-9.5)/.4),'Anton');
+ if(u>=12.8&&u<18.0){const a=Math.min(ease((u-13.4)/.4),ease((18.0-u)/.3));txt('QUADRANTIDS',RAD[0],RAD[1]+16,44,'rgba(200,215,255,.95)',a,'Anton');
+  txt('PEAK: ABOUT 80 AN HOUR, IDEAL SKIES',470,1130,46,'#e8eefc',ease((u-14.2)/.4)*ease((18.0-u)/.3),'Anton');
+  crescent(870,lerp(1420,1040,ease((u-13.6)/3.0)),44,ease((u-13.4)/.4)*ease((18.0-u)/.3))}
+ if(u>=18.0&&u<22.8){const k=ease((u-18.0)/2.0),a=Math.min(1,ease((u-18.0)/.3))*ease((22.8-u)/.3),cy=lerp(1500,850,k),r=290;moonImg(540,cy,r,a);
+  const c=ease((u-20.1)/.5)*ease((22.8-u)/.3);if(c>0){x.save();x.globalAlpha=c;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([14,10]);x.beginPath();x.arc(540,cy,r*29.4/33.4,0,7);x.stroke();x.restore();
    txt('JULY',540,cy-r*29.4/33.4+62,44,'#ffd166',c,'Anton');txt('ABOUT 14% WIDER THAN JULY',495,1110+60,44,'#fff',c,'Anton')}}
- if(u>=22.0&&u<25.5){const a=Math.min(ease((u-22.1)/.4),ease((25.5-u)/.3)),dx=lerp(0,-60,ease((u-22.0)/3.0));moonImg(250+dx,920,130,a);jupiter(840+dx,680,a);txt('JUPITER',840+dx,590,50,'#fff',a*ease((u-23.0)/.4),'Anton');
-  txt('ABOUT 1.4° APART',495,1110,46,'#e8eefc',a*ease((u-23.4)/.4),'Anton')}
- const mr=u>=17.2&&u<22.0?ease((u-18.0)/1.2)*ease((22.0-u)/.3):(u<5.7?0.7*ease((5.7-u)/.5):(u>=27.2?0.7*ease((u-27.2)/.7):0)); land(u,mr);tiles(u,u<5.5?ease((u+0.5)/.6):1);
- if(u>=25.5&&u<28.0){const p=0.5+0.5*Math.sin(u*6);x.save();x.globalAlpha=ease((u-25.6)/.3)*(0.6+0.4*p);x.strokeStyle='#7CFC9A';x.lineWidth=6;const w=190,gap=24,x0=495-(4*w+3*gap)/2;x.beginPath();x.roundRect(x0+2*(w+gap)-6,1184,w+12,140,20);x.stroke();x.restore()}
+ if(u>=22.8&&u<26.3){const a=Math.min(ease((u-22.9)/.4),ease((26.3-u)/.3)),dx=lerp(0,-60,ease((u-22.8)/3.0));moonImg(250+dx,920,130,a);jupiter(840+dx,680,a);txt('JUPITER',840+dx,590,50,'#fff',a*ease((u-23.8)/.4),'Anton');
+  txt('ABOUT 1.4° APART',495,1110,46,'#e8eefc',a*ease((u-24.2)/.4),'Anton')}
+ const mr=u>=18.0&&u<22.8?ease((u-18.8)/1.2)*ease((22.8-u)/.3):(u<5.7?0.7*ease((5.7-u)/.5):(u>=28.0?0.7*ease((u-28.0)/.7):0)); land(u,mr);tiles(u,u<5.5?ease((u+0.5)/.6):1);
+ if(u>=26.3&&u<28.8){const p=0.5+0.5*Math.sin(u*6);x.save();x.globalAlpha=ease((u-26.4)/.3)*(0.6+0.4*p);x.strokeStyle='#7CFC9A';x.lineWidth=6;const w=190,gap=24,x0=495-(4*w+3*gap)/2;x.beginPath();x.roundRect(x0+2*(w+gap)-6,1184,w+12,140,20);x.stroke();x.restore()}
  cards(t)}
 Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont'),new Promise(r=>{if(MOON.complete)r();else MOON.onload=r})]).then(()=>{window.TEXREADY=true});
 </script>
