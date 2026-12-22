@@ -105,6 +105,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 88 | 21 Ara 17:00 | Mars Storm vs Venus Breeze: Which Hits Harder? 🌪️ | wind force on planets | planlı (Metricool 475656037) |
 | 89 | 22 Ara 17:00 | Earth as a Desk Globe: How High Is Space? 🌍 | space boundary altitude | planlı (Metricool 476794180) |
 | 90 | 23 Ara 17:00 | Snow on 4 Worlds: Which One Is Metal? ❄️ | snow on other planets | planlı (yt-0909-2112) |
+| 91 | 24 Ara 17:00 | January 2027 Sky: 4 Nights to Save 🌕 | january 2027 sky events | planlı (Metricool 480082820) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
@@ -160,3 +161,4 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 
 - snow on other planets = snow/frost/hail on planets = mars dry-ice (co2) snow = cube snowflakes = jupiter mushballs (ammonia hail) = venus metal snow/frost (lead/bismuth sulfide, maxwell montes) = 'snow on 4 worlds' (Dünya 6 kenar, Mars kuru buz küpleri + kutup/gece/bulut, Jüpiter mushball, Venüs 464 °C + ağır metal kırağısı KULLANILDI; Neptün/Uranüs 'elmas yağmuru', Titan metan yağmuru ve Mars su-buzu karı ayrı konu sayılabilir ama önce kontrol et)
 - moon same face = tidal locking = synchronous rotation = 'why we only see one side of the moon' = earth never rises from the moon's surface (31 Eki moon-same-face yapıldı; Earthrise/Apollo 8 fikri 21 Ara bu yüzden atlandı)
+- january 2027 sky events = '<month> sky: dates to save' (Ocak 2027: Venüs en büyük batı uzanımı 3 Oca, Quadrantid 3-4 Oca, 22 Oca yılın en yakın dolunayı / süper ay, 23 Oca Ay-Jüpiter KULLANILDI; 'supermoon' tek başına konu yapılırsa önce kontrol et; Şubat 2027 listesi ayrı ay sayılır — 6 Şub halkalı güneş tutulması, 19 Şub Mars karşı konumu, 20 Şub yarı gölge ay tutulması)
