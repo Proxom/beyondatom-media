@@ -1,0 +1,38 @@
+{
+ "text": "Guess the last one before the end: 3 km, 300 m or 30 m? 👇\n\nThe same astronaut stands on Earth, Mars, the Moon and the asteroid Bennu. How far away is the horizon?\nOn a smooth ball, the distance to the horizon is about the square root of (2 x radius x eye height). The smaller the world, the faster the ground curves away, and the closer the horizon. Here the eye height is 1.7 m (5.6 ft).\nEarth (radius 6,371 km): about 4.7 km, almost 3 miles. (The air bends light a little, so on Earth you can often see slightly farther.)\nMars (radius 3,389.5 km): about 3.4 km.\nThe Moon (radius 1,737.4 km): about 2.4 km, with no air to blur the edge.\nBennu (average diameter 492 m, so a radius of about 246 m, from the center to the surface): about 29 m. A basketball court (NBA) is 94 feet, 28.65 m, long.\n\nAbout the numbers: d = square root of (2Rh + h squared). Earth: 4.65 km. Mars: 3.39 km. Moon: 2.43 km. Bennu: 29.0 m. These assume perfectly smooth, flat ground; hills, craters and boulders change the real view.\nAbout the video: an original animation over real NASA images. It is NOT to scale: the astronaut is drawn huge, and the four bodies are not to scale with each other. Bennu is not a ball (it is shaped like a spinning top), so its average size is used. The astronaut figure is an illustration.\n\nSources:\nNASA Goddard, The Distance to the Horizon (D = square root of 2Rh): https://pwg.gsfc.nasa.gov/stargaze/Shorizon.htm\nNASA Space Math, horizon distance on Earth and the Moon (d = square root of h squared + 2Rh): https://spacemath.gsfc.nasa.gov/moon/3Page19.pdf\nNASA NSSDC, Earth Fact Sheet (volumetric mean radius 6,371 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html\nNASA NSSDC, Mars Fact Sheet (volumetric mean radius 3,389.5 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html\nNASA NSSDC, Moon Fact Sheet (volumetric mean radius 1,737.4 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html\nNASA, Why Bennu? 10 Reasons (diameter 492 m): https://science.nasa.gov/solar-system/why-bennu-10-reasons/\nNASA, Bennu Facts (shape, size): https://science.nasa.gov/solar-system/asteroids/101955-bennu/facts\nNBA, Rule No. 1, Court Dimensions (the court is 94 by 50 feet): https://official.nba.com/rule-no-1-court-dimensions-equipment/\n\nFootage: no video footage. Images: Earth, NASA Blue Marble, NASA Goddard Space Flight Center Scientific Visualization Studio (data courtesy of Reto Stöckli, NASA GSFC), https://svs.gsfc.nasa.gov/2915; Mars, Global Color Views of Mars (Viking), NASA/JPL, PIA00407, https://photojournal.jpl.nasa.gov/catalog/PIA00407; the Moon, NASA Goddard Space Flight Center Scientific Visualization Studio (GSFC_20171208_Archive_e001861), https://images.nasa.gov/details/GSFC_20171208_Archive_e001861; Bennu, OSIRIS-REx PolyCam mosaic, 2 December 2018, NASA/Goddard/University of Arizona, https://science.nasa.gov/resource/bennu-mosaic. All public domain. Everything else is drawn in code.\nNarration: AI voice (Kokoro). Music and sound: original.\n\nFollow for more: new space Shorts every day.\nMore space every day on BeyondAtom.\n\n#space #moon #asteroid #shorts",
+ "providers": [
+  {
+   "network": "youtube"
+  }
+ ],
+ "media": [
+  "https://raw.githubusercontent.com/Proxom/beyondatom-media/main/media/horizon-four-worlds/horizon-four-worlds.mp4"
+ ],
+ "mediaAltText": [
+  "Original animation with narration over real NASA images. A cartoon astronaut stands on top of a small rocky asteroid and points ahead; a dashed yellow sight line runs from the helmet and just grazes the surface at a dot marked horizon, labelled question mark meters. The question reads: same astronaut, 4 worlds, how far is the horizon? A row of four tiles reads Earth, Mars, Moon and Bennu. The astronaut then stands on Earth, a huge curved globe: the sight line reaches the horizon at 4.7 km, almost 3 miles. On Mars, a smaller ball that curves away faster: 3.4 km. On the Moon: just 2.4 km. On asteroid Bennu the options are 3 km, 300 m or 30 m; the answer is about 29 m, and an orange strip along the ground with a basketball icon shows one basketball court. A note says the picture is not to scale: the astronaut is drawn huge. Then: which world would you stand on? A follow line, then it loops."
+ ],
+ "autoPublish": true,
+ "draft": false,
+ "publicationDate": {
+  "dateTime": "2026-12-25T17:00:00",
+  "timezone": "Europe/London"
+ },
+ "youtubeData": {
+  "title": "Stand on 4 Worlds: How Close Is the Horizon? 🌍",
+  "type": "short",
+  "privacy": "public",
+  "tags": [
+   "horizon",
+   "moon",
+   "mars",
+   "bennu",
+   "asteroid",
+   "space",
+   "astronomy",
+   "science"
+  ],
+  "category": "SCIENCE_TECHNOLOGY",
+  "madeForKids": false,
+  "isAiGeneratedContent": false
+ }
+}
