@@ -1,0 +1,132 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- horizon-four-worlds (series "same thing on 4 worlds" / Who Wins?): the same astronaut (eye height 1.7 m) stands on Earth, Mars, the Moon and asteroid Bennu.
+     Horizon distance on a smooth ball, no refraction: d = sqrt(2 R h) (NASA Goddard "The Distance to the Horizon"; NASA Space Math).
+     R: Earth 6,371 km, Mars 3,389.5 km, Moon 1,737.4 km (NASA NSSDC fact sheets); Bennu mean diameter 492 m -> R 246 m (NASA).
+     h = 1.7 m: Earth 4.65 km, Mars 3.39 km, Moon 2.43 km, Bennu 28.9 m (sqrt(2*246*1.7 + 1.7^2) = 29.0 m). NBA court 94 ft = 28.65 m.
+     NOT TO SCALE: the astronaut is drawn huge and the globes are not to scale with each other. Bennu is not a ball: its average size is used.
+     Images: Earth NASA SVS Blue Marble (2915); Mars Viking PIA00407 (NASA/JPL); Moon NASA GSFC SVS GSFC_20171208_Archive_e001861;
+     Bennu OSIRIS-REx PolyCam mosaic, 2 Dec 2018 (NASA/Goddard/University of Arizona). All public domain. -->
+<script>
+const W=1080,H=1920,FPS=30,D=24.8,LOOP=24.6;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const STARS=(()=>{const r=rnd(7),L=[];for(let k=0;k<300;k++)L.push([r()*W,r()*H,0.5+r()*1.6,r()*6.28]);return L})();
+const IM={};const SRC={earth:'img/earth-disk-1200.jpg',mars:'img/mars-pia00407.jpg',moon:'img/moon-gsfc-e001861.jpg',bennu:'img/bennu-dec2018.png'};
+const GEO={earth:[600,600,596],mars:[700,700,697],moon:[600,600,600],bennu:[502,484,470]};
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// ---- timeline ----
+const T_E=4.1,T_R=8.5,T_M=12.6,T_B=15.7,T_A=18.4,T_Q=21.7,T_F=23.5;
+// worlds: screen radius (not to scale), the real answer, glow colour, image rotation, how the label counts
+const WD=[
+ {k:'earth',n:'EARTH',R:1700,cz:1.0,val:4.7,unit:'KM',glow:'110,170,255',rot:0.0,t0:T_E},
+ {k:'mars',n:'MARS',R:1060,cz:1.0,val:3.4,unit:'KM',glow:'255,170,120',rot:0.0,t0:T_R},
+ {k:'moon',n:'MOON',R:640,cz:1.08,val:2.4,unit:'KM',glow:null,rot:0.0,t0:T_M},
+ {k:'bennu',n:'BENNU',R:290,cz:1.38,val:29,unit:'M',glow:null,rot:1.6,t0:T_B}];
+const FX=235,FY=1075,HP=176,EYE=158; // astronaut feet position and size (px)
+// which world (index, morph k from previous) at time u
+function worldAt(u){ // hook (u<T_E) and end use Bennu
+ if(u<T_E-0.9)return [3,3,1];
+ let seq=[[T_E,3,0],[T_R,0,1],[T_M,1,2],[T_B,2,3]];
+ let cur=[3,3,1];for(const [t0,a,b] of seq){if(u>=t0-0.9){const k=ease((u-(t0-0.9))/0.9);cur=[a,b,k]}}
+ return cur}
+function drawWorld(i,cx,cy,r,al){if(al<=0.01)return;const w=WD[i],im=IM[w.k],[ix,iy,ir]=GEO[w.k],s=r/ir;
+ x.save();x.globalAlpha=al;
+ if(w.glow){const g=x.createRadialGradient(cx,cy,r*0.985,cx,cy,r*1.07);g.addColorStop(0,'rgba('+w.glow+',.55)');g.addColorStop(1,'rgba('+w.glow+',0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*1.07,0,7);x.fill()}
+ x.translate(cx,cy);x.rotate(w.rot);
+ if(w.k!='bennu'){x.beginPath();x.arc(0,0,r,0,7);x.clip()}
+ x.drawImage(im,-ix*s,-iy*s,im.width*s,im.height*s);
+ // light from upper left, night side lower right (soft)
+ x.rotate(-w.rot);const sh=x.createLinearGradient(-r*0.6,-r*0.9,r*0.7,r*0.9);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,'+(w.k=='bennu'?0.25:0.45)+')');
+ if(w.k!='bennu'){x.fillStyle=sh;x.fillRect(-r,-r,2*r,2*r)}
+ x.restore()}
+// astronaut, side view facing right; feet at (fx,fy)
+function astronaut(fx,fy,hp,tilt,u){x.save();x.translate(fx,fy);x.rotate(tilt);const s=hp/176;x.scale(s,s);
+ const bob=1.5*Math.sin(u*2.2);
+ x.lineCap='round';x.lineJoin='round';
+ // legs
+ x.fillStyle='#d9dde4';x.beginPath();x.roundRect(-20,-74,20,74,8);x.fill();x.fillStyle='#eef1f5';x.beginPath();x.roundRect(2,-74,20,74,8);x.fill();
+ x.fillStyle='#5b6270';x.beginPath();x.roundRect(-24,-12,30,14,5);x.fill();x.beginPath();x.roundRect(0,-12,32,14,5);x.fill();
+ // backpack
+ x.fillStyle='#c3c8d1';x.beginPath();x.roundRect(-44,-150+bob,30,72,8);x.fill();
+ // torso
+ x.fillStyle='#f4f6f9';x.beginPath();x.roundRect(-24,-148+bob,50,84,16);x.fill();
+ x.fillStyle='#3a76c4';x.fillRect(-10,-128+bob,22,8);x.fillStyle='#d6463a';x.fillRect(-10,-118+bob,22,6);
+ // arm (pointing toward the horizon)
+ x.save();x.translate(10,-132+bob);x.rotate(-0.28+0.04*Math.sin(u*1.6));x.fillStyle='#e6e9ee';x.beginPath();x.roundRect(-8,-8,56,17,8);x.fill();x.fillStyle='#9aa1ad';x.beginPath();x.arc(52,0,10,0,7);x.fill();x.restore();
+ // helmet
+ x.fillStyle='#f6f7fa';x.beginPath();x.arc(2,-170+bob,26,0,7);x.fill();
+ const vg=x.createLinearGradient(8,-186,30,-152);vg.addColorStop(0,'#ffe9a8');vg.addColorStop(.5,'#d7a63e');vg.addColorStop(1,'#7a5512');
+ x.fillStyle=vg;x.beginPath();x.ellipse(13,-170+bob,15,16,0,-1.6,1.6);x.fill();
+ x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(16,-178+bob,4,6,0.3,0,7);x.fill();
+ x.restore()}
+// tangent geometry for a ball of screen radius r, eye at height e above the top point
+function tangent(r,e){const c=r/(r+e),th=Math.acos(c);return [FX+r*Math.sin(th),FY+r-r*Math.cos(th),th]}
+function counterVal(i,u){const w=WD[i];const p=ease((u-(w.t0+0.25))/1.1);return [w.val*p,p]}
+function fmt(i,v){return i==3?String(Math.round(v)):v.toFixed(1)}
+function sight(i,r,u,al,revealed,guess){if(al<=0.01)return;const [tx,ty]=tangent(r,EYE);const ex=FX+16,ey=FY-EYE;
+ const w=WD[i];const grow=i==3&&u<T_E?1:ease((u-(w.t0+0.1))/0.9);
+ const px=lerp(ex,tx,grow),py=lerp(ey,ty,grow);
+ x.save();x.globalAlpha=al;x.setLineDash([22,14]);x.lineDashOffset=-u*60;x.strokeStyle='rgba(255,209,102,.95)';x.lineWidth=7;x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=10;
+ x.beginPath();x.moveTo(ex,ey);x.lineTo(px,py);x.stroke();
+ // the line keeps going past the horizon: the ground drops away below it
+ if(grow>0.98){const dx=tx-ex,dy=ty-ey,L=Math.hypot(dx,dy);x.globalAlpha=al*0.35;x.beginPath();x.moveTo(tx,ty);x.lineTo(tx+dx/L*260,ty+dy/L*260);x.stroke()}
+ x.setLineDash([]);x.globalAlpha=al;
+ if(grow>0.98){const pul=1+0.18*Math.sin(u*6);x.fillStyle='#ffd166';x.beginPath();x.arc(tx,ty,13*pul,0,7);x.fill();x.strokeStyle='rgba(255,209,102,.45)';x.lineWidth=4;x.beginPath();x.arc(tx,ty,26*pul,0,7);x.stroke()}
+ x.restore();
+ // label at the horizon point
+ if(grow>0.6){const la=al*ease((grow-0.6)/0.3);let s;if(guess)s='? M';else{const [v]=counterVal(i,u);s=fmt(i,revealed?w.val:v)+' '+w.unit}
+  const lx=Math.min(tx,815),ly=ty-46;txt(s,lx,ly,i==3?84:76,guess?'#ffd166':'#fff',la,'Anton','center');
+  txt('HORIZON',lx,ly+38,26,'rgba(255,230,170,.95)',la,'Mont')}}
+// scoreboard chips
+function chips(u,shown){const xs=[160,375,590,805];
+ for(let k=0;k<4;k++){const w=WD[k];const done=k<3?u>=w.t0+1.35:u>=T_A;const act=(k==shown);const fin=u>=T_Q;
+  const a=u<0?1:1;x.save();x.globalAlpha=a;x.fillStyle=act?'rgba(40,36,14,.92)':'rgba(14,18,28,.85)';x.beginPath();x.roundRect(xs[k]-100,588,200,118,22);x.fill();
+  x.strokeStyle=act?'#ffd166':fin&&k==3?'#7dffa8':'rgba(255,255,255,.35)';x.lineWidth=act?6:3;x.stroke();x.restore();
+  txt(w.n,xs[k],632,fit(w.n,36,180,'Mont'),'#fff',1,'Mont');
+  const s=done?fmt(k,w.val)+' '+w.unit:(k==3&&u>=T_B?'?':(act?fmt(k,counterVal(k,u)[0])+' '+w.unit:'?'));
+  txt(s,xs[k],690,fit(s,50,180),done?(k==3?'#7dffa8':'#ffd166'):'rgba(255,255,255,.75)',1)}}
+const CARDS=[[-9,T_E,'SAME ASTRONAUT, 4 WORLDS','HOW FAR IS THE HORIZON?'],[T_E,T_R,'EARTH','4.7 KM (ALMOST 3 MILES)'],[T_R,T_M,'MARS: SMALLER BALL','IT CURVES AWAY FASTER'],
+ [T_M,T_B,'MOON','JUST 2.4 KM'],[T_B,T_A,'ASTEROID BENNU','3 KM, 300 M OR 30 M?'],[T_A,T_Q,'BENNU: ABOUT 29 M','ONE BASKETBALL COURT!'],
+ [T_Q,T_F,'WHICH WORLD','WOULD YOU STAND ON?'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'SAME ASTRONAUT, 4 WORLDS','HOW FAR IS THE HORIZON?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,70,840),fit(l2,70,840),70);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+250);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.65*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,250);
+ txt(l1,495,410,sz,'#fff',al);txt(l2,495,410+sz*1.1,sz,'#ffd166',al)}}
+// basketball court, drawn along the ground next to the astronaut on Bennu (illustration)
+function court(u,r,al){if(al<=0.01)return;const [tx,ty,th]=tangent(r,EYE);const cx=FX,cy=FY+r;
+ x.save();x.globalAlpha=al;x.translate(cx,cy);
+ // arc of the surface from the feet to the horizon point, drawn as a wood-coloured court strip
+ x.strokeStyle='rgba(222,150,72,.95)';x.lineWidth=22;x.beginPath();x.arc(0,0,r+4,-Math.PI/2,-Math.PI/2+th*ease((u-T_A-0.3)/0.8));x.stroke();
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;x.beginPath();x.arc(0,0,r+4,-Math.PI/2,-Math.PI/2+th*ease((u-T_A-0.3)/0.8));x.stroke();
+ x.restore();
+ const k=ease((u-T_A-1.0)/0.4);if(k>0){x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=al*k;const bx=420,by=880;
+  // ball icon
+  x.fillStyle='#e8822e';x.beginPath();x.arc(bx,by,30,0,7);x.fill();x.strokeStyle='#3a1d08';x.lineWidth=3;x.beginPath();x.arc(bx,by,30,0,7);x.moveTo(bx-30,by);x.lineTo(bx+30,by);x.moveTo(bx,by-30);x.lineTo(bx,by+30);x.stroke();
+  txt('= 1 BASKETBALL COURT',bx+48,by+15,44,'#fff',al*k,'Anton','left');x.restore()}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ x.fillStyle='#03040a';x.fillRect(0,0,W,H);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.25+0.35*(0.5+0.5*Math.sin(s[3]+u*0.8)))+')';x.fillRect(s[0],s[1],s[2],s[2])}
+ // slow push-in for the whole run
+ const [a,b,k]=worldAt(u);
+ const z=(1+0.0025*cl(u,0,D))*lerp(WD[a].cz,WD[b].cz,k);x.translate(420,1090);x.scale(z,z);x.translate(-420,-1090);
+ const r=Math.exp(lerp(Math.log(WD[a].R),Math.log(WD[b].R),k));const cx=FX,cy=FY+r;
+ // the ball turns a little under the astronaut, so the scene never stands still
+ drawWorld(a,cx,cy,r,1-k);drawWorld(b,cx,cy,r,k);
+ const cur=k>0.5?b:a;
+ // sight line only once the morph has settled
+ const sa=k>=1?1:0;const guess=(cur==3&&u>=T_B-0.2&&u<T_A)||(u<T_E);
+ const seg=u<T_E?3:cur;
+ sight(seg,r,u,sa*(u<T_E?1:1),u>=T_Q,guess);
+ if(cur==3&&u>=T_A&&u<T_F)court(u,r,Math.min(1,ease((T_F-u)/0.3)));
+ astronaut(FX,FY,HP,0,u);
+ x.setTransform(1,0,0,1,0,0);
+ chips(u,u<T_E||u>=T_Q?-1:seg);
+ txt('NOT TO SCALE: THE ASTRONAUT IS DRAWN HUGE',495,752,24,'rgba(255,255,255,.62)',1,'Mont');
+ cards(t)}
+let n=0;const keys=Object.keys(SRC);for(const kk of keys){const im=new Image();im.onload=()=>{if(++n==keys.length)Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true})};im.src=SRC[kk];IM[kk]=im}
+</script>
