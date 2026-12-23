@@ -10,3 +10,7 @@ Mix: mix-vo.py vo bed.wav mix.wav 24.8 l1=0.15 l2=4.2 l3=8.6 l4=12.7 l5=15.8 l6=
 Encode: -af "highshelf=f=3800:g=-4,volume=1.3dB,afade=t=in:d=0.06,afade=t=out:st=24.72:d=0.08,alimiter=limit=0.63:level=0"; libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 24.8 s; -15.1 LUFS, -3.6 dB peak; HF (>4 kHz) -36.0 LUFS = 20.9 dB below; first/last YAVG 36.1/36.1; text zones {} (after moving the Earth label to x<=815); spelling clean (names/URLs only); check-description OK.
+## Review r1 (fresh subagent): avg 7.25 (hook 7, visual 7, clarity 7, payoff 8). No wrong numbers (recomputed 4.65 / 3.39 / 2.43 km, 28.97 m; NBA 28.65 m). Wording: Bennu "246 m across the middle to the edge" -> "radius ... from the center to the surface".
+Applied once (v2): sight line fades during each morph instead of vanishing (Moon at 14.9 s); labels moved off the dashed line (Bennu right of the dot, others below-left); headline cards without numbers before the counter lands ("ABOUT 3 MILES AWAY", "THE MOON / EVEN CLOSER"); legend "STRIP = 1 BASKETBALL COURT". Not done: hook frame is static apart from the pulsing dot and stars.
+## Gate v2
+1080x1920, 30 fps, CRF 18, AAC 192k, 24.8 s; -15.1 LUFS, -3.6 dB peak; HF (>4 kHz) -36.0 LUFS = 20.9 dB below; first/last YAVG 36.1/36.2; text zones {}; spelling clean; check-description OK. media/horizon-four-worlds/.

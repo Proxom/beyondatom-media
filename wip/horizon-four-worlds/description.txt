@@ -5,7 +5,7 @@ On a smooth ball, the distance to the horizon is about the square root of (2 x r
 Earth (radius 6,371 km): about 4.7 km, almost 3 miles. (The air bends light a little, so on Earth you can often see slightly farther.)
 Mars (radius 3,389.5 km): about 3.4 km.
 The Moon (radius 1,737.4 km): about 2.4 km, with no air to blur the edge.
-Bennu (average diameter 492 m, so about 246 m across the middle to the edge): about 29 m. A basketball court (NBA) is 94 feet, 28.65 m, long.
+Bennu (average diameter 492 m, so a radius of about 246 m, from the center to the surface): about 29 m. A basketball court (NBA) is 94 feet, 28.65 m, long.
 
 About the numbers: d = square root of (2Rh + h squared). Earth: 4.65 km. Mars: 3.39 km. Moon: 2.43 km. Bennu: 29.0 m. These assume perfectly smooth, flat ground; hills, craters and boulders change the real view.
 About the video: an original animation over real NASA images. It is NOT to scale: the astronaut is drawn huge, and the four bodies are not to scale with each other. Bennu is not a ball (it is shaped like a spinning top), so its average size is used. The astronaut figure is an illustration.
