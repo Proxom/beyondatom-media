@@ -9,7 +9,7 @@
      Cost: at lunar gravity skipping and running both approach the cost of walking on Earth, ~2 J/kg/m (Pavei, Biancardi, Minetti 2015, J Appl Physiol 119:93).
      Background: AS15-87-11849, Apollo 15, Mount Hadley, NASA (public domain). Astronaut, Earth track and gaits are illustrations (stylised, not to scale). -->
 <script>
-const W=1080,H=1920,FPS=30,D=31.0,LOOP=30.8;
+const W=1080,H=1920,FPS=30,D=32.4,LOOP=32.2;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -19,7 +19,7 @@ function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globa
  x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
 function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
 // ---- timeline ----
-const T_P=3.6,T_E=9.8,T_RUN=13.0,T_M=14.3,T_ANS=22.1,T_S=22.9,T_Q=28.5,T_F=29.9;
+const T_P=3.6,T_E=9.8,T_RUN=13.0,T_M=14.3,T_ANS=22.9,T_S=23.4,T_Q=29.9,T_F=31.3;
 const GY=1420; // ground line (feet), px
 const AX=320;  // astronaut hip x
 const SCL=1.15; // astronaut drawing scale
@@ -32,7 +32,7 @@ function speedAt(u){
  if(u<T_P)return null;
  if(u<T_E)return 4.0;
  if(u<T_M){return lerp(4,7,ease((u-(T_E+0.4))/2.3))}
- if(u<T_S){ if(u<20.4)return 2.0; return lerp(2,5,ease((u-20.4)/1.7)) }
+ if(u<T_S){ if(u<21.2)return 2.0; return lerp(2,5,ease((u-21.2)/1.7)) }
  return null}
 // gait: 0 walk, 1 run, 2 skip ; g = gravity factor for float
 function gaitAt(u){
@@ -161,7 +161,7 @@ function pendulumOverlay(u,hipY,al){if(al<=0.01)return;const P=pose(phase(u),gai
  x.restore();txt('GRAVITY',AX+175+38,hipY-40,48,'#7dd3ff',al,'Anton','left')}
 function counter(u){const v=speedAt(u);let al=1;if(u<T_P+0.3)al=ease((u-T_P)/0.3);if(u>T_S-0.3&&u<T_S+0.4)al=ease((T_S+0.4-u)/0.5);
  if(u<T_P||u>=T_S+0.4){ // hook / skip part: question mark
-  if(u<T_P){txt('? KM/H',700,760,130,'#ffd166',1)}return}
+  if(u<T_P){txt('? KM/H',700,760,130,'#ffd166',1);txt('MOON: RUN FROM',700,815,40,'rgba(255,255,255,.9)',1,'Mont')}return}
  const s=Math.round(v*10)/10;const str=(Math.abs(s-Math.round(s))<0.05?String(Math.round(s)):s.toFixed(1))+' KM/H';
  const pulse=(u>T_RUN-0.2&&u<T_RUN+0.6)||(u>T_ANS-0.2&&u<T_ANS+0.6)?1+0.08*Math.sin((u-T_RUN)*18):1;
  const col=(u>=T_RUN&&u<T_M)||(u>=T_ANS&&u<T_S)?'#ffd166':'#fff';
@@ -173,7 +173,7 @@ function board(u){ // results so far
  for(let k=0;k<2;k++){const yy=ys[k];x.save();x.globalAlpha=1;x.fillStyle='rgba(14,18,28,.82)';x.beginPath();x.roundRect(560,yy,340,122,22);x.fill();x.strokeStyle=k==1&&m?'#7dffa8':'rgba(255,255,255,.35)';x.lineWidth=3;x.stroke();x.restore();
   txt(items[k][0]+': RUN FROM',730,yy+42,fit(items[k][0]+': RUN FROM',30,300,'Mont'),'#fff',1,'Mont');txt(items[k][1],730,yy+102,54,k==1?(m?'#7dffa8':'rgba(255,255,255,.75)'):'#ffd166',1)}}
 const CARDS=[[-9,T_P,'WHY DID THEY SKIP','INSTEAD OF WALKING?'],[T_P,T_E,'WALKING = A PENDULUM','GRAVITY PULLS YOU DOWN'],[T_E,T_M,'EARTH','PAST ABOUT 7 KM/H: RUN'],
- [T_M,T_ANS,'THE MOON: 1/6 GRAVITY','RUN AT 2, 5 OR 9 KM/H?'],[T_ANS,T_S,'MOON-GRAVITY TESTS','ABOUT 5 KM/H'],[T_S,T_Q,'SO THEY SKIPPED','AS CHEAP AS EARTH WALKING'],
+ [T_M,T_ANS,'THE MOON: 1/6 GRAVITY','RUN AT 2, 5 OR 9 KM/H?'],[T_ANS,T_S,'MOON-GRAVITY TESTS','ABOUT 5 KM/H'],[T_S,T_Q,'TO GO FASTER: SKIP','NEARLY AS CHEAP AS EARTH WALKING'],
  [T_Q,T_F,'WOULD YOU','SKIP ON THE MOON?'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'WHY DID THEY SKIP','INSTEAD OF WALKING?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,74,860),fit(l2,74,860),74);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+260);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,260);

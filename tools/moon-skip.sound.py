@@ -3,7 +3,7 @@
 # a soft low pulse while the guess is open, a low whoosh on the loop. No beeps, chimes or bright tones: everything below ~1.5 kHz before the master low-pass.
 # usage: python3 moon-skip.sound.py bed.wav
 import numpy as np, wave, sys
-SR = 48000; D = 31.0; N = int(SR * D); t = np.arange(N) / SR
+SR = 48000; D = 32.4; N = int(SR * D); t = np.arange(N) / SR
 rng = np.random.default_rng(417)
 L = np.zeros(N); R = np.zeros(N)
 def env(points):
@@ -24,7 +24,7 @@ def pad(freqs, t0, t1, amp, fc=750):
     s = lp(s, fc, 2); e = np.minimum(1, tt / .6) * np.minimum(1, (tt[-1] - tt) / .6)
     out = np.zeros(N); out[n0:n1] = s * e * amp; return out
 P = pad([73.42, 110.0, 146.83], 0, 3.8, .05) + pad([65.41, 98.0, 130.81, 164.81], 3.4, 10.0, .05) + pad([87.31, 130.81, 174.61], 9.6, 14.5, .05, 700)
-P += pad([61.74, 92.5, 123.47, 185.0], 14.1, 23.1, .05, 650) + pad([73.42, 110.0, 146.83, 196.0], 22.7, D, .05, 700)
+P += pad([61.74, 92.5, 123.47, 185.0], 14.1, 23.6, .05, 650) + pad([73.42, 110.0, 146.83, 196.0], 23.2, D, .05, 700)
 add(P, -.25); add(np.roll(P, 900), .25)
 for m, a in [(1, .4), (2, .14)]:
     add(env([(0, .3), (D, .3)]) * a * np.sin(2 * np.pi * 41.2 * m * t + m), 0)
@@ -35,11 +35,11 @@ def thump(t0, amp, f0=90, f1=45, dur=1.4, pan=0):
 def whoosh(tc, amp, dur=.9, pan=0):
     n = int(dur * SR); w = lp(rng.standard_normal(n), 600); e = np.sin(np.pi * np.linspace(0, 1, n)) ** 2
     add(w * e * amp * 2.5, pan - .3, int((tc - dur / 2) * SR)); add(np.roll(w, 500) * e * amp * 2.5, pan + .3, int((tc - dur / 2) * SR))
-thump(13.0, .6); thump(22.1, .75)
-for tc in (3.6, 14.3, 22.9): whoosh(tc, .32, .9)
+thump(13.0, .6); thump(22.9, .75)
+for tc in (3.6, 14.3, 23.4): whoosh(tc, .32, .9)
 for k in range(5):  # soft low pulse while the guess is open
-    n = int(.35 * SR); tt = np.arange(n) / SR; add(np.sin(2 * np.pi * 55 * tt) * np.exp(-tt / .1) * .35, 0, int((18.6 + k * 0.5) * SR))
-whoosh(30.85, .4); whoosh(0.0, .3, .5)
+    n = int(.35 * SR); tt = np.arange(n) / SR; add(np.sin(2 * np.pi * 55 * tt) * np.exp(-tt / .1) * .35, 0, int((18.8 + k * 0.5) * SR))
+whoosh(32.25, .4); whoosh(0.0, .3, .5)
 mx = np.stack([L, R], 1); mx /= np.abs(mx).max() * 1.12
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype('<i2').tobytes())

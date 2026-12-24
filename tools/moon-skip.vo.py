@@ -7,7 +7,7 @@ L = {
  'l3': "On Earth, past about seven kilometers an hour, you switch to a run.",
  'l4': "On the Moon, gravity is one sixth as strong. Guess: when do you switch?",
  'l5': "In real Moon-gravity flights, people switched at about five.",
- 'l6': "So Apollo astronauts loped and skipped: on the Moon, about as cheap as walking on Earth.",
+ 'l6': "So to go faster, they loped and skipped. In Moon-gravity tests, that's nearly as cheap as walking on Earth.",
  'l7': "Would you skip?",
 }
 only = sys.argv[1:] or list(L)

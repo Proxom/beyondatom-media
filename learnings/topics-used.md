@@ -107,6 +107,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 90 | 23 Ara 17:00 | Snow on 4 Worlds: Which One Is Metal? ❄️ | snow on other planets | planlı (yt-0909-2112) |
 | 91 | 24 Ara 17:00 | January 2027 Sky: 4 Nights to Save 🌕 | january 2027 sky events | planlı (Metricool 480082820) |
 | 92 | 25 Ara 17:00 | Stand on 4 Worlds: How Close Is the Horizon? 🌍 | horizon distance on worlds | planlı (yt-0909-2312) |
+| 93 | 26 Ara 17:00 | Why Did Moonwalkers Skip Instead of Walk? 🌕 | lunar gait (walk-run transition) | planlı (yt-0909-2412) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
@@ -164,3 +165,4 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - moon same face = tidal locking = synchronous rotation = 'why we only see one side of the moon' = earth never rises from the moon's surface (31 Eki moon-same-face yapıldı; Earthrise/Apollo 8 fikri 21 Ara bu yüzden atlandı)
 - january 2027 sky events = '<month> sky: dates to save' (Ocak 2027: Venüs en büyük batı uzanımı 3 Oca, Quadrantid 3-4 Oca, 22 Oca yılın en yakın dolunayı / süper ay, 23 Oca Ay-Jüpiter KULLANILDI; 'supermoon' tek başına konu yapılırsa önce kontrol et; Şubat 2027 listesi ayrı ay sayılır — 6 Şub halkalı güneş tutulması, 19 Şub Mars karşı konumu, 20 Şub yarı gölge ay tutulması)
 - horizon distance on worlds = how far is the horizon = 'same astronaut, 4 worlds' = curvature / how far you can see on a planet (Dünya 4,7 km, Mars 3,4, Ay 2,4, Bennu 29 m KULLANILDI; göz 1,7 m, d = kök(2Rh)). 'event horizon' (kara delik) ayrı konu.
+- lunar gait = walking on the moon = moonwalk gait = moon skip / lope / kangaroo hop = walk-run transition in low gravity = froude number walking = 'why astronauts skip on the moon' (Dünya ~7 km/sa, Ay ölçülen ~5 km/sa (parabolik uçuş, De Witt 2014), teori 0,8 m/sn, ALSJ yürüyüşleri (A11 düz taban, lope, Mitchell/Cernan skip), Pavei 2015 enerji KULLANILDI; Mars'ta yürüme/koşma ve skafandr ağırlığı ayrı konu sayılabilir ama önce kontrol et; zıplama ailesi #25/#33 ve lunar rover 0a ayrı)

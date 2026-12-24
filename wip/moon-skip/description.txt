@@ -1,11 +1,11 @@
 Guess before the end: on the Moon, do you switch to a run at 2, 5 or 9 km/h? 👇
 
 Why did Apollo astronauts skip and lope on the Moon instead of just walking?
-Walking works like an upside-down pendulum: you vault over your straight leg, and gravity pulls your body back down into the next step. Go fast enough, and walking stops working well, so you switch to a run.
+Walking works like an upside-down pendulum: you vault over your straight leg, and gravity pulls your body back down into the next step. Go fast enough, and gravity can't pull you down quickly enough to keep the pendulum going, so you switch to a run.
 On Earth, people switch from walking to running at about 2 m/s, about 7 km/h (4.5 mph).
 The Moon's gravity is about one sixth of Earth's (1.62 m/s²). The simple pendulum theory predicts a switch at only about 0.8 m/s (about 3 km/h). But when people walked in real Moon gravity on parabolic flights, they switched at about 1.4 m/s, about 5 km/h (3 mph). A NASA test in 1966, in simulated Moon gravity, found about 1.5 m/s.
 Apollo astronauts tried several gaits. On Apollo 11, Neil Armstrong and Buzz Aldrin mostly walked flat-footed. Most later moonwalkers loped, pushing off and floating forward on each step. Ed Mitchell (Apollo 14) and Gene Cernan (Apollo 17) liked to skip, always keeping the same foot in front.
-Why bounce? In lab tests that simulate Moon gravity, running and skipping get much cheaper: both cost about as much energy as walking does on Earth (about 2 joules per kilogram per meter). Skipping is never cheaper than running, but on the Moon the difference is tiny, so other things, like grip on the dust, may decide.
+Why bounce? Walking tops out at a slow speed in low gravity, so to go faster you have to bounce. In a lab rig that simulates Moon gravity (people held up by bungee cords), running and skipping got much cheaper, close to the energy cost of walking on Earth (about 2 joules per kilogram per meter). Skipping was never cheaper than running, but the difference was tiny, so other things, like grip on the dust, may decide which one astronauts pick.
 
 About the video: an original animation over a real NASA photo. The astronaut, the gaits, the running track and the dust are illustrations, not to scale. The speeds come from experiments with people without spacesuits.
 
