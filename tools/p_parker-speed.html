@@ -1,0 +1,118 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- parker-speed ("Who Wins?" race): the fastest object ever built, London to New York.
+     London-New York great circle 5,570 km (haversine, R 6,371 km; London 51.5072N 0.1276W, NYC 40.7128N 74.0060W).
+     Parker Solar Probe 430,000 mph = 692,018 km/h = 192.2 km/s (NASA, 24 Dec 2024 pass, 3.8 million miles = 6.1 million km above the surface)
+       -> 5,570 km in 29.0 s.
+     ISS 17,500 mph = 28,164 km/h (NASA) -> 11.9 min; in 29.0 s it covers 227 km.
+     SR-71 absolute speed record 2,193.167 mph = 3,529.56 km/h (USAF museum; FAI) -> 1 h 35 min; in 29.0 s it covers 28 km.
+     Race shown 8x faster. Probe, jet and station icons are drawn hugely enlarged. Sun: NASA SDO (GSFC_20171208_Archive_e001770), public domain.
+     Earth: NASA Blue Marble (NASA GSFC SVS 2915, Reto Stockli), public domain. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=38.6,D=38.8,CXT=495;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const win=(u,a,b,f=.2)=>Math.min(ease((u-a)/f),ease((b-u)/f));
+// ---- timeline
+const T_G=4.85,T_ISS=10.5,T_P=13.0,T_OPT=15.05,T_RACE=18.5,RACE_X=8.05,TP=28.98,ANS=T_RACE+TP/RACE_X,T_KM=25.4,T_S=27.6,T_CLOSE=31.9,T_Q=36.0,T_F=37.3;
+const DIST=5570,V_P=692018,V_I=28163.5,V_S=3529.56;
+// ---- images
+let SUN=null,TEX=null,TW=0,TH=0,GLOBE=null;let need=2;
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const m=g.createRadialGradient(645,600,505*1.04,645,600,505*1.24);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,im.width,im.height);SUN=c;done()};im.src='img/sun-e001770.jpg'}
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);TEX=g.getImageData(0,0,im.width,im.height).data;TW=im.width;TH=im.height;buildGlobe();done()};im.src='img/earth-bluemarble-2048.jpg'}
+const STARS=(()=>{const r=rnd(11),L=[];for(let k=0;k<300;k++)L.push([r()*W,r()*H,0.6+r()*1.8,r()*6.28,0.3+r()*0.7]);return L})();
+function bg(u,drift){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02030a');g.addColorStop(.7,'#060a1c');g.addColorStop(1,'#0a1230');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const [sx,sy,sz,ph,b] of STARS){const xx=((sx-drift)%W+W)%W;x.fillStyle='rgba(220,230,255,'+(b*(0.6+0.4*Math.sin(u*1.7+ph)))+')';x.beginPath();x.arc(xx,sy,sz,0,7);x.fill()}}
+// ---- globe (orthographic, centred on the North Atlantic)
+const LAT0=47*Math.PI/180,LON0=-37*Math.PI/180,GR=870,GCX=516,GCY=1170;
+function buildGlobe(){const s=2*GR+40,c=document.createElement('canvas');c.width=s;c.height=s;const g=c.getContext('2d');const img=g.createImageData(s,s),d=img.data;
+ const sl=Math.sin(LAT0),clt=Math.cos(LAT0);const L=[-0.5,0.55,0.67],Ln=Math.hypot(...L);
+ for(let py=0;py<s;py++)for(let px=0;px<s;px++){const X=(px+0.5-s/2)/GR,Y=(s/2-py-0.5)/GR,r=Math.hypot(X,Y),o=(py*s+px)*4;
+  if(r>1){const h=(r-1)*GR;const a=0.9*Math.exp(-h/7);if(a<0.004)continue;d[o]=110;d[o+1]=170;d[o+2]=255;d[o+3]=255*a;continue}
+  const cc=Math.asin(r),sc=Math.sin(cc),ccs=Math.cos(cc);const lat=r<1e-9?LAT0:Math.asin(ccs*sl+Y*sc*clt/r);const lon=LON0+Math.atan2(X*sc,r*ccs*clt-Y*sc*sl);
+  let uu=(lon/(2*Math.PI)+0.5)%1;if(uu<0)uu+=1;const vv=0.5-lat/Math.PI;const ix=Math.min(TW-1,Math.floor(uu*TW)),iy=Math.min(TH-1,Math.max(0,Math.floor(vv*TH)));const q=(iy*TW+ix)*4;
+  const nz=Math.sqrt(Math.max(0,1-X*X-Y*Y));const lam=cl((X*L[0]+Y*L[1]+nz*L[2])/Ln,0,1);const sh=0.35+0.8*lam;const rim=Math.pow(r,6)*0.5;
+  d[o]=cl(TEX[q]*sh+110*rim,0,255);d[o+1]=cl(TEX[q+1]*sh+170*rim,0,255);d[o+2]=cl(TEX[q+2]*sh+255*rim,0,255);d[o+3]=255}
+ g.putImageData(img,0,0);GLOBE=c}
+function v3(lat,lon){lat*=Math.PI/180;lon*=Math.PI/180;return [Math.cos(lat)*Math.cos(lon),Math.cos(lat)*Math.sin(lon),Math.sin(lat)]}
+const A=v3(51.5072,-0.1276),B=v3(40.7128,-74.006),OM=Math.acos(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]);
+function gc(f){const s0=Math.sin((1-f)*OM)/Math.sin(OM),s1=Math.sin(f*OM)/Math.sin(OM);const p=[A[0]*s0+B[0]*s1,A[1]*s0+B[1]*s1,A[2]*s0+B[2]*s1];return [Math.asin(p[2]),Math.atan2(p[1],p[0])]}
+let GS=1;
+function proj(lat,lon){const Xp=Math.cos(lat)*Math.sin(lon-LON0),Yp=Math.cos(LAT0)*Math.sin(lat)-Math.sin(LAT0)*Math.cos(lat)*Math.cos(lon-LON0);return [GCX+GR*GS*Xp,GCY-GR*GS*Yp]}
+function pathPt(f,off,tp){if(tp)off*=1-ease((f-0.8)/0.2);const [la,lo]=gc(cl(f)),p=proj(la,lo),[la2,lo2]=gc(cl(f)+0.002),q=proj(la2,lo2);const dx=q[0]-p[0],dy=q[1]-p[1],n=Math.hypot(dx,dy)||1;return [p[0]-dy/n*off,p[1]+dx/n*off,Math.atan2(dy,dx)]}
+function raceTau(u){return cl((u-T_RACE)*RACE_X,0,TP)}
+const RACERS=[{n:'PARKER',v:V_P,off:-62,col:'#ffcf4a',t0:T_P},{n:'ISS',v:V_I,off:0,col:'#9fd8ff',t0:T_ISS},{n:'SR-71',v:V_S,off:62,col:'#ff8a8a',t0:T_G+0.3}];
+function globeScene(u){GS=1+0.05*ease((u-T_G)/(T_S-T_G));bg(u,(u-T_G)*6);
+ const s=GLOBE.width*GS;x.drawImage(GLOBE,GCX-s/2,GCY-s/2,s,s);
+ // route
+ x.save();x.setLineDash([16,14]);x.lineWidth=5;x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();for(let i=0;i<=80;i++){const [px,py]=pathPt(i/80,0);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.restore();
+ const [lx,ly]=pathPt(0,0),[nx,ny]=pathPt(1,0);
+ for(const [px,py] of [[lx,ly],[nx,ny]]){x.fillStyle='#fff';x.beginPath();x.arc(px,py,11,0,7);x.fill();x.strokeStyle='#000';x.lineWidth=3;x.stroke()}
+ txt('LONDON',lx-10,ly+130,44,'#fff',1);txt('NEW YORK',Math.max(nx+40,170),ny-34,44,'#fff',1);
+ const tau=raceTau(u);
+ for(const r of RACERS){if(u<r.t0)continue;const al=ease((u-r.t0)/.35);const f=r.v*tau/3600/DIST;
+  // trail
+  if(f>0.002){x.save();x.globalAlpha=al;x.lineCap='round';const tp=r.n=='PARKER';const g0=pathPt(0,r.off,tp),g1=pathPt(f,r.off,tp);const gr=x.createLinearGradient(g0[0],g0[1],g1[0],g1[1]);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,r.col);
+   x.strokeStyle=gr;x.lineWidth=12;x.shadowColor=r.col;x.shadowBlur=24;x.beginPath();for(let i=0;i<=40;i++){const [px,py]=pathPt(f*i/40,r.off,tp);i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.restore()}
+  const [px,py,ang]=pathPt(f,r.off,r.n=='PARKER');const pop=1+0.5*Math.max(0,1-(u-r.t0)/0.4);
+  x.save();x.globalAlpha=al;x.translate(px,py);x.rotate(ang);x.scale(pop,pop);x.shadowColor=r.col;x.shadowBlur=26;x.fillStyle=r.col;
+  x.beginPath();x.moveTo(22,0);x.lineTo(-14,-14);x.lineTo(-7,0);x.lineTo(-14,14);x.closePath();x.fill();x.lineWidth=3;x.strokeStyle='#000';x.shadowBlur=0;x.stroke();x.restore();
+  // name tag chip: Parker above its lane, SR-71 below, ISS to the left
+  {const lab=r.n;x.save();x.font='34px Anton';const tw=x.measureText(lab).width;x.restore();
+   let cx=px-34-tw/2,cy=py+13;
+   cx=cl(cx,80+tw/2,920-tw/2);x.save();x.globalAlpha=al*0.75;x.fillStyle='rgba(0,0,0,.75)';x.beginPath();x.roundRect(cx-tw/2-12,cy-34,tw+24,46,10);x.fill();x.restore();
+   txt(lab,cx,cy,34,r.col,al)}}
+ if(u>=ANS&&u<ANS+0.9){const k=(u-ANS)/0.9;x.save();x.globalAlpha=1-k;x.strokeStyle='#ffcf4a';x.lineWidth=8*(1-k)+2;x.shadowColor='#ffcf4a';x.shadowBlur=30;x.beginPath();x.arc(nx,ny,20+110*ease(k),0,7);x.stroke();x.restore()}
+ // race clock
+ if(u>=T_RACE-0.6){const al=ease((u-T_RACE+0.6)/.3);const ss=tau;const sz=u>=ANS?1+0.12*Math.max(0,1-(u-ANS)/0.4):1;
+  txt('RACE CLOCK',CXT,1250,40,'rgba(255,255,255,.85)',al,'Mont');txt('0:'+String(ss>=TP?29:Math.floor(ss)).padStart(2,'0'),CXT,1360,110*sz,u>=ANS?'#7dffa8':'#fff',al);
+  txt('SHOWN 8X FASTER, ICONS DRAWN BIGGER',CXT,1410,28,'rgba(255,255,255,.75)',al,'Mont')}
+ txt('ICONS DRAWN MUCH BIGGER',CXT,1410,28,'rgba(255,255,255,.7)',win(u,T_G+0.6,T_RACE-0.7),'Mont')}
+// ---- Sun scene with Parker
+const SC=[900,1300],TPER=3.4,TH0=128*Math.PI/180,TH1=218*Math.PI/180,RP=640;
+function probePhase(u){return u<T_S?((u+1.7)/TPER)%1:((u-LOOP+1.7)/TPER+100)%1}
+function probeAt(p){const th=lerp(TH0,TH1,p);return [SC[0]+RP*Math.cos(th),SC[1]-RP*Math.sin(th),th]}
+const WIND=(()=>{const r=rnd(3),L=[];for(let k=0;k<70;k++)L.push([r()*6.28,r(),0.4+r()*0.6]);return L})();
+function sunScene(u){const zoom=u<T_S?1+0.03*u/T_G:1+0.04*ease((u-T_S)/(LOOP-T_S))*(1-ease((u-LOOP+1.2)/1.2));
+ x.save();x.translate(SC[0],SC[1]);x.scale(zoom,zoom);x.translate(-SC[0],-SC[1]);bg(u,u*10);
+ const Rs=560;
+ const g=x.createRadialGradient(SC[0],SC[1],Rs*0.9,SC[0],SC[1],Rs*1.9);g.addColorStop(0,'rgba(255,140,40,.55)');g.addColorStop(.35,'rgba(255,90,20,.18)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // solar wind streaks
+ x.save();x.lineCap='round';for(const [a,ph,b] of WIND){const k=((u*0.35+ph)%1);const r0=Rs*(1.05+k*1.6),r1=r0+70+60*b;x.strokeStyle='rgba(255,190,110,'+(0.22*b*Math.sin(Math.PI*k))+')';x.lineWidth=3;
+  x.beginPath();x.moveTo(SC[0]+r0*Math.cos(a),SC[1]+r0*Math.sin(a));x.lineTo(SC[0]+r1*Math.cos(a),SC[1]+r1*Math.sin(a));x.stroke()}x.restore();
+ const k=Rs/505;x.save();x.translate(SC[0],SC[1]);x.rotate(u*0.004);x.globalCompositeOperation='screen';x.drawImage(SUN,-645*k,-600*k,1280*k,1198*k);x.restore();
+ // Parker
+ const p=probePhase(u),al=Math.min(ease(p/0.08),ease((1-p)/0.08));
+ x.save();x.globalAlpha=al;x.lineCap='round';
+ for(let i=0;i<24;i++){const q0=Math.max(0,p-0.012*(i+1)),q1=Math.max(0,p-0.012*i);const a0=probeAt(q0),a1=probeAt(q1);x.strokeStyle='rgba(255,225,150,'+(0.55*(1-i/24))+')';x.lineWidth=16*(1-i/24)+2;x.beginPath();x.moveTo(a0[0],a0[1]);x.lineTo(a1[0],a1[1]);x.stroke()}
+ const [px,py,th]=probeAt(p);x.translate(px,py);x.rotate(-th+Math.PI);// local +x points toward the Sun
+ x.shadowColor='rgba(255,200,120,.9)';x.shadowBlur=30;
+ x.fillStyle='#3a3f4a';x.fillRect(-70,-18,62,36);x.fillStyle='#c9a227';x.fillRect(-66,-14,54,28);
+ x.fillStyle='#1d2a55';x.fillRect(-58,-62,16,44);x.fillRect(-58,18,16,44);
+ x.fillStyle='#f4f1ea';x.beginPath();x.ellipse(4,0,16,70,0,0,7);x.fill();x.fillStyle='#ffdca0';x.beginPath();x.ellipse(10,0,8,64,0,0,7);x.fill();
+ x.restore();x.restore();
+ txt('PROBE DRAWN MUCH BIGGER',CXT,1410,28,'rgba(255,255,255,.75)',u<T_S?1:win(u,T_S+0.5,T_Q-0.1),'Mont')}
+// ---- cards
+const CARDS=[[-1,T_G,'FASTEST THING EVER BUILT','LONDON TO NEW YORK IN ?'],[T_G,T_ISS,'FASTEST JET EVER: SR-71','3,530 KM/H'],[T_ISS,T_P,'SPACE STATION','28,000 KM/H'],
+ [T_P,T_OPT,'PARKER SOLAR PROBE','?'],[T_OPT,T_RACE,'PARKER SOLAR PROBE',''],[T_RACE,ANS,'LONDON TO NEW YORK','5,570 KM'],[ANS,T_KM,'PARKER: 29 SECONDS',''],[T_KM,T_S,'PARKER: 29 SECONDS','SPACE STATION: ONLY 227 KM'],
+ [T_S,T_CLOSE,'PARKER SOLAR PROBE','692,000 KM/H'],[T_CLOSE,T_Q,'DEC 24, 2024: 6.1 MILLION KM UP','RECORD MATCHED ON LATER PASSES'],[T_Q,T_F,'WOULD YOU RIDE IT?',''],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],
+ [LOOP,D+1,'FASTEST THING EVER BUILT','LONDON TO NEW YORK IN ?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const cont=(a==T_KM||a==T_OPT),nxt=(b==T_KM||b==T_OPT);const al=Math.min(a<=0||a==LOOP||cont?1:ease((t-a)/.2),b>D||nxt?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,84,840),l2?fit(l2,84,840):84);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+310);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,310);
+ const pop=(a==ANS)?1+0.1*Math.max(0,1-(t-ANS)/0.4):1;txt(l1,CXT,436,sz*pop,(a==ANS||a==T_KM)?'#7dffa8':'#fff',al);
+ if(l2)txt(l2,CXT,436+sz*1.1,sz,'#ffd166',al)}
+ // guess options under the Parker card
+ if(t>=T_OPT&&t<T_RACE+0.3){const al=Math.min(ease((t-T_OPT)/.25),ease((T_RACE+0.3-t)/.2));const opts=['30 SEC','5 MIN','30 MIN'];
+  opts.forEach((o,i)=>{const ti=T_OPT+i*0.75;const pu=1+0.12*Math.max(0,1-(t-ti)/0.35)+0.03*Math.sin(t*6+i);if(t>=ti)txt(o,CXT+(i-1)*290,536,66*pu,'#ffd166',al)})}}
+function flash(t){for(const tc of [T_G,T_S]){const d=t-tc;if(d>=0&&d<0.25){x.fillStyle='rgba(255,235,200,'+(0.55*(1-d/0.25))+')';x.fillRect(0,0,W,H)}}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-LOOP:t;
+ if(u<T_G||u>=T_S)sunScene(u);else globeScene(u);cards(t);flash(u)}
+let fontsOk=false;Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{fontsOk=true;done()});
+function done(){if(fontsOk&&SUN&&GLOBE)window.TEXREADY=true}
+</script>
