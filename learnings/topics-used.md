@@ -108,7 +108,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 91 | 24 Ara 17:00 | January 2027 Sky: 4 Nights to Save 🌕 | january 2027 sky events | planlı (Metricool 480082820) |
 | 92 | 25 Ara 17:00 | Stand on 4 Worlds: How Close Is the Horizon? 🌍 | horizon distance on worlds | planlı (yt-0909-2312) |
 | 93 | 26 Ara 17:00 | Why Did Moonwalkers Skip Instead of Walk? 🌕 | lunar gait (walk-run transition) | planlı (yt-0909-2412) |
-| 94 | 27 Ara 17:00 | How Fast Is the Fastest Thing Ever Built? 🚀 | parker solar probe speed | planlı (yt-0909-2512) |
+| 94 | 27 Ara 17:00 | How Fast Is the Fastest Thing Ever Built? 🚀 | parker solar probe speed | planlı (Metricool 485339395) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
