@@ -1,0 +1,139 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- mercury-vs-jupiter: which takes longer to reach, Mercury or Jupiter?
+     NSSDC: closest distance from Earth Mercury 77.3 million km, Jupiter 588.5 million km (ratio 7.6, "almost 8 times").
+     ESA BepiColombo: launch 20 Oct 2018, Mercury orbit insertion 21 Nov 2026 (8.09 yr); 9 flybys (Earth 1, Venus 2, Mercury 6).
+     NASA Juno: launch 5 Aug 2011, Jupiter orbit insertion 4 Jul 2016 (4.91 yr); Earth flyby 9 Oct 2013 (2.18 yr).
+     Paths are simplified (not real trajectories); planets, sizes and distances not to scale. Race clock: 1 year per second.
+     Sun: NASA SDO (GSFC_20171208_Archive_e001770); Jupiter: NASA/JPL/University of Arizona, Cassini (PIA02873); Earth: NASA Blue Marble disk. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=38.8,D=39.0,CXT=495;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const win=(u,a,b,f=.2)=>Math.min(ease((u-a)/f),ease((b-u)/f));
+// ---- timeline (s)
+const T_L2=5.8,T_BEPI=5.9,T_JUNO=7.9,T_OPT=10.0,T_RACE=11.6,YPS=1.0,TJ=4.91,TB=8.09,AJ=T_RACE+TJ/YPS,AB=T_RACE+TB/YPS;
+const T_WHY=23.2,T_FALL0=24.0,T_FALL1=28.1,T_BRAKE=28.1,T_REP=29.7,T_REP0=29.95,T_REP1=33.9,T_END=34.6,T_Q=36.1,T_F=37.6;
+// ---- geometry (not to scale)
+const SC=[540,1030],RM=112,RV=196,RE=280,RJ=420;
+const P={E:{a:90,r:RE,s:28,col:'#5aa9ff',n:'EARTH'},V:{a:210,r:RV,s:23,col:'#e8c98a',n:'VENUS'},M:{a:330,r:RM,s:18,col:'#b9b4ad',n:'MERCURY'},J:{a:300,r:RJ,s:62,col:'#e0b48a',n:'JUPITER'}};
+const rad=d=>d*Math.PI/180;
+function polar(a,r){return [SC[0]+r*Math.cos(rad(a)),SC[1]+r*Math.sin(rad(a))]}
+for(const k in P){const p=P[k];[p.x,p.y]=polar(p.a,p.r)}
+// path knots: [t (yr), angle (deg), radius, flyby planet or '']
+const JUNO=[[0,90,RE,''],[1.09,270,385,''],[2.18,450,RE,'E'],[4.91,660,RJ,'J']];
+const BEPI=(()=>{const K=[[0,90,RE,''],[0.735,270,232,''],[1.47,450,RE,'E'],[2.0,570,RV,'V'],[2.405,750,168,''],[2.81,930,RV,'V'],[2.95,1050,RM,'M']];
+ const fl=[[3.68,2],[4.67,2],[5.88,2],[6.12,1],[6.40,1]];let [t0,a0]=[2.95,1050];
+ for(const [t1,k] of fl){for(let j=1;j<k*2;j++){K.push([t0+(t1-t0)*j/(k*2),a0+180*j,j%2?RM*1.32:RM,''])}K.push([t1,a0+360*k,RM,'M']);t0=t1;a0+=360*k}
+ const n=4;for(let j=1;j<n*2;j++){K.push([t0+(TB-t0)*j/(n*2),a0+180*j,j%2?RM*(1+0.3*(1-j/(n*2))):RM,''])}K.push([TB,a0+360*n,RM,'A']);return K})();
+function along(K,tau){tau=cl(tau,0,K[K.length-1][0]);let i=0;while(i<K.length-2&&tau>K[i+1][0])i++;const [t0,a0,r0]=K[i],[t1,a1,r1]=K[i+1];const k=(tau-t0)/(t1-t0);
+ const a=lerp(a0,a1,k),r=lerp(r0,r1,(1-Math.cos(Math.PI*k))/2);return polar(a,r)}
+const FLY=BEPI.filter(k=>k[3]&&k[3]!='A');// 9 flybys
+// ---- images
+let SUN=null,JUP=null,EAR=null;let need=3;
+function loadDisk(src,cx,cy,r,cb){const im=new Image();im.onload=()=>{const s=Math.ceil(2*r),c=document.createElement('canvas');c.width=s;c.height=s;const g=c.getContext('2d');
+ g.beginPath();g.arc(s/2,s/2,r,0,7);g.clip();g.drawImage(im,cx-r,cy-r,2*r,2*r,0,0,s,s);cb(c)};im.src=src}
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+ const m=g.createRadialGradient(645,600,505*1.02,645,600,505*1.2);m.addColorStop(0,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=m;g.fillRect(0,0,im.width,im.height);SUN=c;done()};im.src='img/sun-e001770.jpg'}
+loadDisk('img/jupiter-pia02873.jpg',516,516,500,c=>{JUP=c;done()});
+loadDisk('img/earth-disk-1200.jpg',600,600,585,c=>{EAR=c;done()});
+const STARS=(()=>{const r=rnd(5),L=[];for(let k=0;k<320;k++)L.push([r()*W,r()*H,0.6+r()*1.7,r()*6.28,0.3+r()*0.7]);return L})();
+function bg(u,drift){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02030a');g.addColorStop(.7,'#060a1c');g.addColorStop(1,'#0a1230');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const [sx,sy,sz,ph,b] of STARS){const xx=((sx-drift)%W+W)%W;x.fillStyle='rgba(220,230,255,'+(b*(0.6+0.4*Math.sin(u*1.7+ph)))+')';x.beginPath();x.arc(xx,sy,sz,0,7);x.fill()}}
+function sphere(px,py,r,col,img,u){x.save();x.shadowColor=col;x.shadowBlur=r*0.9;x.fillStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.restore();
+ if(img){x.drawImage(img,px-r,py-r,2*r,2*r)}else{const g=x.createRadialGradient(px-r*.4,py-r*.4,r*.1,px,py,r);g.addColorStop(0,'#e9e5de');g.addColorStop(.6,col);g.addColorStop(1,'#3a3836');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();
+  x.fillStyle='rgba(60,55,50,.35)';for(const [dx,dy,cr] of [[-.3,.2,.22],[.35,-.1,.16],[.05,.45,.14],[.2,.3,.1]]){x.beginPath();x.arc(px+dx*r,py+dy*r,cr*r,0,7);x.fill()}}
+ // night side shading (Sun at SC)
+ const ang=Math.atan2(py-SC[1],px-SC[0]);const g2=x.createLinearGradient(px-Math.cos(ang)*r,py-Math.sin(ang)*r,px+Math.cos(ang)*r,py+Math.sin(ang)*r);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(.55,'rgba(0,0,0,.15)');g2.addColorStop(1,'rgba(0,0,0,.45)');
+ x.fillStyle=g2;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+function sun(u){const Rs=66;const g=x.createRadialGradient(SC[0],SC[1],Rs*0.8,SC[0],SC[1],Rs*3.2);g.addColorStop(0,'rgba(255,150,50,.6)');g.addColorStop(.35,'rgba(255,100,20,.2)');g.addColorStop(1,'rgba(255,60,0,0)');
+ x.fillStyle=g;x.beginPath();x.arc(SC[0],SC[1],Rs*3.2,0,7);x.fill();const k=Rs/505;x.save();x.translate(SC[0],SC[1]);x.rotate(u*0.02);x.globalCompositeOperation='screen';x.drawImage(SUN,-645*k,-600*k,1280*k,1198*k);x.restore()}
+function orbits(al){x.save();x.globalAlpha=al;x.lineWidth=2.5;for(const k of ['M','V','E','J']){x.strokeStyle='rgba(170,190,255,.32)';x.beginPath();x.arc(SC[0],SC[1],P[k].r,0,7);x.stroke()}x.restore()}
+function trail(K,tau,col,len,al,w){if(tau<=0.001||al<=0.01)return;const t0=Math.max(0,tau-len),N=Math.max(8,Math.ceil((tau-t0)*90));x.save();x.lineCap='round';x.lineJoin='round';
+ let prev=along(K,t0);for(let i=1;i<=N;i++){const q=along(K,t0+(tau-t0)*i/N);const f=i/N;x.globalAlpha=al*(0.08+0.92*f);x.strokeStyle=col;x.lineWidth=w*(0.35+0.65*f);x.beginPath();x.moveTo(prev[0],prev[1]);x.lineTo(q[0],q[1]);x.stroke();prev=q}x.restore()}
+function probe(px,py,col,al,pulse){if(al<=0.01)return;x.save();x.globalAlpha=al;x.shadowColor=col;x.shadowBlur=28;x.fillStyle=col;x.beginPath();x.arc(px,py,11*pulse,0,7);x.fill();x.shadowBlur=0;x.lineWidth=3;x.strokeStyle='#fff';x.stroke();x.restore()}
+function chip(lab,px,py,col,al,size){size=size||34;if(al<=0.01)return;x.save();x.font=size+'px Anton';const tw=x.measureText(lab).width;x.restore();const cx=cl(px,80+tw/2,920-tw/2);
+ x.save();x.globalAlpha=al*0.8;x.fillStyle='rgba(0,0,0,.78)';x.beginPath();x.roundRect(cx-tw/2-12,py-size,tw+24,size*1.35,10);x.fill();x.restore();txt(lab,cx,py,size,col,al)}
+function ring(px,py,u,t0,col){const k=(u-t0)/0.9;if(k<0||k>1)return;x.save();x.globalAlpha=1-k;x.strokeStyle=col;x.lineWidth=8*(1-k)+2;x.shadowColor=col;x.shadowBlur=30;x.beginPath();x.arc(px,py,16+90*ease(k),0,7);x.stroke();x.restore()}
+const CJ='#ffcf4a',CB='#6fe3ff';
+// camera zoom about the Sun
+function zoomAt(u){if(u<T_WHY)return 1+0.03*u/T_WHY;if(u<T_REP)return lerp(1.03,1.6,ease((u-T_WHY)/0.8));return lerp(1.6,1.0,ease((u-T_REP)/0.7))}
+function scene(u){bg(u,u*6);const z=zoomAt(u);x.save();x.translate(SC[0],SC[1]);x.scale(z,z);x.translate(-SC[0],-SC[1]);
+ const why=u>=T_WHY&&u<T_REP+0.4;orbits(1);
+ // hook: dashed question paths
+ if(u<T_RACE+0.3){const al=u<T_RACE?1:1-ease((u-T_RACE)/0.3);x.save();x.globalAlpha=al*0.8;x.setLineDash([14,14]);x.lineDashOffset=-u*40;x.lineWidth=4;
+  x.strokeStyle=CB;x.beginPath();for(let i=0;i<=60;i++){const f=i/60,[px,py]=polar(90+240*f,lerp(RE,RM,f)+40*Math.sin(Math.PI*f));i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  x.strokeStyle=CJ;x.beginPath();for(let i=0;i<=60;i++){const f=i/60,[px,py]=polar(90-150*f,lerp(RE,RJ,f)+30*Math.sin(Math.PI*f));i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.restore()}
+ sun(u);
+ for(const k of ['M','V','E','J']){const p=P[k];const ja=k=='J'?1-win(u,T_WHY,T_REP+0.3,0.4):1;if(ja<0.02)continue;x.save();x.globalAlpha=ja;sphere(p.x,p.y,p.s,p.col,k=='J'?JUP:k=='E'?EAR:null,u);x.restore()}
+ // race / replay
+ const tau=cl((u-T_RACE)*YPS,0,9);const rep=u>=T_REP0?cl((u-T_REP0)/(T_REP1-T_REP0)*TB,0,TB):0;
+ const fadeEnd=u<T_END+1.6?1:1-ease((u-T_END-1.6)/1.2);
+ if(u>=T_RACE&&u<T_WHY){trail(JUNO,Math.min(tau,TJ),CJ,1.6,1,9);trail(BEPI,Math.min(tau,TB),CB,1.0,1,8)}
+ if(u>=T_REP0){x.save();x.globalAlpha=0.35*fadeEnd;x.lineWidth=3;x.strokeStyle=CB;x.beginPath();for(let i=0;i<=900;i++){const q=along(BEPI,rep*i/900);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])}x.stroke();x.restore();
+  trail(BEPI,rep,CB,0.6,fadeEnd,9)}
+ // flyby pulses
+ for(const [ft,fa,fr,fk] of FLY){const [px,py]=polar(fa,fr);if(u>=T_RACE&&u<T_WHY)ring(px,py,u,T_RACE+ft/YPS,CB);if(u>=T_REP0)ring(px,py,u,T_REP0+ft/TB*(T_REP1-T_REP0),CB)}
+ // probes
+ const pb=1+0.18*Math.sin(u*7);
+ if(u<T_WHY){const [jx,jy]=along(JUNO,tau),[bx,by]=along(BEPI,tau);const aJ=ease((u-T_JUNO)/0.3),aB=ease((u-T_BEPI)/0.3);
+  probe(jx-(u<T_RACE?18:0),jy,CJ,1,u<T_RACE?pb:1);probe(bx+(u<T_RACE?18:0),by,CB,1,u<T_RACE?pb:1);
+  if(u<T_RACE){chip('BEPICOLOMBO',P.E.x-160,P.E.y+14,CB,aB*(1-ease((u-T_RACE+0.3)/0.3)));chip('JUNO',P.E.x+110,P.E.y+14,CJ,aJ*(1-ease((u-T_RACE+0.3)/0.3)))}
+  else{chip('JUNO',jx+(jx<540?-70:70),jy-26,CJ,u<AJ?1:1-ease((u-AJ)/0.4),30);chip('BEPI',bx+70,by+40,CB,u<AB?1:1-ease((u-AB)/0.4),30)}
+  ring(P.J.x,P.J.y,u,AJ,CJ);ring(P.M.x,P.M.y,u,AB,CB)}
+ if(u>=T_REP0){const [bx,by]=along(BEPI,rep);probe(bx,by,CB,fadeEnd,1)}
+ // falling-probe demo (Hohmann-like half ellipse: aphelion at Earth orbit, perihelion at Mercury orbit)
+ if(why){const a=(RE+RM)/2,e=(RE-RM)/(RE+RM);const s=cl((u-T_FALL0)/(T_FALL1-T_FALL0));let ph=Math.PI*Math.pow(s,1.7);if(u>T_FALL1)ph=Math.PI+(u-T_FALL1)*3.2;
+  const nu=Math.PI-ph,r=a*(1-e*e)/(1+e*Math.cos(nu)),th=150+ph*180/Math.PI,[px,py]=polar(th,r);const al=Math.min(ease((u-T_WHY-0.5)/0.4),1-ease((u-T_FALL1-0.7)/0.4));
+  // dashed path
+  x.save();x.globalAlpha=al*0.6;x.setLineDash([10,10]);x.lineWidth=3/1.6;x.strokeStyle='#ffb070';x.beginPath();for(let i=0;i<=60;i++){const q=Math.PI*i/60,rr=a*(1-e*e)/(1+e*Math.cos(Math.PI-q)),[qx,qy]=polar(150+q*180/Math.PI,rr);i?x.lineTo(qx,qy):x.moveTo(qx,qy)}x.stroke();x.restore();
+  const v=Math.sqrt(2/r-1/a)/Math.sqrt(2/RE-1/a);// speed relative to start
+  const [qx,qy]=polar(th+1,a*(1-e*e)/(1+e*Math.cos(nu-rad(1))));const ang=Math.atan2(qy-py,qx-px);const L=26+28*v;
+  if(al>0.01){x.save();x.globalAlpha=al;x.translate(px,py);x.rotate(ang);x.strokeStyle='#ff9a4a';x.fillStyle='#ff9a4a';x.lineWidth=6/1.6*1.4;x.shadowColor='#ff9a4a';x.shadowBlur=14;
+   x.beginPath();x.moveTo(14,0);x.lineTo(14+L,0);x.stroke();x.beginPath();x.moveTo(24+L,0);x.lineTo(10+L,-10);x.lineTo(10+L,10);x.closePath();x.fill();x.restore();
+   probe(px,py,CB,al,1/1.25)}
+  // speed meter (screen space drawn later)
+  scene.speed=al>0.01?{v,al}:null}else scene.speed=null;
+ x.restore();
+ // labels in screen space (hook distances)
+ const zl=(p)=>[SC[0]+(p[0]-SC[0])*z,SC[1]+(p[1]-SC[1])*z];
+ {const al=u<0.5?1:win(u,0.4,T_RACE-0.2,0.3);const [mx,my]=zl([P.M.x,P.M.y]),[jx,jy]=zl([P.J.x,P.J.y]);
+  txt('MERCURY',mx+34,my-22,44,'#fff',al,'Anton','left');txt('77 MILLION KM',mx+34,my+24,38,'#ffd166',al,'Anton','left');
+  txt('JUPITER',jx-82,jy-8,44,'#fff',al,'Anton','right');txt('589 MILLION KM',jx-82,jy+38,38,'#ffd166',al,'Anton','right');
+  txt('CLOSEST DISTANCES FROM EARTH',CXT,1392,28,'rgba(255,255,255,.8)',al,'Mont')}
+ // arrival badges
+ {const al=Math.min(ease((u-AJ)/0.3),1-ease((u-T_WHY+0.3)/0.3),1);const [jx,jy]=zl([P.J.x,P.J.y]);if(u<T_WHY)chip('4.9 YEARS',jx-150,jy+14,'#7dffa8',al,40);
+  const al2=Math.min(ease((u-AB)/0.3),1-ease((u-T_WHY+0.3)/0.3));const [mx,my]=zl([P.M.x,P.M.y]);if(u<T_WHY)chip('8.1 YEARS',mx+130,my+12,'#7dffa8',al2,40);
+  const al3=win(u,T_END,T_F+0.3,0.3);if(al3>0.01){const [jx2,jy2]=zl([P.J.x,P.J.y]),[mx2,my2]=zl([P.M.x,P.M.y]);chip('JUPITER: 4.9 YEARS',jx2-190,jy2+12,'#7dffa8',al3,40);chip('MERCURY: 8.1 YEARS',mx2+150,my2+80,'#7dffa8',al3,40)}}
+ // speed meter during the fall
+ if(scene.speed){const {v,al}=scene.speed;const w0=420,x0=CXT-w0/2,y0=1330;x.save();x.globalAlpha=al;x.fillStyle='rgba(0,0,0,.6)';x.beginPath();x.roundRect(x0-10,y0-10,w0+20,44,12);x.fill();
+  const f=cl((v-1)/1.2+0.12);const g=x.createLinearGradient(x0,0,x0+w0,0);g.addColorStop(0,'#ffd166');g.addColorStop(1,'#ff5a3a');x.fillStyle=g;x.beginPath();x.roundRect(x0,y0,w0*f,24,8);x.fill();x.restore();
+  txt('SPEED',CXT,y0-24,34,'#fff',al,'Mont')}
+ // flyby icon row
+ {const al=win(u,T_REP,T_END+0.2,0.3);if(al>0.01){const n=FLY.length,sp=84,x0=CXT-sp*(n-1)/2,y0=1345;
+  FLY.forEach(([ft,fa,fr,fk],i)=>{const lit=u>=T_REP0+ft/TB*(T_REP1-T_REP0);const px=x0+i*sp,c=P[fk].col;const pop=lit?1+0.35*Math.max(0,1-(u-T_REP0-ft/TB*(T_REP1-T_REP0))/0.35):1;
+   x.save();x.globalAlpha=al*(lit?1:0.35);x.fillStyle=lit?c:'rgba(120,130,160,.6)';x.shadowColor=c;x.shadowBlur=lit?18:0;x.beginPath();x.arc(px,y0,22*pop,0,7);x.fill();x.restore();
+   txt(fk,px,y0+56,30,lit?'#fff':'rgba(255,255,255,.5)',al)})}}
+ // not-to-scale note
+ txt('NOT TO SCALE, PATHS SIMPLIFIED',CXT,1432,26,'rgba(255,255,255,.7)',u<0.4?0:win(u,T_RACE-0.6,T_F,0.3),'Mont')}
+// ---- cards
+const CARDS=[[-1,T_L2,'MERCURY: ALMOST 8X CLOSER','WHICH TAKES LONGER TO REACH?'],[T_L2,T_OPT,'SAME START: EARTH','LAUNCH DAY = YEAR 0'],[T_OPT,T_RACE,'WHO GETS THERE FIRST?',''],
+ [T_RACE,AB,'YEARS SINCE LAUNCH','#CLOCK'],[AB,T_WHY,'BEPICOLOMBO: 8.1 YEARS','ARRIVED NOV 21, 2026'],[T_WHY,T_BRAKE,'FALLING TOWARD THE SUN','IT SPEEDS UP'],[T_BRAKE,T_REP,'TO STOP AT MERCURY','IT MUST BRAKE'],
+ [T_REP,T_END,'PLANETS AS BRAKES','9 FLYBYS'],[T_END,T_Q,"CLOSER ISN'T FASTER",''],[T_Q,T_F,'WOULD YOU WAIT 8 YEARS?',''],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],
+ [LOOP,D+1,'MERCURY: ALMOST 8X CLOSER','WHICH TAKES LONGER TO REACH?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||a==LOOP?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const clock=l2=='#CLOCK';const sz=clock?60:Math.min(fit(l1,84,840),l2?fit(l2,72,840):84);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+320);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,320);
+ const pop=(a==AB)?1+0.1*Math.max(0,1-(t-AB)/0.4):1;txt(l1,CXT,clock?410:436,sz*pop,a==AB?'#7dffa8':'#fff',al,clock?'Mont':'Anton');
+ if(clock){const yr=cl((t-T_RACE)*YPS,0,TB);const s=yr>=TB-0.001?'8.1':yr.toFixed(1);const juno=t>=AJ&&t<AJ+0.5?1+0.12*(1-(t-AJ)/0.5):1;txt(s,CXT,540,130*juno,'#fff',al)}
+ else if(l2)txt(l2,CXT,436+sz*1.12,Math.min(sz,fit(l2,72,840)),'#ffd166',al)}
+ if(t>=T_OPT&&t<T_RACE+0.2){const al=Math.min(ease((t-T_OPT)/.25),ease((T_RACE+0.2-t)/.2));[['MERCURY',CB],['JUPITER',CJ]].forEach(([o,c],i)=>{const ti=T_OPT+0.2+i*0.5;
+  const pu=1+0.12*Math.max(0,1-(t-ti)/0.35)+0.03*Math.sin(t*6+i);if(t>=ti)txt(o,CXT+(i?170:-170),546,70*pu,c,al)})}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-LOOP:t;scene(u);cards(t)}
+let fontsOk=false;Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{fontsOk=true;done()});
+function done(){if(fontsOk&&SUN&&JUP&&EAR)window.TEXREADY=true}
+</script>

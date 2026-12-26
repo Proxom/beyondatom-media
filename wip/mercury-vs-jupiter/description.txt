@@ -1,0 +1,30 @@
+Guess before the end: which probe arrives first, the one going to Mercury or the one going to Jupiter? 👇
+
+At their closest, Mercury is about 77 million km from Earth and Jupiter about 589 million km: Jupiter is almost 8 times farther away. So which takes longer to reach?
+NASA's Juno launched on August 5, 2011, and went into orbit around Jupiter on July 4, 2016: almost 5 years (4.9).
+The ESA/JAXA mission BepiColombo launched on October 20, 2018, and went into orbit around Mercury on November 21, 2026: about 8 years (8.1).
+NASA's MESSENGER, the first spacecraft to orbit Mercury, took about 6.6 years (August 2004 to March 2011).
+
+Why so long? A spacecraft heading toward the Sun speeds up as it falls inward, like a car rolling downhill. To be captured by Mercury, it has to arrive slowly enough relative to the planet, so it must shed a lot of speed. Braking with engines alone would take a huge amount of fuel. So the probes use flybys: BepiColombo flew past Earth once, Venus twice and Mercury six times (9 flybys), and also used its electric thrusters. MESSENGER used 6 flybys (Earth once, Venus twice, Mercury three times) and circled the Sun about 15 times before arriving. Going out to Jupiter is uphill instead: Juno used one Earth flyby on the way.
+
+About the numbers: 588.5 / 77.3 = 7.6, "almost 8 times". BepiColombo: 20 Oct 2018 to 21 Nov 2026 = 8.1 years. Juno: 5 Aug 2011 to 4 Jul 2016 = 4.9 years.
+About the video: an original animation over real NASA images. The two probes are shown leaving on the same day for comparison (in reality Juno launched in 2011 and BepiColombo in 2018). The race clock runs at 1 year per second. The paths are simplified drawings, not the real trajectories, and the flyby moments are approximate. Planets, sizes and distances are not to scale.
+
+Sources:
+NASA NSSDC, Mercury Fact Sheet (minimum distance from Earth 77.3 million km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/mercuryfact.html
+NASA NSSDC, Jupiter Fact Sheet (minimum distance from Earth 588.5 million km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html
+ESA, BepiColombo safely in Mercury orbit (Mercury orbit insertion on 21 November 2026, after an eight-year journey): https://www.esa.int/articles/about-us/directorates/operations/bepicolombo-safely-in-mercury-orbit-despite-unexpected-challenge
+ESA, BepiColombo factsheet (launch 20 October 2018; flybys of Earth, Venus twice and Mercury six times): https://www.esa.int/Science_Exploration/Space_Science/BepiColombo/BepiColombo_factsheet
+ESA, Why does it take so long to get to Mercury? (a spacecraft speeds up as it gets closer to the Sun, like a car driving downhill, and must slow down to be captured): https://www.esa.int/articles/about-us/directorates/science/bepicolombo/why-does-it-take-so-long-to-get-to-mercury
+NASA JPL, Juno (launched August 5, 2011; arrived at Jupiter July 4, 2016): https://www.jpl.nasa.gov/missions/juno
+NASA JPL, Juno press kit fast facts (Earth flyby October 9, 2013): https://www.jpl.nasa.gov/news/press_kits/juno/facts
+NASA Science, MESSENGER (six-and-a-half-year road to Mercury; flybys helped slow the spacecraft relative to Mercury): https://science.nasa.gov/mission/messenger
+NASA, MESSENGER Mercury Orbit Insertion press kit (launch 3 August 2004, orbit 18 March 2011 UTC, 15.2 loops around the Sun): https://www.nasa.gov/wp-content/uploads/2015/04/525164main_mercurymoi_pk.pdf
+
+Footage: no video footage. Images: the Sun, NASA Solar Dynamics Observatory, NASA Goddard Space Flight Center (GSFC_20171208_Archive_e001770), https://images.nasa.gov/details/GSFC_20171208_Archive_e001770; Jupiter, NASA/JPL/University of Arizona, Cassini (PIA02873), https://photojournal.jpl.nasa.gov/catalog/PIA02873; Earth, NASA Blue Marble, NASA Goddard Space Flight Center Scientific Visualization Studio (data courtesy of Reto Stöckli, NASA GSFC), https://svs.gsfc.nasa.gov/2915. All public domain. Mercury, Venus, the probes and their paths are drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #mercury #jupiter #shorts
