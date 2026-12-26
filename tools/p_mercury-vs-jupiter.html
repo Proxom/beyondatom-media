@@ -8,7 +8,7 @@
      Paths are simplified (not real trajectories); planets, sizes and distances not to scale. Race clock: 1 year per second.
      Sun: NASA SDO (GSFC_20171208_Archive_e001770); Jupiter: NASA/JPL/University of Arizona, Cassini (PIA02873); Earth: NASA Blue Marble disk. -->
 <script>
-const W=1080,H=1920,FPS=30,LOOP=38.8,D=39.0,CXT=495;
+const W=1080,H=1920,FPS=30,LOOP=39.4,D=39.6,CXT=495;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -17,8 +17,8 @@ function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globa
 function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
 const win=(u,a,b,f=.2)=>Math.min(ease((u-a)/f),ease((b-u)/f));
 // ---- timeline (s)
-const T_L2=5.8,T_BEPI=5.9,T_JUNO=7.9,T_OPT=10.0,T_RACE=11.6,YPS=1.0,TJ=4.91,TB=8.09,AJ=T_RACE+TJ/YPS,AB=T_RACE+TB/YPS;
-const T_WHY=23.2,T_FALL0=24.0,T_FALL1=28.1,T_BRAKE=28.1,T_REP=29.7,T_REP0=29.95,T_REP1=33.9,T_END=34.6,T_Q=36.1,T_F=37.6;
+const T_L2=5.8,T_BEPI=5.9,T_JUNO=7.6,T_OPT=9.3,T_RACE=10.9,YPS=1.0,TJ=4.91,TB=8.09,AJ=T_RACE+TJ/YPS,AB=T_RACE+TB/YPS;
+const T_WHY=22.5,T_FALL0=23.3,T_FALL1=27.4,T_BRAKE=27.4,T_REP=29.0,T_REP0=29.25,T_REP1=34.0,T_END=35.2,T_Q=36.7,T_F=38.2;
 // ---- geometry (not to scale)
 const SC=[540,1030],RM=112,RV=196,RE=280,RJ=420;
 const P={E:{a:90,r:RE,s:28,col:'#5aa9ff',n:'EARTH'},V:{a:210,r:RV,s:23,col:'#e8c98a',n:'VENUS'},M:{a:330,r:RM,s:18,col:'#b9b4ad',n:'MERCURY'},J:{a:300,r:RJ,s:62,col:'#e0b48a',n:'JUPITER'}};
@@ -109,22 +109,23 @@ function scene(u){bg(u,u*6);const z=zoomAt(u);x.save();x.translate(SC[0],SC[1]);
  // arrival badges
  {const al=Math.min(ease((u-AJ)/0.3),1-ease((u-T_WHY+0.3)/0.3),1);const [jx,jy]=zl([P.J.x,P.J.y]);if(u<T_WHY)chip('4.9 YEARS',jx-150,jy+14,'#7dffa8',al,40);
   const al2=Math.min(ease((u-AB)/0.3),1-ease((u-T_WHY+0.3)/0.3));const [mx,my]=zl([P.M.x,P.M.y]);if(u<T_WHY)chip('8.1 YEARS',mx+130,my+12,'#7dffa8',al2,40);
-  const al3=win(u,T_END,T_F+0.3,0.3);if(al3>0.01){const [jx2,jy2]=zl([P.J.x,P.J.y]),[mx2,my2]=zl([P.M.x,P.M.y]);chip('JUPITER: 4.9 YEARS',jx2-190,jy2+12,'#7dffa8',al3,40);chip('MERCURY: 8.1 YEARS',mx2+150,my2+80,'#7dffa8',al3,40)}}
+  const al3=win(u,T_END,T_F+0.3,0.3);if(al3>0.01){const [jx2,jy2]=zl([P.J.x,P.J.y]),[mx2,my2]=zl([P.M.x,P.M.y]);chip('JUPITER: 4.9 YEARS',jx2-190,jy2+12,'#7dffa8',al3,40);chip('MERCURY: 8.1 YEARS',mx2+150,my2+80,'#7dffa8',al3,40);chip('NASA MESSENGER: 6.6 YEARS',mx2+120,my2+140,'#cfe6ff',al3,32)}}
  // speed meter during the fall
  if(scene.speed){const {v,al}=scene.speed;const w0=420,x0=CXT-w0/2,y0=1330;x.save();x.globalAlpha=al;x.fillStyle='rgba(0,0,0,.6)';x.beginPath();x.roundRect(x0-10,y0-10,w0+20,44,12);x.fill();
   const f=cl((v-1)/1.2+0.12);const g=x.createLinearGradient(x0,0,x0+w0,0);g.addColorStop(0,'#ffd166');g.addColorStop(1,'#ff5a3a');x.fillStyle=g;x.beginPath();x.roundRect(x0,y0,w0*f,24,8);x.fill();x.restore();
   txt('SPEED',CXT,y0-24,34,'#fff',al,'Mont')}
  // flyby icon row
- {const al=win(u,T_REP,T_END+0.2,0.3);if(al>0.01){const n=FLY.length,sp=84,x0=CXT-sp*(n-1)/2,y0=1345;
+ {const al=win(u,T_REP,T_END+0.2,0.3);if(al>0.01){const n=FLY.length,sp=84,x0=CXT-sp*(n-1)/2,y0=548;
   FLY.forEach(([ft,fa,fr,fk],i)=>{const lit=u>=T_REP0+ft/TB*(T_REP1-T_REP0);const px=x0+i*sp,c=P[fk].col;const pop=lit?1+0.35*Math.max(0,1-(u-T_REP0-ft/TB*(T_REP1-T_REP0))/0.35):1;
-   x.save();x.globalAlpha=al*(lit?1:0.35);x.fillStyle=lit?c:'rgba(120,130,160,.6)';x.shadowColor=c;x.shadowBlur=lit?18:0;x.beginPath();x.arc(px,y0,22*pop,0,7);x.fill();x.restore();
-   txt(fk,px,y0+56,30,lit?'#fff':'rgba(255,255,255,.5)',al)})}}
+   x.save();x.globalAlpha=al*(lit?1:0.35);x.fillStyle=lit?c:'rgba(120,130,160,.6)';x.shadowColor=c;x.shadowBlur=lit?18:0;x.beginPath();x.arc(px,y0,26*pop,0,7);x.fill();x.restore();
+   txt(fk,px,y0+11,30,lit?'#1a1a1a':'rgba(255,255,255,.6)',al,'Mont')})}}
  // not-to-scale note
- txt('NOT TO SCALE, PATHS SIMPLIFIED',CXT,1432,26,'rgba(255,255,255,.7)',u<0.4?0:win(u,T_RACE-0.6,T_F,0.3),'Mont')}
+ txt('NOT TO SCALE, PATHS SIMPLIFIED',CXT,1432,26,'rgba(255,255,255,.7)',u<0.4?0:win(u,T_RACE-0.6,T_F,0.3)*(1-win(u,T_WHY-0.2,T_REP+0.5,0.3)),'Mont')
+ {const al=win(u,T_FALL1+0.15,T_REP-0.1,0.2);if(al>0.01){const [mx,my]=zl([P.M.x,P.M.y]);chip('NO BRAKES: FLIES RIGHT PAST',CXT,my-150,'#ff9a4a',al,40)}}}
 // ---- cards
 const CARDS=[[-1,T_L2,'MERCURY: ALMOST 8X CLOSER','WHICH TAKES LONGER TO REACH?'],[T_L2,T_OPT,'SAME START: EARTH','LAUNCH DAY = YEAR 0'],[T_OPT,T_RACE,'WHO GETS THERE FIRST?',''],
  [T_RACE,AB,'YEARS SINCE LAUNCH','#CLOCK'],[AB,T_WHY,'BEPICOLOMBO: 8.1 YEARS','ARRIVED NOV 21, 2026'],[T_WHY,T_BRAKE,'FALLING TOWARD THE SUN','IT SPEEDS UP'],[T_BRAKE,T_REP,'TO STOP AT MERCURY','IT MUST BRAKE'],
- [T_REP,T_END,'PLANETS AS BRAKES','9 FLYBYS'],[T_END,T_Q,"CLOSER ISN'T FASTER",''],[T_Q,T_F,'WOULD YOU WAIT 8 YEARS?',''],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],
+ [T_REP,T_END,'PLANETS AS BRAKES: 9 FLYBYS',''],[T_END,T_Q,"CLOSER ISN'T FASTER",''],[T_Q,T_F,'WOULD YOU WAIT 8 YEARS?',''],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],
  [LOOP,D+1,'MERCURY: ALMOST 8X CLOSER','WHICH TAKES LONGER TO REACH?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||a==LOOP?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const clock=l2=='#CLOCK';const sz=clock?60:Math.min(fit(l1,84,840),l2?fit(l2,72,840):84);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+320);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,320);

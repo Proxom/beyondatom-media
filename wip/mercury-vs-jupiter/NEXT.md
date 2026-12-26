@@ -9,3 +9,7 @@ Mix: mix-vo.py vo bed.wav mix.wav 39.0 l1=0.15 l2=5.8 l3=9.95 l4=16.6 l5=19.75 l
 Encode: -af "highshelf=f=3800:g=-4,volume=1.3dB,afade=t=in:d=0.06,afade=t=out:st=38.92:d=0.08,alimiter=limit=0.63:level=0"; libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 39.0 s; -15.1 LUFS, -2.3 dBTP; HF (>4 kHz) -37.6 LUFS = 22.5 dB below; text zones {}; spelling clean (names/URLs only); check-description OK; first/last frame not black (luma 22).
+## Review r1 (fresh subagent): avg 7.0 (hook 7, visual 7, clarity 7, payoff 7). No wrong facts.
+Applied once (v2, 39.6 s): l2+l3 merged ("...NASA's Juno to Jupiter. Who gets there first?"), race starts 10.9 s (was 11.6); "NO BRAKES: FLIES RIGHT PAST" chip on the overshoot; flyby icon row moved into the card area (letters inside the dots); not-to-scale note hidden during zoom; l7 now "...so it used ion engines, and planets as brakes: nine flybys."; payoff adds "NASA MESSENGER: 6.6 YEARS"; description adds the 2024 thruster delay (Dec 2025 -> Nov 2026, JAXA ISAS source).
+Mix v2: l1=0.15 l2=5.8 l4=15.9 l5=19.05 l6=22.6 l7=29.0 l8=35.3 (39.6 s); encode fade st=39.52.
+## Gate v2: 1080x1920, 30 fps, CRF 18, 39.6 s; -15.0 LUFS, -3.8 dBTP; HF -38.2 LUFS = 23.2 dB below; text zones {}; check-description OK.
