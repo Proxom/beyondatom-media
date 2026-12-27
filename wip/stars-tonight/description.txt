@@ -1,0 +1,29 @@
+Guess before the end: on a clear night, 200, 2,000 or 20,000 stars? 👇
+
+How many stars can you see with your own eyes?
+From a truly dark place, with no Moon and no city lights, you can see about 2,000 stars at once.
+Never 20,000: the whole sky, both hemispheres together, has only about 9,000 stars bright enough to see without a telescope. Half of the sky is always below your horizon, and stars near the horizon are dimmed by haze.
+City lights make the sky glow, and the faint stars disappear first. Faint stars far outnumber bright ones, so a brighter sky hides most of them.
+It is getting worse. In more than 50,000 reports from citizen scientists (the Globe at Night project, 2011 to 2022, mostly in Europe and North America), the number of visible stars fell as fast as if the night sky got about 9.6% brighter every year. At that rate, a place where 250 stars are visible would see only about 100 after 18 years: a child born there would see fewer than half as many stars by age 18.
+The Milky Way is already hidden by light pollution from more than one third of humanity, including about 60% of Europeans and nearly 80% of North Americans (2016 world atlas of night sky brightness).
+
+About the numbers: "about 2,000 at once" is for normal eyesight under a dark, moonless sky; estimates range from about 2,000 to 2,500, and fewer for older eyes or in hazy air. The 250 and 100 stars are the example used by the researchers, not a count for a specific city.
+About the video: an original animation drawn in code. The sky, the stars, the Milky Way, the city and the people are illustrations; the star positions are random, but the dimming follows the real rule that each step fainter roughly triples the number of stars. Star counts on screen follow the studies below.
+
+Sources:
+Kyba et al. (2023), Citizen scientists report global rapid reductions in the visibility of stars from 2011 to 2022, Science 379: 265 (9.6% per year; 250 visible stars reduce to 100 over 18 years): https://www.science.org/doi/10.1126/science.abq7781
+NOIRLab, Stars Disappear Before Our Eyes, Citizen Scientists Report (51,351 Globe at Night observations): https://noirlab.edu/public/news/noirlab2302
+GFZ German Research Centre for Geosciences, press release on the same study: https://www.gfz.de/en/press/news/details/die-sichtbarkeit-von-sternen-am-nachthimmel-nimmt-schneller-ab-als-bislang-angenommen
+Falchi et al. (2016), The new world atlas of artificial night sky brightness, Science Advances (Milky Way hidden from more than one third of humanity): https://www.science.org/doi/10.1126/sciadv.1600377
+Scientific American, What's the Faintest Star You Can See in the Sky? (roughly 9,000 stars brighter than magnitude 6; about 2,000 visible at one time): https://www.scientificamerican.com/article/whats-the-faintest-star-you-can-see-in-the-sky1
+The Visibility of Stars as a Function of Night Sky Brightness (2001), American Astronomical Society meeting abstract (about 2,350 visible at once for a limiting magnitude of 6.0): https://ui.adsabs.harvard.edu/abs/2001AAS...19910406U/abstract
+BBC Sky at Night Magazine, How many stars can a person see in the night sky? (Yale Bright Star Catalogue: 9,110 naked-eye stars): https://www.skyatnightmagazine.com/space-science/how-many-stars-see-night-sky
+Globe at Night (count the stars yourself): https://globeatnight.org/
+
+Footage: no footage or photos. Everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #stars #astronomy #shorts

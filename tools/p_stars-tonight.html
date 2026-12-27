@@ -1,0 +1,140 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- stars-tonight ("How Big Is It?" / scale shock): how many stars can you see on a clear night?
+     About 2,000 visible at once from a dark site (Scientific American, "What's the faintest star you can see"; ~2,350 in Upgren 2001 AAS model).
+     Whole sky: about 9,000 naked-eye stars (Yale Bright Star Catalogue, 9,110 entries to ~mag 6.5).
+     Light pollution: night sky 9.6% brighter per year 2011-2022 from 51,351 Globe at Night reports; "a location with 250 visible stars would see that
+     number reduce to 100 visible stars" over 18 years (Kyba et al. 2023, Science 379:265; NOIRLab noirlab2302; GFZ press release).
+     Milky Way hidden from more than one third of humanity (Falchi et al. 2016, Science Advances).
+     The sky, Milky Way, city and people are illustrations drawn in code; star magnitudes follow the real ~3x-per-magnitude rise, star positions are random. -->
+<script>
+const W=1080,H=1920,FPS=30,D=40.6,LOOP=40.4;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+let GA=1;
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al)*GA;x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const fmt=n=>{n=Math.round(n);return n>=1000?Math.floor(n/1000)+','+String(n%1000).padStart(3,'0'):String(n)};
+// ---- timeline (VO: l1 0.15, l2 6.45, l3 9.6, l4 15.55, l5 20.4, l6 27.2, l7 34.35) ----
+const T_ANS=8.0,T_ALL=9.7,T_9K=12.3,T_CITY=15.55,T_CITY2=20.0,T_TREND=20.4,T_KID=27.2,T_250=29.6,T_100=32.9,T_MW=34.35,T_Q=36.9,T_F=39.6;
+const GY=1580, CX=495;
+// stars counted "at once" (scripted from the sources) and the sky glow 0..1
+function count(u){
+ if(u<T_CITY+0.3)return 2000;
+ if(u<T_CITY2)return Math.exp(lerp(Math.log(2000),Math.log(250),ease((u-T_CITY-0.3)/(T_CITY2-T_CITY-0.3))));
+ if(u<T_250)return 250;
+ if(u<T_100)return Math.exp(lerp(Math.log(250),Math.log(100),ease((u-T_250)/(T_100-T_250))));
+ if(u<T_Q+0.4)return 100;
+ if(u<T_F)return Math.exp(lerp(Math.log(100),Math.log(2000),ease((u-T_Q-0.4)/(T_F-T_Q-0.6))));
+ return 2000}
+function glow(u){
+ if(u<T_CITY)return 0;
+ if(u<T_CITY2)return 0.55*ease((u-T_CITY)/(T_CITY2-T_CITY));
+ if(u<T_KID)return lerp(0.55,0.62,ease((u-T_TREND)/(T_KID-T_TREND)));
+ if(u<T_100)return lerp(0.62,0.9,ease((u-T_250)/(T_100-T_250)));
+ if(u<T_Q+0.4)return 0.9;
+ if(u<T_F)return 0.9*(1-ease((u-T_Q-0.4)/(T_F-T_Q-0.6)));
+ return 0}
+const limMag=u=>6+Math.log(count(u)/2000)/Math.log(3.1);
+// ---- star field (random positions, magnitudes with ~3.1x more stars per magnitude) ----
+const STARS=[];(()=>{const r=rnd(7);for(let i=0;i<2300;i++){const U=Math.max(1e-6,r());let m=6.5+Math.log(U)/Math.log(3.1);if(m<-1.2)m=-1.2+r()*0.4;
+ const hue=r();const col=hue<0.15?'170,200,255':hue<0.7?'255,255,255':hue<0.9?'255,240,205':'255,205,160';
+ STARS.push([-500+r()*2100,-200+r()*1900,m,col,r()*6.28,0.6+r()*1.6])}})();
+// Milky Way band (pre-rendered)
+let MW=null;function makeMW(){const c=document.createElement('canvas');c.width=2200;c.height=2200;const g=c.getContext('2d');const r=rnd(21);
+ g.translate(1100,1100);g.rotate(-0.95);
+ for(let k=0;k<70;k++){const px=-1100+r()*2200,py=(r()-0.5)*260*(0.6+0.4*Math.sin(px/300));const rr=60+r()*160;const gr=g.createRadialGradient(px,py,0,px,py,rr);
+  gr.addColorStop(0,'rgba(190,200,235,'+(0.05+0.06*r())+')');gr.addColorStop(1,'rgba(190,200,235,0)');g.fillStyle=gr;g.fillRect(px-rr,py-rr,rr*2,rr*2)}
+ for(let k=0;k<26000;k++){const px=-1100+r()*2200;const s=(r()+r()+r()-1.5)*170;const py=s+40*Math.sin(px/250);g.fillStyle='rgba(225,230,255,'+(0.12+0.4*r())+')';const z=r()<0.9?1:1.8;g.fillRect(px,py,z,z)}
+ // dark dust lane
+ for(let k=0;k<40;k++){const px=-1100+r()*2200,py=(r()-0.5)*60+20*Math.sin(px/180);const rr=40+r()*70;const gr=g.createRadialGradient(px,py,0,px,py,rr);gr.addColorStop(0,'rgba(2,4,10,.35)');gr.addColorStop(1,'rgba(2,4,10,0)');g.fillStyle=gr;g.fillRect(px-rr,py-rr,rr*2,rr*2)}
+ return c}
+function sky(u){const G=glow(u),L=limMag(u);
+ const sg=x.createLinearGradient(0,0,0,GY);
+ sg.addColorStop(0,`rgb(${3+28*G},${6+24*G},${16+30*G})`);sg.addColorStop(0.6,`rgb(${7+70*G},${12+50*G},${32+38*G})`);sg.addColorStop(1,`rgb(${14+170*G},${22+100*G},${48+40*G})`);
+ x.fillStyle=sg;x.fillRect(-200,-200,W+400,GY+260);
+ // sky rotates slowly around the pole (off frame, top left)
+ x.save();x.translate(-380,-520);x.rotate(u*0.0021);x.translate(380,520);
+ if(!MW)MW=makeMW();const mwa=1.0*cl((L-4.9)/1.1);if(mwa>0.01){x.globalAlpha=mwa;x.drawImage(MW,-560,-200);x.globalAlpha=1}
+ for(const [sx,sy,m,col,ph,sp] of STARS){const a=cl((L-m)/0.7);if(a<=0.02)continue;const tw=1+0.12*Math.sin(u*sp*3+ph);
+  const r=(0.95+0.75*Math.pow(Math.max(0,6.2-m),0.95))*tw;x.fillStyle=`rgba(${col},${a})`;x.beginPath();x.arc(sx,sy,r,0,7);x.fill();
+  if(m<2.2){const gr=x.createRadialGradient(sx,sy,0,sx,sy,r*5);gr.addColorStop(0,`rgba(${col},${0.35*a})`);gr.addColorStop(1,`rgba(${col},0)`);x.fillStyle=gr;x.fillRect(sx-r*5,sy-r*5,r*10,r*10)}}
+ x.restore();
+ if(u>0.1&&u<0.95){const k=(u-0.1)/0.85;const x0=820-560*k,y0=380+300*k;const gr=x.createLinearGradient(x0,y0,x0+260,y0-140);gr.addColorStop(0,'rgba(255,255,255,'+(0.9*Math.sin(Math.PI*k))+')');gr.addColorStop(1,'rgba(255,255,255,0)');x.strokeStyle=gr;x.lineWidth=4;x.beginPath();x.moveTo(x0,y0);x.lineTo(x0+260,y0-140);x.stroke()}}
+// ---- city skyline on the horizon (fades in with the glow) ----
+const BLD=[];(()=>{const r=rnd(31);let px=-40;while(px<W+60){const w=40+r()*90,h=40+r()*(px>560?190:110);BLD.push([px,w,h,r()]);px+=w+4+r()*10}})();
+const WIN=[];(()=>{const r=rnd(41);for(const [bx,bw,bh] of BLD){for(let yy=10;yy<bh-8;yy+=16)for(let xx=6;xx<bw-8;xx+=14)if(r()<0.38)WIN.push([bx+xx,GY-bh+yy,r()])}})();
+function city(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ const gg=x.createLinearGradient(0,GY-520,0,GY);gg.addColorStop(0,'rgba(255,150,70,0)');gg.addColorStop(1,'rgba(255,165,85,'+(0.55*al)+')');x.fillStyle=gg;x.fillRect(0,GY-520,W,520);
+ x.fillStyle='#0b0d14';for(const [bx,bw,bh] of BLD){x.fillRect(bx,GY-bh,bw,bh+40)}
+ for(const [wx,wy,k] of WIN){if(k>al*1.05)continue;x.fillStyle=k<0.3?'rgba(255,214,140,.9)':'rgba(255,236,190,.75)';x.fillRect(wx,wy,7,9)}
+ x.restore()}
+// ---- land + people (silhouettes) ----
+function land(u){const G=glow(u);const lg=x.createLinearGradient(0,GY-60,0,H);lg.addColorStop(0,`rgb(${10+26*G},${14+18*G},${24+14*G})`);lg.addColorStop(0.35,`rgb(${6+14*G},${8+10*G},${14+8*G})`);lg.addColorStop(1,'rgb(2,3,6)');x.fillStyle=lg;x.beginPath();x.moveTo(-200,GY+30);
+ for(let px=-200;px<=W+200;px+=20){x.lineTo(px,GY+20-30*Math.exp(-(((px-330)/260)**2))*2.2+8*Math.sin(px/90))}x.lineTo(W+200,H+200);x.lineTo(-200,H+200);x.fill();
+ const r=rnd(77);x.strokeStyle=`rgba(${2+10*G},${3+8*G},${6+6*G},1)`;x.lineWidth=3;for(let k=0;k<260;k++){const px=-100+r()*1300,py=GY+40+r()*330;const h=8+r()*22;x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-0.5)*10,py-h);x.stroke()}
+ // starlight / glow sheen on the ground
+ const sh=x.createRadialGradient(CX,GY+20,10,CX,GY+20,700);sh.addColorStop(0,`rgba(${90+120*G},${100+60*G},${140-30*G},${0.10+0.12*G})`);sh.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sh;x.fillRect(0,GY-100,W,800)}
+function person(px,py,s,lookUp,pointK,G){x.save();x.translate(px,py);x.scale(s,s);x.fillStyle='#03050a';x.strokeStyle='#03050a';x.lineCap='round';x.lineJoin='round';
+ // legs
+ x.lineWidth=30;x.beginPath();x.moveTo(-14,-150);x.lineTo(-22,-4);x.moveTo(14,-150);x.lineTo(24,-4);x.stroke();
+ // body
+ x.beginPath();x.roundRect(-34,-300,68,165,26);x.fill();
+ // back arm
+ x.lineWidth=24;x.beginPath();x.moveTo(-26,-282);x.lineTo(-44,-200);x.lineTo(-40,-130);x.stroke();
+ // pointing arm (rises toward the sky)
+ const a=lerp(0.25,-2.35,pointK);x.save();x.translate(24,-282);x.rotate(a);x.beginPath();x.moveTo(0,0);x.lineTo(0,80);x.lineTo(lerp(18,4,pointK),150);x.stroke();x.restore();
+ // head tilted up
+ x.save();x.translate(0,-338);x.rotate(-0.45*lookUp);x.beginPath();x.ellipse(0,0,34,40,0,0,7);x.fill();x.beginPath();x.moveTo(26,-6);x.lineTo(40,4);x.lineTo(26,14);x.fill();x.restore();
+ // rim light from the city glow
+ if(G>0.05){x.globalAlpha=0.5*G;x.strokeStyle='rgba(255,170,90,.8)';x.lineWidth=4;x.beginPath();x.roundRect(-34,-300,68,165,26);x.stroke()}
+ x.restore()}
+function kid(u,G){if(u<T_KID-0.2||u>T_Q+0.6)return;const al=u<T_KID+0.3?ease((u-T_KID+0.2)/0.5):u>T_Q?1-ease((u-T_Q)/0.6):1;
+ const age=u<T_250?0:u<T_100?18*ease((u-T_250)/(T_100-T_250)):18;const s=lerp(0.5,1.15,Math.sqrt(age/18));
+ x.save();x.globalAlpha=al;person(610,GY+10,s,1,age>9?ease((age-9)/9)*0.9:0,G);x.restore();
+ const ty=GY-10-330*s;txt('AGE '+Math.round(age),700,ty,62,'#ffd166',al,'Anton','left')}
+// ---- counter + overlays ----
+function counter(t,u){
+ // hook: question mark + options
+ if(u<T_ANS){const pulse=1+0.05*Math.sin(u*5);txt('? STARS',CX,810,150*pulse,'#ffd166',1);
+  const opts=['200','2,000','20,000'];for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=cl((u-0.6-k*0.9)/0.3);if(al<=0)continue;
+   x.save();x.globalAlpha=al;x.fillStyle='rgba(12,16,30,.85)';x.beginPath();x.roundRect(bx-125,880,250,104,24);x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;x.stroke();x.restore();
+   txt(opts[k],bx,955,62,'#fff',al)}
+  txt('VISIBLE AT ONCE?',CX,1050,40,'rgba(255,255,255,.92)',cl((u-3.2)/0.4),'Mont');return}
+ if(u>=T_TREND&&u<T_KID){ // trend: year ticker
+  const al=Math.min(ease((u-T_TREND)/0.3),ease((T_KID-u)/0.3));const yr=Math.round(lerp(2011,2022,ease((u-T_TREND-0.6)/4.6)));
+  txt(String(yr),CX,810,150,'#fff',al);txt('SKY BRIGHTNESS: +9.6% A YEAR',CX,870,40,'rgba(255,255,255,.92)',al,'Mont');
+  // brightness bar (x1 in 2011 -> x2.7 in 2022)
+  const k=Math.pow(1.096,yr-2011);const bw=lerp(0,640,(k-1)/(Math.pow(1.096,11)-1));
+  x.save();x.globalAlpha=al;x.fillStyle='rgba(12,16,30,.8)';x.beginPath();x.roundRect(CX-330,920,660,46,23);x.fill();x.fillStyle='#ffab5e';x.beginPath();x.roundRect(CX-320,930,Math.max(26,bw),26,13);x.fill();x.restore();
+  txt('GLOBE AT NIGHT, 2011-2022',CX,1020,30,'rgba(255,255,255,.75)',al,'Mont');return}
+ const c=count(u);let al=1;if(u<T_ANS+0.25)al=ease((u-T_ANS)/0.25);if(u>T_TREND-0.3&&u<T_TREND)al=ease((T_TREND-u)/0.3);if(u>=T_KID&&u<T_KID+0.3)al=ease((u-T_KID)/0.3);
+ if(u>=T_F-0.05){txt('? STARS',CX,810,150,'#ffd166',ease((u-T_F+0.05)/0.3));return}
+ const pop=(u>T_ANS&&u<T_ANS+0.6)?1+0.1*Math.sin((u-T_ANS)*12):1;
+ const col=u<T_CITY?'#7dffa8':u<T_250?'#ffd166':u>T_100-0.2&&u<T_Q?'#ff8a6a':'#ffd166';
+ const s=fmt(c);txt(s,CX,810,fit(s,150,560)*pop,col,al);
+ txt(u<T_CITY?'STARS AT ONCE, DARK SKY':'STARS YOU CAN SEE',CX,870,40,'rgba(255,255,255,.92)',al,'Mont');
+ if(u>=T_9K&&u<T_CITY){const a2=Math.min(ease((u-T_9K)/0.3),ease((T_CITY-u)/0.3));
+  x.save();x.globalAlpha=a2;x.fillStyle='rgba(12,16,30,.85)';x.beginPath();x.roundRect(CX-300,920,600,120,24);x.fill();x.strokeStyle='rgba(125,211,255,.7)';x.lineWidth=3;x.stroke();x.restore();
+  txt('WHOLE SKY: ABOUT 9,000',CX,996,52,'#7dd3ff',a2)}}
+const CARDS=[[-9,T_ANS,'HOW MANY STARS','CAN YOU SEE TONIGHT?'],[T_ANS,T_ALL,'A TRULY DARK SKY','ABOUT 2,000 AT ONCE'],[T_ALL,T_CITY,'NEVER 20,000','HALF THE SKY IS BELOW YOU'],
+ [T_CITY,T_TREND,'ADD CITY LIGHTS','THE FAINT STARS GO FIRST'],[T_TREND,T_KID,'NIGHT SKIES','GET BRIGHTER EVERY YEAR'],[T_KID,T_MW,'BORN UNDER 250 STARS','AT 18: ABOUT 100'],
+ [T_MW,T_Q,'THE MILKY WAY','HIDDEN FROM 1 IN 3 PEOPLE'],[T_Q,T_F,'HOW MANY CAN','YOU COUNT TONIGHT?'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'HOW MANY STARS','CAN YOU SEE TONIGHT?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,80,860),fit(l2,80,860),80);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+270);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.55*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,270);
+ txt(l1,CX,430,sz,'#fff',al);txt(l2,CX,430+sz*1.12,sz,'#ffd166',al)}}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ // slow continuous push-in (resets only at the loop point, where the frame matches)
+ const z=1+0.0028*cl(u,0,LOOP);x.save();x.translate(CX,1200);x.scale(z,z);x.translate(-CX,-1200);
+ sky(u);const G=glow(u);city(u,cl(G/0.55));land(u);
+ person(300,GY-34,1.25,1,1,G);
+ kid(u,G);
+ x.restore();
+ counter(t,u);cards(t);
+ txt('ILLUSTRATION · STAR COUNTS FROM STUDIES',CX,1080,22,'rgba(255,255,255,.55)',1,'Mont')}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>
