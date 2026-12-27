@@ -15,7 +15,7 @@ Kyba et al. (2023), Citizen scientists report global rapid reductions in the vis
 NOIRLab, Stars Disappear Before Our Eyes, Citizen Scientists Report (51,351 Globe at Night observations): https://noirlab.edu/public/news/noirlab2302
 GFZ German Research Centre for Geosciences, press release on the same study: https://www.gfz.de/en/press/news/details/die-sichtbarkeit-von-sternen-am-nachthimmel-nimmt-schneller-ab-als-bislang-angenommen
 Falchi et al. (2016), The new world atlas of artificial night sky brightness, Science Advances (Milky Way hidden from more than one third of humanity): https://www.science.org/doi/10.1126/sciadv.1600377
-Scientific American, What's the Faintest Star You Can See in the Sky? (roughly 9,000 stars brighter than magnitude 6; about 2,000 visible at one time): https://www.scientificamerican.com/article/whats-the-faintest-star-you-can-see-in-the-sky1
+Scientific American, What's the Faintest Star You Can See in the Sky? (about 9,000 naked-eye stars in the whole sky; about 2,000 visible at one time from a dark site): https://www.scientificamerican.com/article/whats-the-faintest-star-you-can-see-in-the-sky1
 The Visibility of Stars as a Function of Night Sky Brightness (2001), American Astronomical Society meeting abstract (about 2,350 visible at once for a limiting magnitude of 6.0): https://ui.adsabs.harvard.edu/abs/2001AAS...19910406U/abstract
 BBC Sky at Night Magazine, How many stars can a person see in the night sky? (Yale Bright Star Catalogue: 9,110 naked-eye stars): https://www.skyatnightmagazine.com/space-science/how-many-stars-see-night-sky
 Globe at Night (count the stars yourself): https://globeatnight.org/

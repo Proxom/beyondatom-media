@@ -9,3 +9,6 @@ Mix: mix-vo.py vo bed.wav mix.wav 40.6 l1=0.15 l2=6.45 l3=9.6 l4=15.55 l5=20.4 l
 Encode: -af "highshelf=f=3800:g=-4,volume=0.9dB,afade=t=in:d=0.06,afade=t=out:st=40.52:d=0.08,alimiter=limit=0.6:level=0"; libx264 -preset slow -crf 18 yuv420p, AAC 192k.
 ## Gate v1
 1080x1920, 30 fps, CRF 18, AAC 192k, 40.6 s; -15.5 LUFS, -4.2 dBTP; HF (>4 kHz) -38.8 LUFS = 23.3 dB below; text zones {} (after moving the AGE label); spelling clean (names/URLs only); check-description OK; first/last frame not black (luma 26).
+## Review r1 (fresh subagent): avg 6.25 (hook 6, visual 6, clarity 7, payoff 6). No wrong facts; 2 misleading: card "HALF THE SKY IS BELOW YOU" as the reason for 9,000; unsourced counter values (city drop, rising end count).
+Applied once (v2): card -> "NEVER 20,000 / ABOUT 9,000 IN THE WHOLE SKY", box -> "HALF IS ALWAYS BELOW YOU"; counter labels "EXAMPLE: CITY-LIT SKY" and "EXAMPLE FROM THE STUDY"; end shows "? STARS / COUNT YOURS TONIGHT" instead of a rising number; all 3 guess chips within 1 s; credit line moved off the hand (y 1428); description: Sci Am source paraphrase corrected.
+## Gate v2: 1080x1920, 30 fps, CRF 18, 40.6 s; -15.5 LUFS, -4.2 dBTP; HF -38.8 LUFS = 23.3 dB below; text zones {}; check-description OK (3603 bytes).

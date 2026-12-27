@@ -100,10 +100,10 @@ function kid(u,G){if(u<T_KID-0.2||u>T_Q+0.6)return;const al=u<T_KID+0.3?ease((u-
 function counter(t,u){
  // hook: question mark + options
  if(u<T_ANS){const pulse=1+0.05*Math.sin(u*5);txt('? STARS',CX,810,150*pulse,'#ffd166',1);
-  const opts=['200','2,000','20,000'];for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=cl((u-0.6-k*0.9)/0.3);if(al<=0)continue;
+  const opts=['200','2,000','20,000'];for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=cl((u-0.2-k*0.3)/0.25);if(al<=0)continue;
    x.save();x.globalAlpha=al;x.fillStyle='rgba(12,16,30,.85)';x.beginPath();x.roundRect(bx-125,880,250,104,24);x.fill();x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;x.stroke();x.restore();
    txt(opts[k],bx,955,62,'#fff',al)}
-  txt('VISIBLE AT ONCE?',CX,1050,40,'rgba(255,255,255,.92)',cl((u-3.2)/0.4),'Mont');return}
+  txt('VISIBLE AT ONCE?',CX,1050,40,'rgba(255,255,255,.92)',cl((u-1.0)/0.4),'Mont');return}
  if(u>=T_TREND&&u<T_KID){ // trend: year ticker
   const al=Math.min(ease((u-T_TREND)/0.3),ease((T_KID-u)/0.3));const yr=Math.round(lerp(2011,2022,ease((u-T_TREND-0.6)/4.6)));
   txt(String(yr),CX,810,150,'#fff',al);txt('SKY BRIGHTNESS: +9.6% A YEAR',CX,870,40,'rgba(255,255,255,.92)',al,'Mont');
@@ -112,15 +112,17 @@ function counter(t,u){
   x.save();x.globalAlpha=al;x.fillStyle='rgba(12,16,30,.8)';x.beginPath();x.roundRect(CX-330,920,660,46,23);x.fill();x.fillStyle='#ffab5e';x.beginPath();x.roundRect(CX-320,930,Math.max(26,bw),26,13);x.fill();x.restore();
   txt('GLOBE AT NIGHT, 2011-2022',CX,1020,30,'rgba(255,255,255,.75)',al,'Mont');return}
  const c=count(u);let al=1;if(u<T_ANS+0.25)al=ease((u-T_ANS)/0.25);if(u>T_TREND-0.3&&u<T_TREND)al=ease((T_TREND-u)/0.3);if(u>=T_KID&&u<T_KID+0.3)al=ease((u-T_KID)/0.3);
- if(u>=T_F-0.05){txt('? STARS',CX,810,150,'#ffd166',ease((u-T_F+0.05)/0.3));return}
+ if(u>=T_Q){const qa=u<T_Q+0.3?ease((u-T_Q)/0.3):1;txt('? STARS',CX,810,150,'#ffd166',qa);if(u<T_F)txt('COUNT YOURS TONIGHT',CX,870,40,'rgba(255,255,255,.92)',qa,'Mont');return}
+ if(u>=T_Q-0.3&&u<T_Q)al=ease((T_Q-u)/0.3);
  const pop=(u>T_ANS&&u<T_ANS+0.6)?1+0.1*Math.sin((u-T_ANS)*12):1;
  const col=u<T_CITY?'#7dffa8':u<T_250?'#ffd166':u>T_100-0.2&&u<T_Q?'#ff8a6a':'#ffd166';
  const s=fmt(c);txt(s,CX,810,fit(s,150,560)*pop,col,al);
- txt(u<T_CITY?'STARS AT ONCE, DARK SKY':'STARS YOU CAN SEE',CX,870,40,'rgba(255,255,255,.92)',al,'Mont');
+ txt(u<T_CITY?'STARS AT ONCE, DARK SKY':u<T_TREND?'EXAMPLE: CITY-LIT SKY':'STARS VISIBLE',CX,870,40,'rgba(255,255,255,.92)',al,'Mont');
+ if(u>=T_KID&&u<T_Q)txt('EXAMPLE FROM THE STUDY',CX,920,30,'rgba(255,255,255,.75)',al,'Mont');
  if(u>=T_9K&&u<T_CITY){const a2=Math.min(ease((u-T_9K)/0.3),ease((T_CITY-u)/0.3));
   x.save();x.globalAlpha=a2;x.fillStyle='rgba(12,16,30,.85)';x.beginPath();x.roundRect(CX-300,920,600,120,24);x.fill();x.strokeStyle='rgba(125,211,255,.7)';x.lineWidth=3;x.stroke();x.restore();
-  txt('WHOLE SKY: ABOUT 9,000',CX,996,52,'#7dd3ff',a2)}}
-const CARDS=[[-9,T_ANS,'HOW MANY STARS','CAN YOU SEE TONIGHT?'],[T_ANS,T_ALL,'A TRULY DARK SKY','ABOUT 2,000 AT ONCE'],[T_ALL,T_CITY,'NEVER 20,000','HALF THE SKY IS BELOW YOU'],
+  txt('HALF IS ALWAYS BELOW YOU',CX,996,fit('HALF IS ALWAYS BELOW YOU',52,540),'#7dd3ff',a2)}}
+const CARDS=[[-9,T_ANS,'HOW MANY STARS','CAN YOU SEE TONIGHT?'],[T_ANS,T_ALL,'A TRULY DARK SKY','ABOUT 2,000 AT ONCE'],[T_ALL,T_CITY,'NEVER 20,000','ABOUT 9,000 IN THE WHOLE SKY'],
  [T_CITY,T_TREND,'ADD CITY LIGHTS','THE FAINT STARS GO FIRST'],[T_TREND,T_KID,'NIGHT SKIES','GET BRIGHTER EVERY YEAR'],[T_KID,T_MW,'BORN UNDER 250 STARS','AT 18: ABOUT 100'],
  [T_MW,T_Q,'THE MILKY WAY','HIDDEN FROM 1 IN 3 PEOPLE'],[T_Q,T_F,'HOW MANY CAN','YOU COUNT TONIGHT?'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'HOW MANY STARS','CAN YOU SEE TONIGHT?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
@@ -135,6 +137,6 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D
  kid(u,G);
  x.restore();
  counter(t,u);cards(t);
- txt('ILLUSTRATION · STAR COUNTS FROM STUDIES',CX,1080,22,'rgba(255,255,255,.55)',1,'Mont')}
+ txt('ILLUSTRATION · STAR COUNTS FROM STUDIES',CX,1428,22,'rgba(255,255,255,.5)',1,'Mont')}
 Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
 </script>
