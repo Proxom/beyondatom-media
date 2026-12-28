@@ -1,4 +1,4 @@
-Guess before the end: 300,000 km, 100,000 km or 32,000 km? 👇
+Friday the 13th, 2029: how close will this asteroid pass? Guess: 300,000 km, 100,000 km or 32,000 km? 👇
 
 On Friday, April 13, 2029, the asteroid 99942 Apophis will fly safely past Earth.
 It is about 340 meters (1,115 feet) across on average, with a long axis of at least 450 m. The Eiffel Tower is 330 m tall.
@@ -7,7 +7,7 @@ NASA says it will be the closest approach to Earth by an asteroid of this size t
 It should be visible without a telescope or binoculars from the Eastern Hemisphere, weather permitting: ESA names parts of Europe, Africa and Asia.
 Will it hit us? No. NASA's 2021 analysis found no risk of Apophis hitting Earth for at least 100 years, and no danger to satellites or astronauts during the 2029 pass.
 
-About the numbers: 384,400 / 32,000 = 12.0, "about 12 times closer". The 32,000 km is measured from Earth's surface; the Moon's distance is center to center. Sources give the closest distance as about 31,000 to 32,000 km.
+About the numbers: the 32,000 km is measured from Earth's surface. Measured the same way, surface to surface, the Moon is about 376,300 km away (384,400 minus Earth's radius of 6,371 km and the Moon's radius of 1,737 km): 376,300 / 32,000 = 11.8, "about 12 times closer". Measured center to center, Apophis will be about 38,400 km from Earth: about 10 times closer than the Moon. Sources give the closest distance as about 31,000 to 32,000 km above the surface.
 About the video: an original animation drawn in code over a real NASA image of Earth. The asteroid is an illustration (its real shape is elongated and probably two-lobed). In the map, distances are to scale, but Earth, the Moon, the satellites and the asteroid are drawn bigger. The path is simplified to a straight line, and the asteroid passes inside the geosynchronous distance but not through the ring of satellites over the equator. The point of light in the night sky is an illustration, and its motion is sped up.
 
 Sources:

@@ -1,0 +1,14 @@
+# apophis-2029 — for 30 Dec 2026 17:00 Europe/London (series "How Big Is It?" / scale shock + timely event, family Q). Run yt-0909-2812
+topic key: apophis 2029 flyby (asteroid close approach) — not in registry (96 rows + 0e; grep asteroid/apophis/flyby = 0; neighbours #89 space boundary altitude used GEO 35,786 km as one stop, different subject; #24 planet at moon distance).
+Title: "How Close Will This Asteroid Pass Earth? ☄️". 40.4 s.
+Facts (NASA Apophis Facts; NASA 2021 analysis; ESA Apophis; JPL CNEOS; NSSDC Moon; toureiffel.paris): Friday 13 Apr 2029; ~32,000 km (20,000 mi) above the surface, closer than geosynchronous satellites (~36,000 km); mean diameter 340 m, long axis >= 450 m; Eiffel 330 m; Moon 384,400 km centre-centre -> surface-surface 376,300 / 32,000 = 11.8 ("about 12x"); naked eye from Eastern Hemisphere (ESA: parts of Europe, Africa, Asia); no impact risk for 100+ years.
+## Build
+Scene tools/p_apophis-2029.html (canvas 2-D: hook globe + illustrated rock; size panel with Eiffel Tower at the same scale; to-scale map with Moon orbit -> log zoom to the GEO ring; night-sky silhouette; safe path; end = hook for the loop). Serve tools/ (python3 -m http.server 8765 --bind 127.0.0.1); BASE=http://127.0.0.1:8765 node tools/render-range.js apophis-2029 0 1212 (4 ranges in parallel, ~1.5 min).
+VO tools/apophis-2029.vo.py -> vo/ (kokoro-onnx am_michael 1.17, l1 1.2); bed tools/apophis-2029.sound.py.
+Mix: mix-vo.py vo bed.wav mix.wav 40.4 l1=0.15 l2=5.8 l3=11.9 l4=19.0 l5=24.5 l6=29.55 l7=35.0 ('thirty-two' ~19.4 = ANS; 'No' ~30.55 = T_NO). Do not pipe mix-vo.py into head (broken pipe kills the ffmpeg step).
+Encode: -af "highshelf=f=3800:g=-4,volume=1.0dB,afade=t=in:d=0.06,afade=t=out:st=40.32:d=0.08,alimiter=limit=0.6:level=0"; libx264 -preset slow -crf 18 yuv420p, AAC 192k.
+## Gate v1
+1080x1920, 30 fps, CRF 18, AAC 192k, 40.4 s; -15.5 LUFS, -4.2 dB peak; HF (highpass 4 kHz) -35.8 LUFS = 20.3 dB below; text zones {} (3 labels moved, 2 size-panel labels separated); spelling clean (names/URLs only); check-description OK.
+## Review r1 (fresh subagent): avg 7.0 (hook 6, visual 7, clarity 8, payoff 7). No wrong facts. Notes: description's 12x maths mixed centre and surface distances; hook generic; green path crossed a satellite icon on the GEO ring (Apophis passes outside the equatorial satellite zone).
+Applied once (v2): l1 "Friday the thirteenth, 2029. An asteroid flies past Earth. How close?"; card 1 "FRIDAY THE 13TH, 2029 / HOW CLOSE WILL IT PASS?" (79 px); description 12x explained surface-to-surface (376,300 / 32,000 = 11.8) plus centre-to-centre ~10x; satellite icons fade out within 6,000-11,000 km of the path line. Not done: nicer streak and figures (time).
+## Gate v2: 1080x1920, 30 fps, CRF 18, 40.4 s; -15.5 LUFS, -4.3 dB peak; HF -35.7 LUFS = 20.2 dB below; text zones {}; first/last luma 31.7/31.7; check-description OK (3575 bytes). media/apophis-2029/.

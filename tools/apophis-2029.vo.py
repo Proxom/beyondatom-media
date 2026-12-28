@@ -2,7 +2,7 @@ import sys, soundfile as sf
 from kokoro_onnx import Kokoro
 k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices-v1.0.bin')
 L = {
- 'l1': "In 2029, a big asteroid will fly past Earth. How close will it come?",
+ 'l1': "Friday the thirteenth, 2029. An asteroid flies past Earth. How close?",
  'l2': "Apophis is about three hundred and forty meters wide. About as wide as the Eiffel Tower is tall.",
  'l3': "The Moon is three hundred and eighty-four thousand kilometers away. Apophis will pass about twelve times closer.",
  'l4': "Just thirty-two thousand kilometers above the surface. That's closer than some of our satellites!",
