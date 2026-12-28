@@ -111,6 +111,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 94 | 27 Ara 17:00 | How Fast Is the Fastest Thing Ever Built? 🚀 | parker solar probe speed | planlı (Metricool 485339395) |
 | 95 | 28 Ara 17:00 | Mercury or Jupiter: Which Takes Longer to Reach? 🚀 | travel time to mercury vs jupiter | planlı (Metricool 486533381) |
 | 96 | 29 Ara 17:00 | How Many Stars Can You See Tonight? ✨ | naked-eye star count / light pollution | planlı (Metricool 487933737) |
+| 97 | 30 Ara 17:00 | How Close Will This Asteroid Pass Earth? ☄️ | apophis 2029 flyby | planlı (Metricool 489606242) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
@@ -173,3 +174,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - travel time to planets = mercury vs jupiter = 'why is mercury hard to reach' = bepicolombo journey = juno cruise = gravity-assist braking (BepiColombo 20 Eki 2018 -> 21 Kas 2026, 8,1 yıl, 9 yakın geçiş E1 V2 M6 + iyon motorları, 2024 itki arızası ile ~1 yıl gecikme; Juno 4,9 yıl; MESSENGER 6,6 yıl; NSSDC en yakın Merkür 77,3 / Jüpiter 588,5 milyon km; ESA 'yokuş aşağı araba' açıklaması KULLANILDI; Hohmann transferi ya da gravity assist / slingshot tek başına konu yapılırsa önce kontrol et; Parker #94 hız, ayrı)
 
 - naked-eye star count = how many stars can you see = light pollution = skyglow = globe at night = disappearing stars = milky way visibility (karanlık gökte bir anda ~2.000, tüm gökte ~9.000 (Yale BSC 9.110), Kyba 2023 Science %9,6/yıl parlaklaşma, 250 yıldız -> 18 yılda ~100, Falchi 2016 Samanyolu insanlığın 1/3'ünden gizli KULLANILDI; 'en parlak yıldızlar' / 'yıldız büyüklük ölçeği' ve uydu takımyıldızları (Starlink) ayrı konu sayılabilir ama önce kontrol et; andromeda #74 ayrı)
+
+- apophis 2029 flyby = asteroid close approach = 'asteroid closer than satellites' = friday the 13th asteroid = near-earth asteroid flyby / planetary defense (Apophis: 13 Nis 2029, yüzeyden ~32.000 km, GEO'dan yakın, ort. 340 m ~ Eyfel, Ay'dan ~12 kat yakın, Doğu Yarımküre'den çıplak gözle, 100+ yıl risk yok KULLANILDI; DART/Dimorphos çarpması ya da Bennu numunesi ayrı konu sayılabilir ama önce kontrol et)
