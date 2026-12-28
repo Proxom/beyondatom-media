@@ -1,0 +1,158 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- apophis-2029 ("How Big Is It?" / scale shock + timely event): asteroid 99942 Apophis, 13 April 2029.
+     NASA: passes about 32,000 km (20,000 mi) above Earth's surface, closer than geosynchronous satellites (~36,000 km altitude; 35,786 km);
+     mean diameter 340 m (long axis at least 450 m); visible without telescope or binoculars in the Eastern Hemisphere (ESA: parts of Europe, Africa, Asia);
+     no impact risk for at least 100 years (NASA 2021). Moon mean distance 384,400 km (NSSDC) -> 384,400/32,000 = 12.0 times closer.
+     Eiffel Tower 330 m (toureiffel.paris). Map: distances to scale; Earth radius 6,371 km; spacecraft, Moon and the asteroid drawn bigger; path simplified (straight line).
+     Texture: NASA Blue Marble (NASA GSFC SVS 2915, Reto Stockli), public domain. -->
+<script>
+const W=1080,H=1920,FPS=30,LOOP=40.2,D=40.4,RE=6371,CX=495;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const win=(u,a,b,f=0.35)=>Math.min(ease((u-a)/f),ease((b-u)/f));
+// timeline (VO: l1 0.15, l2 5.7, l3 11.9, l4 19.0 ['thirty-two' 19.4], l5 24.5, l6 29.55 ['No' ~30.9], l7 35.0)
+const T_SIZE=5.6,T_MOON=11.8,T_ZOOM=15.3,ANS=19.4,T_SKY=24.4,T_SAFE=29.4,T_NO=30.55,T_END=34.9,T_F=39.2;
+// map camera: [t, S px per km, cy of Earth's centre]
+const KEYS=[[T_MOON-0.5,0.000937,1150],[T_ZOOM,0.000937,1150],[18.4,0.0086,1120],[T_SKY,0.0091,1120],[T_SAFE-0.5,0.0076,1120],[T_END+0.5,0.0080,1120]];
+function cam(u){if(u<=KEYS[0][0])return [KEYS[0][1],KEYS[0][2]];for(let k=0;k<KEYS.length-1;k++){const [t0,s0,y0]=KEYS[k],[t1,s1,y1]=KEYS[k+1];if(u>=t0&&u<t1){const p=ease((u-t0)/(t1-t0));return [Math.exp(lerp(Math.log(s0),Math.log(s1),p)),lerp(y0,y1,p)]}}
+ const k=KEYS[KEYS.length-1];return [k[1],k[2]]}
+let TEX=null,TW=0,TH=0;
+{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);TEX=g.getImageData(0,0,im.width,im.height).data;TW=im.width;TH=im.height;chk()};im.src='img/earth-bluemarble-2048.jpg'}
+const STARS=(()=>{const r=rnd(29),L=[];for(let k=0;k<300;k++)L.push([r()*W,r()*H,0.5+r()*1.8,r()*6.28,0.25+r()*0.75]);return L})();
+function bg(u,par){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03050c');g.addColorStop(.7,'#071027');g.addColorStop(1,'#0b1838');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const [sx,sy,sz,ph,b] of STARS){const yy=((sy+par)%H+H)%H;x.fillStyle='rgba(220,230,255,'+(b*(0.6+0.4*Math.sin(u*1.7+ph)))+')';x.beginPath();x.arc(sx,yy,sz,0,7);x.fill()}}
+// orthographic textured globe (from space-globe-height), centre (cx,cy), radius Rp px, longitude lam0
+const PHI0=-18*Math.PI/180;
+function globe(cx,cy,Rp,lam0){if(Rp<1.5){x.fillStyle='#6fa8ff';x.beginPath();x.arc(cx,cy,2,0,7);x.fill();return}
+ const glow=Math.max(6,0.05*Rp),H0=Math.max(2.4,0.012*Rp);
+ const y0=Math.max(0,Math.floor(cy-Rp-glow)),y1=Math.min(H,Math.ceil(cy+Rp+glow));if(y1<=y0)return;
+ const img=x.getImageData(0,y0,W,y1-y0),d=img.data;const sp=Math.sin(PHI0),cp=Math.cos(PHI0);
+ const Lx=-0.5,Ly=0.5,Lz=0.71,Ln=Math.hypot(Lx,Ly,Lz);
+ for(let py=y0;py<y1;py++){const dy=cy-py-0.5;const ny=dy/Rp;const rowOut=Rp+glow;if(Math.abs(dy)>rowOut)continue;const hw=Math.sqrt(Math.max(0,rowOut*rowOut-dy*dy));
+  const xa=Math.max(0,Math.floor(cx-hw)),xb=Math.min(W,Math.ceil(cx+hw));
+  for(let px=xa;px<xb;px++){const dx=px+0.5-cx;const r2=dx*dx+dy*dy;const o=((py-y0)*W+px)*4;
+   if(r2>Rp*Rp){const h=Math.sqrt(r2)-Rp;const a=0.85*Math.exp(-h/H0);if(a<0.004)continue;d[o]=lerp(d[o],110,a);d[o+1]=lerp(d[o+1],170,a);d[o+2]=lerp(d[o+2],255,a);continue}
+   const nx=dx/Rp,nz=Math.sqrt(Math.max(0,1-nx*nx-ny*ny));const lat=Math.asin(cl(nz*sp+ny*cp,-1,1)),lon=lam0+Math.atan2(nx,nz*cp-ny*sp);
+   let uu=(lon/(2*Math.PI)+0.5)%1;if(uu<0)uu+=1;const v=0.5-lat/Math.PI;const fx=uu*TW-0.5,fy=cl(v*TH-0.5,0,TH-1.001);const ix=Math.floor(fx),iy=Math.floor(fy),ax=fx-ix,ay=fy-iy;
+   const i00=(iy*TW+((ix%TW)+TW)%TW)*4,i10=(iy*TW+((ix+1)%TW))*4,i01=((iy+1)*TW+((ix%TW)+TW)%TW)*4,i11=((iy+1)*TW+((ix+1)%TW))*4;
+   const sh=0.30+0.80*Math.max(0,(nx*Lx+ny*Ly+nz*Lz)/Ln);const hz=0.5*Math.exp(-nz/0.10);
+   for(let c=0;c<3;c++){const t=(TEX[i00+c]*(1-ax)+TEX[i10+c]*ax)*(1-ay)+(TEX[i01+c]*(1-ax)+TEX[i11+c]*ax)*ay;d[o+c]=cl(lerp(t*sh,[150,196,255][c],hz),0,255)}}}
+ x.putImageData(img,0,y0)}
+// lumpy asteroid (illustration)
+const ROCK=(()=>{const r=rnd(1234),P=[];for(let k=0;k<22;k++){const a=k/22*Math.PI*2;P.push([a,0.84+r()*0.2+0.08*Math.cos(2*a)])}const C=[];for(let k=0;k<9;k++)C.push([(r()-0.5)*1.1,(r()-0.5)*0.9,0.07+r()*0.13]);return {P,C}})();
+function rock(px,py,r,rot,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.rotate(rot);
+ x.beginPath();ROCK.P.forEach(([a,k],i)=>{const X=Math.cos(a)*r*k*1.12,Y=Math.sin(a)*r*k*0.9;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();
+ const g=x.createRadialGradient(-r*0.45,-r*0.4,r*0.1,0,0,r*1.25);g.addColorStop(0,'#b8ab98');g.addColorStop(0.55,'#6e6455');g.addColorStop(1,'#231f1b');x.fillStyle=g;x.shadowColor='rgba(255,190,120,.35)';x.shadowBlur=r*0.25;x.fill();x.shadowBlur=0;
+ x.save();x.clip();for(const [cx,cy,cr] of ROCK.C){const gg=x.createRadialGradient(cx*r+cr*r*0.3,cy*r+cr*r*0.3,0,cx*r,cy*r,cr*r);gg.addColorStop(0,'rgba(20,16,12,.55)');gg.addColorStop(0.8,'rgba(30,25,20,.25)');gg.addColorStop(1,'rgba(200,190,170,.18)');x.fillStyle=gg;x.beginPath();x.arc(cx*r,cy*r,cr*r,0,7);x.fill()}
+ const sh=x.createLinearGradient(-r,-r,r,r);sh.addColorStop(0.45,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=sh;x.fillRect(-r*1.3,-r*1.3,r*2.6,r*2.6);x.restore();x.restore()}
+function streak(px,py,dx,dy,L,w,al,col){if(al<=0.01)return;const n=Math.hypot(dx,dy);dx/=n;dy/=n;const g=x.createLinearGradient(px-dx*L,py-dy*L,px,py);g.addColorStop(0,'rgba(255,200,140,0)');g.addColorStop(1,col||'rgba(255,210,160,.55)');
+ x.save();x.globalAlpha=al;x.strokeStyle=g;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(px-dx*L,py-dy*L);x.lineTo(px,py);x.stroke();x.restore()}
+// ---------- hook / end view: big globe + big asteroid (illustration) ----------
+function hookView(u,h){bg(u,-h*6);const lam=0.6+h*0.05;globe(CX,1500,380,lam);
+ const px=495+118*h,py=850+30*h;streak(px,py,118,30,520,120,0.8);streak(px,py,118,30,300,50,0.9,'rgba(255,235,200,.7)');rock(px,py,118,h*0.55,1)}
+// ---------- size view ----------
+const MPX=1.35,GY=1390;
+function sizeView(u){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050a1c');g.addColorStop(0.62,'#1a2a55');g.addColorStop(0.72,'#3a3f6a');g.addColorStop(1,'#0b0f1c');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const [sx,sy,sz,ph,b] of STARS){if(sy>1100)continue;x.fillStyle='rgba(220,230,255,'+(0.6*b*(0.6+0.4*Math.sin(u*1.7+ph)))+')';x.beginPath();x.arc(sx,sy,sz*0.8,0,7);x.fill()}
+ x.fillStyle='#0a0d16';x.fillRect(0,GY,W,H-GY);x.fillStyle='rgba(120,140,200,.25)';x.fillRect(0,GY,W,3);
+ // Eiffel Tower silhouette, 330 m, base 125 m
+ const tx=290;const P=(m,n)=>[tx+m*MPX,GY-n*MPX];x.save();x.fillStyle='#141a2c';x.strokeStyle='#8da2d8';x.lineWidth=2.5;x.beginPath();
+ const L=[[-62.5,0],[-44,24],[-30,57],[-21,90],[-14,116],[-8.5,200],[-5,276],[-3,300],[-0.8,318],[0,330]];
+ L.forEach(([a,b],i)=>{const [X,Y]=P(a,b);i?x.lineTo(X,Y):x.moveTo(X,Y)});for(let i=L.length-1;i>=0;i--){const [X,Y]=P(-L[i][0],L[i][1]);x.lineTo(X,Y)}
+ // arch
+ const [ax,ay]=P(40,0);x.lineTo(ax,ay);x.quadraticCurveTo(tx,GY-62*MPX,tx-40*MPX,GY);x.closePath();x.fill();x.stroke();
+ x.fillStyle='#24304d';const pl=(n,w)=>{const [X,Y]=P(-w/2,n);x.fillRect(X,Y-5,w*MPX,10)};pl(57,70);pl(116,38);pl(276,14);x.restore();
+ // asteroid on the ground, mean diameter 340 m
+ const r=170*MPX;rock(650,GY-r*0.92,r,0.25+0.04*Math.sin(u*0.6),1);
+ const al=win(u,T_SIZE+0.5,T_MOON-0.2);// height bracket for the tower
+ bracketV(tx-110,GY,GY-330*MPX,al,'#ffd166');
+ const ya=GY-r*0.92;bracketH(650-r*1.0,650+r*1.0,ya-r*0.95-30,al,'#ffb070');txt('ABOUT 340 M ON AVERAGE',650,ya-r*0.95-62,50,'#ffb070',al);
+ txt('EIFFEL TOWER',tx-20,GY-330*MPX-78,44,'#ffd166',al);txt('330 M TALL',tx-20,GY-330*MPX-28,44,'#ffd166',al)}
+function bracketV(bx,ya,yb,al,col){if(al<=0.01)return;x.save();x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=5;x.lineCap='round';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+ x.beginPath();x.moveTo(bx,ya);x.lineTo(bx,yb);x.moveTo(bx-16,ya);x.lineTo(bx+16,ya);x.moveTo(bx-16,yb);x.lineTo(bx+16,yb);x.stroke();x.restore()}
+function bracketH(xa,xb,y,al,col){if(al<=0.01)return;x.save();x.globalAlpha=al;x.strokeStyle=col;x.lineWidth=5;x.lineCap='round';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=8;
+ x.beginPath();x.moveTo(xa,y);x.lineTo(xb,y);x.moveTo(xa,y-16);x.lineTo(xa,y+16);x.moveTo(xb,y-16);x.lineTo(xb,y+16);x.stroke();x.restore()}
+// ---------- map view (distances to scale) ----------
+const DCA=RE+32000,TH0=-12*Math.PI/180;// closest point: right of Earth, a little below
+const P0=[DCA*Math.cos(TH0),DCA*Math.sin(TH0)],DIR=[Math.sin(TH0),-Math.cos(TH0)];// moving downwards on screen
+function sAt(u){const d=u-ANS;return Math.sign(d)*17180*Math.pow(Math.abs(d),1.5)}
+function astW(s){return [P0[0]+DIR[0]*s,P0[1]+DIR[1]*s]}
+const RGEO=RE+35786,RMOON=384400,MOONA=140*Math.PI/180;
+function satIcon(px,py,sc,al){if(al<=0.01)return;x.save();x.globalAlpha=al;x.translate(px,py);x.scale(sc,sc);x.shadowColor='rgba(255,255,255,.5)';x.shadowBlur=12;
+ x.fillStyle='#d8b45a';x.fillRect(-14,-12,28,24);x.shadowBlur=0;x.fillStyle='#2f5fa8';x.fillRect(-62,-8,40,16);x.fillRect(22,-8,40,16);x.strokeStyle='#9ec2ff';x.lineWidth=1.5;x.strokeRect(-62,-8,40,16);x.strokeRect(22,-8,40,16);x.restore()}
+function mapView(u,fi){const [S,CY]=cam(u);const SX=w=>CX+w*S,SY=w=>CY-w*S;bg(u,Math.log(S)*20);
+ const Rp=RE*S;const lam=0.6+u*0.05;
+ // Moon orbit + Moon
+ const mo=cl((0.0016-S)/0.0006);if(mo>0.01){x.save();x.globalAlpha=mo*0.7;x.strokeStyle='#cfd6e6';x.lineWidth=3;x.setLineDash([14,14]);x.beginPath();x.arc(CX,CY,RMOON*S,0,7);x.stroke();x.restore();
+  const mx=SX(RMOON*Math.cos(MOONA)),my=SY(RMOON*Math.sin(MOONA));x.save();x.globalAlpha=mo;const mg=x.createRadialGradient(mx-3,my-3,1,mx,my,9);mg.addColorStop(0,'#f2f2f2');mg.addColorStop(1,'#8a8a8a');x.fillStyle=mg;x.beginPath();x.arc(mx,my,9,0,7);x.fill();x.restore();
+  txt('MOON',mx,my-26,44,'#e6ebf5',mo*win(u,T_MOON-1,T_ZOOM+0.2));
+  const la=win(u,T_MOON+0.6,T_ZOOM+0.6);x.save();x.globalAlpha=la;x.strokeStyle='#ffd166';x.lineWidth=4;x.setLineDash([10,10]);x.beginPath();x.moveTo(CX,CY);x.lineTo(mx,my);x.stroke();x.restore();
+  txt('384,000 KM',lerp(CX,mx,0.5)+30,lerp(CY,my,0.5)-10,50,'#ffd166',la,'Anton','left')}
+ // Earth (to scale; at least a few px with glow)
+ if(Rp<8){const gg=x.createRadialGradient(CX,CY,0,CX,CY,26);gg.addColorStop(0,'rgba(140,190,255,.9)');gg.addColorStop(1,'rgba(80,140,255,0)');x.fillStyle=gg;x.beginPath();x.arc(CX,CY,26,0,7);x.fill();x.fillStyle='#4f86d9';x.beginPath();x.arc(CX,CY,Math.max(Rp,5),0,7);x.fill()}
+ else globe(CX,CY,Rp,lam);
+ if(mo>0.01)txt('EARTH',CX-40,CY+60,44,'#cfe0ff',mo,'Anton','right');
+ // geosynchronous ring + satellites
+ const ga=cl((S-0.003)/0.003);if(ga>0.01){x.save();x.globalAlpha=ga*0.85;x.strokeStyle='#9ec2ff';x.lineWidth=4;x.setLineDash([22,16]);x.beginPath();x.arc(CX,CY,RGEO*S,0,7);x.stroke();x.restore();
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2+0.3+u*0.05;satIcon(CX+Math.cos(a)*RGEO*S,CY-Math.sin(a)*RGEO*S,0.42,ga)}
+  const la=u<T_SKY?win(u,ANS+2.3,T_SKY):win(u,T_SAFE+0.3,T_NO+0.2);txt('SATELLITES: 36,000 KM UP',CX,CY-RGEO*S-34,46,'#9ec2ff',la)}
+ // asteroid path + body
+ const s=sAt(u),[wx,wy]=astW(s),px=SX(wx),py=SY(wy);
+ const pa=u>=T_SAFE?ease((u-T_SAFE-0.2)/0.6):0;if(pa>0.01){const [a0,b0]=astW(-600000),[a1,b1]=astW(600000);x.save();x.globalAlpha=pa*0.8;x.strokeStyle='#7dffa8';x.lineWidth=4;x.setLineDash([16,14]);x.beginPath();x.moveTo(SX(a0),SY(b0));x.lineTo(SX(a1),SY(b1));x.stroke();x.restore()}
+ const tl=Math.min(220,Math.max(60,90000*S));streak(px,py,DIR[0],-DIR[1],tl,12,0.85);rock(px,py,18,u*1.3,1);
+ const na=u<T_ZOOM+0.5?win(u,T_MOON+0.3,T_ZOOM+0.5):0;txt('APOPHIS',px-28,py+12,40,'#ffb070',na,'Anton','right');
+ // closest-approach bracket
+ const ba=u<T_SKY?win(u,ANS-0.1,T_SKY):0;if(ba>0.01){const [cxw,cyw]=P0;const sxa=SX(RE*Math.cos(TH0)),sya=SY(RE*Math.sin(TH0)),sxb=SX(cxw),syb=SY(cyw);
+  x.save();x.globalAlpha=ba;x.strokeStyle='#ffd166';x.lineWidth=5;x.setLineDash([12,10]);x.beginPath();x.moveTo(sxa,sya);x.lineTo(sxb,syb);x.stroke();x.restore();
+  txt('32,000 KM',lerp(sxa,sxb,0.5),lerp(sya,syb,0.5)-26,60,'#ffd166',ba)}}
+// ---------- sky view ----------
+function person(px,py,s,pointK){x.save();x.translate(px,py);x.scale(s,s);x.fillStyle='#03050a';x.strokeStyle='#03050a';x.lineCap='round';x.lineJoin='round';
+ x.lineWidth=30;x.beginPath();x.moveTo(-14,-150);x.lineTo(-22,-4);x.moveTo(14,-150);x.lineTo(24,-4);x.stroke();x.beginPath();x.roundRect(-34,-300,68,165,26);x.fill();
+ x.lineWidth=24;x.beginPath();x.moveTo(-26,-282);x.lineTo(-44,-200);x.lineTo(-40,-130);x.stroke();
+ const a=lerp(0.25,-2.25,pointK);x.save();x.translate(24,-282);x.rotate(a);x.beginPath();x.moveTo(0,0);x.lineTo(0,80);x.lineTo(lerp(18,4,pointK),150);x.stroke();x.restore();
+ x.save();x.translate(0,-338);x.rotate(-0.4);x.beginPath();x.ellipse(0,0,34,40,0,0,7);x.fill();x.beginPath();x.moveTo(26,-6);x.lineTo(40,4);x.lineTo(26,14);x.fill();x.restore();x.restore()}
+function skyView(u){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#02040c');g.addColorStop(0.6,'#0a1534');g.addColorStop(0.78,'#1b2650');g.addColorStop(1,'#05070e');x.fillStyle=g;x.fillRect(0,0,W,H);
+ for(const [sx,sy,sz,ph,b] of STARS){if(sy>1350)continue;x.fillStyle='rgba(225,232,255,'+(b*(0.6+0.4*Math.sin(u*2.1+ph)))+')';x.beginPath();x.arc(sx,sy,sz,0,7);x.fill()}
+ const GYS=1440;x.fillStyle='#04060b';x.beginPath();x.moveTo(-50,GYS+40);for(let px=-50;px<=W+50;px+=20)x.lineTo(px,GYS+10-70*Math.exp(-(((px-330)/280)**2))+8*Math.sin(px/80));x.lineTo(W+50,H);x.lineTo(-50,H);x.fill();
+ const k=ease((u-T_SKY)/(T_SAFE-T_SKY));const ax=lerp(160,900,k),ay=lerp(980,700,k)-60*Math.sin(Math.PI*k);
+ // the moving point of light + faint trail
+ for(let j=1;j<14;j++){const kk=ease((u-T_SKY-j*0.05)/(T_SAFE-T_SKY));const bx=lerp(160,900,kk),by=lerp(980,700,kk)-60*Math.sin(Math.PI*kk);x.fillStyle='rgba(255,230,190,'+(0.35*(1-j/14))+')';x.beginPath();x.arc(bx,by,6*(1-j/16),0,7);x.fill()}
+ const gl=x.createRadialGradient(ax,ay,0,ax,ay,40);gl.addColorStop(0,'rgba(255,245,225,1)');gl.addColorStop(0.15,'rgba(255,230,190,.8)');gl.addColorStop(1,'rgba(255,200,140,0)');x.fillStyle=gl;x.beginPath();x.arc(ax,ay,40,0,7);x.fill();
+ const la=win(u,T_SKY+0.6,T_SAFE-1.6);txt('APOPHIS',ax,ay+70,44,'#ffb070',la);
+ person(330,GYS-48,1.05,ease((u-T_SKY-0.3)/0.9));person(560,GYS-30,0.62,0)}
+// ---------- chips + cards ----------
+function chips(u){const on=(u>=-0.3&&u<T_SIZE+0.1)||(u>=ANS-0.2&&u<ANS+2.2);if(!on)return;
+ const a=u<T_SIZE+0.1?ease((T_SIZE+0.1-u)/.3):win(u,ANS-0.2,ANS+2.2,.25);const L=[['300,000 KM?',225],['100,000 KM?',495],['32,000 KM?',765]];
+ for(let k=0;k<3;k++){const [s,cx]=L[k];const ans=u>=ANS;const ok=ans&&k==2,out=ans&&k<2;
+  const pz=!ans?1+0.045*Math.sin(u*6+k*1.6):(ok?1+0.06*Math.max(0,1-(u-ANS)/0.5):1);const cy=660;x.save();x.translate(cx,cy);x.scale(pz,pz);x.translate(-cx,-cy);
+  x.save();x.globalAlpha=a*(out?0.45:1);x.fillStyle=ok?'#1f9d55':'rgba(20,24,32,.86)';x.beginPath();x.roundRect(cx-126,cy-44,252,88,22);x.fill();x.strokeStyle=ok?'#8dffb8':out?'#ff6b5a':'#ffd166';x.lineWidth=5;x.stroke();
+  if(out){x.strokeStyle='#ff6b5a';x.lineWidth=7;x.beginPath();x.moveTo(cx-100,cy);x.lineTo(cx+100,cy);x.stroke()}x.restore();txt(ok?'32,000 KM':s,cx,cy+17,fit(s,48,220),'#fff',a*(out?0.55:1));x.restore()}}
+const CARDS=[[-1,T_SIZE,'2029: A BIG ASTEROID FLYBY','HOW CLOSE WILL IT PASS?'],[T_SIZE,T_MOON,'APOPHIS: ABOUT 340 M WIDE','EIFFEL TOWER: 330 M TALL'],
+ [T_MOON,T_ZOOM,'THE MOON: 384,000 KM AWAY','APOPHIS: ?'],[T_ZOOM,ANS,'APOPHIS WILL PASS','ABOUT 12 TIMES CLOSER'],[ANS,T_SKY,'32,000 KM ABOVE THE SURFACE','CLOSER THAN SOME SATELLITES'],
+ [T_SKY,T_SAFE,'BRIGHT ENOUGH TO SEE','WITH YOUR OWN EYES'],[T_SAFE,T_NO,'WILL IT HIT EARTH?',''],[T_NO,T_END,'WILL IT HIT EARTH? NO','NASA: NO RISK FOR 100+ YEARS'],
+ [T_END,T_F,'FRIDAY, APRIL 13, 2029','SAVE THE DATE'],[T_F,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'2029: A BIG ASTEROID FLYBY','HOW CLOSE WILL IT PASS?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const cont=(a==ANS||a==T_NO);const al=Math.min(a<=0||b>D||cont?1:ease((t-a)/.2),b>D||b==ANS||b==T_NO?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,84,820),l2?fit(l2,84,760):84);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+300);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.6*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,300);
+ txt(l1,495,436,sz,'#fff',al);if(l2){const green=a==ANS||a==T_NO;const pop=green?1+0.08*Math.max(0,1-(t-a)/0.4):1;txt(l2,495,436+sz*1.1,sz*pop,green?'#7dffa8':'#ffd166',al)}}}
+function note(s,u,a,b){txt(s,495,1412,fit(s,30,820,'Mont'),'rgba(255,255,255,.8)',win(u,a,b),'Mont')}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;const fi=Math.round(Math.max(0,u)*FPS);
+ if(u<T_SIZE){hookView(u,u)}else if(u<T_MOON){sizeView(u)}else if(u<T_SKY){mapView(u,fi)}else if(u<T_SAFE){skyView(u)}else if(u<T_END){mapView(u,fi)}else{hookView(u,u-LOOP)}
+ // crossfades at cuts (dip through a soft flash of the next view)
+ for(const tc of [T_SIZE,T_MOON,T_SKY,T_SAFE,T_END]){const d=Math.abs(u-tc);if(d<0.18){x.fillStyle='rgba(3,5,12,'+(0.55*(1-d/0.18))+')';x.fillRect(0,0,W,H)}}
+ chips(u);cards(t);
+ if(u<T_SIZE-0.2)note('ILLUSTRATION: SIZES NOT TO SCALE',u,-1,T_SIZE-0.1);
+ if(u>=T_SIZE&&u<T_MOON)note('DRAWN TO THE SAME SCALE',u,T_SIZE+0.4,T_MOON-0.1);
+ if(u>=T_MOON&&u<T_ZOOM+1.5)note('DISTANCES TO SCALE: EARTH, MOON, ASTEROID DRAWN BIGGER',u,T_MOON+0.4,T_ZOOM+1.4);
+ if(u>=17&&u<T_SKY)note('SATELLITES AND ASTEROID DRAWN MUCH BIGGER',u,17.1,T_SKY-0.1);
+ if(u>=T_SKY&&u<T_SAFE)note('FROM PARTS OF EUROPE, AFRICA AND ASIA',u,T_SKY+0.5,T_SAFE-0.1);
+ if(u>=T_SAFE&&u<T_END)note('PATH SIMPLIFIED',u,T_SAFE+0.5,T_END-0.1);
+ if(u>=T_END&&u<T_F)note('ILLUSTRATION: SIZES NOT TO SCALE',u,T_END+0.4,T_F-0.1)}
+let fontsOk=false;Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{fontsOk=true;chk()});
+function chk(){if(fontsOk&&TEX)window.TEXREADY=true}
+</script>

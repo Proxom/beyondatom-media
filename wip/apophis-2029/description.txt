@@ -1,0 +1,27 @@
+Guess before the end: 300,000 km, 100,000 km or 32,000 km? 👇
+
+On Friday, April 13, 2029, the asteroid 99942 Apophis will fly safely past Earth.
+It is about 340 meters (1,115 feet) across on average, with a long axis of at least 450 m. The Eiffel Tower is 330 m tall.
+The Moon is about 384,400 km from Earth on average. Apophis will pass about 32,000 km (20,000 miles) above Earth's surface: about 12 times closer than the Moon, and closer than satellites in geosynchronous orbit, about 36,000 km up.
+NASA says it will be the closest approach to Earth by an asteroid of this size that scientists have known about in advance.
+It should be visible without a telescope or binoculars from the Eastern Hemisphere, weather permitting: ESA names parts of Europe, Africa and Asia.
+Will it hit us? No. NASA's 2021 analysis found no risk of Apophis hitting Earth for at least 100 years, and no danger to satellites or astronauts during the 2029 pass.
+
+About the numbers: 384,400 / 32,000 = 12.0, "about 12 times closer". The 32,000 km is measured from Earth's surface; the Moon's distance is center to center. Sources give the closest distance as about 31,000 to 32,000 km.
+About the video: an original animation drawn in code over a real NASA image of Earth. The asteroid is an illustration (its real shape is elongated and probably two-lobed). In the map, distances are to scale, but Earth, the Moon, the satellites and the asteroid are drawn bigger. The path is simplified to a straight line, and the asteroid passes inside the geosynchronous distance but not through the ring of satellites over the equator. The point of light in the night sky is an illustration, and its motion is sped up.
+
+Sources:
+NASA Science, Apophis Facts (April 13, 2029; about 20,000 miles or 32,000 km from the surface, closer than many geosynchronous satellites at about 36,000 km; mean diameter 340 m, long axis at least 450 m; visible in the Eastern Hemisphere without a telescope or binoculars; no danger to Earth, satellites or astronauts): https://science.nasa.gov/solar-system/asteroids/apophis-facts
+NASA, NASA Analysis: Earth Is Safe From Asteroid Apophis for 100-Plus Years (2021): https://www.nasa.gov/missions/planetary-defense/nasa-analysis-earth-is-safe-from-asteroid-apophis-for-100-plus-years
+ESA, Apophis (less than 32,000 km from Earth's surface; visible to the naked eye from parts of Europe, Africa and Asia): https://www.esa.int/Space_Safety/Planetary_Defence/Apophis
+NASA JPL CNEOS, 99942 Apophis (Friday, April 13, 2029; passes inside the geosynchronous distance but outside the equatorial satellite zone): https://cneos.jpl.nasa.gov/doc/apophis
+NASA NSSDC, Moon Fact Sheet (mean Earth-Moon distance 384,400 km): https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html
+Eiffel Tower official site (height 330 m): https://www.toureiffel.paris/en/the-monument/key-figures
+
+Footage: no video footage. Image: Earth, NASA Blue Marble, NASA Goddard Space Flight Center Scientific Visualization Studio (data courtesy of Reto Stöckli, NASA GSFC), https://svs.gsfc.nasa.gov/2915, public domain. Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #asteroid #nasa #shorts
