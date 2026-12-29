@@ -1,0 +1,32 @@
+Which 2027 date turns day into night for over six minutes? Guess before the end 👇
+
+4 sky dates to save in 2027:
+
+Feb 6: a "ring of fire" annular solar eclipse. The Moon is a bit too far away to cover the whole Sun, so a bright ring stays around it. The ring is seen along a path across Chile, Argentina and the Atlantic; much of South America and Africa sees a partial eclipse.
+Feb 19: Mars at opposition. It sits opposite the Sun, so it rises at sunset and is up all night, at its brightest of the year (magnitude -1.2). Jupiter reached opposition 9 days earlier and shines nearby, about 10 degrees away, both in Leo.
+May 6: the Eta Aquariid meteor shower peaks the morning of a new Moon, so moonlight won't wash it out. About 50 meteors an hour under ideal dark skies, best seen before dawn from the Southern Hemisphere and the tropics; fewer from the north.
+Aug 2: a total solar eclipse. The Moon's shadow crosses southern Spain, North Africa, Egypt, Saudi Arabia, Yemen and Somalia. Near Luxor, Egypt, totality lasts up to 6 minutes 23 seconds, the longest total eclipse seen from land until 2114.
+
+Safety: never look at the Sun, even partly eclipsed, without certified eclipse glasses or a proper solar filter. Only during the few minutes of totality is it safe to look with the naked eye.
+
+About the video: an original animation drawn in code with real NASA images. The sky, landscape, people, meteors, the corona and the planet positions are illustrations. Mars and Jupiter are drawn much bigger than they look in the sky. The totality timer is sped up.
+
+Sources:
+NASA Eclipse Web Site (Fred Espenak), Solar Eclipses 2021-2030 (Feb 6, 2027 annular, path Chile, Argentina, Atlantic; Aug 2, 2027 total, 6 min 23 s, path Morocco, Spain, Algeria, Libya, Egypt, Saudi Arabia, Yemen, Somalia): https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html
+NASA Eclipse Web Site, Eclipses During 2027 (Aug 2: central duration 6m23s, greatest eclipse 25.5N 33.2E): https://eclipse.gsfc.nasa.gov/OH/OH2027.html
+NASA Science, Types of Solar Eclipses (annular eclipse: the Moon is too far from Earth to block the Sun completely): https://science.nasa.gov/eclipses/types/
+timeanddate, Best Place to See the August 2027 Total Solar Eclipse: Egypt (greatest eclipse about 50 km east of Luxor): https://www.timeanddate.com/news/astronomy/2027-total-eclipse-egypt
+NRIAG Helwan Observatory, Egypt, The Eclipse of the Century (longest total solar eclipse visible from land until 2114): https://www.nriag.sci.eg/luxoreclipse
+EarthSky, Total solar eclipse August 2, 2027 (next longer eclipse June 3, 2114): https://earthsky.org/astronomy-essentials/total-solar-eclipse-august-2-2027
+Night Sky Today, Best Sky Events of 2027 (Jupiter opposition Feb 10, magnitude -2.6; Mars opposition Feb 19, magnitude -1.2, 10 degrees from Jupiter): https://nightskytoday.com/blog/best-sky-events-2027
+International Meteor Organization, 2027 Meteor Shower Calendar (Eta Aquariids peak May 5-6, ZHR 50, Moon 2% lit; strong from the southern tropics): https://www.imo.net/calendar
+The Planetary Society, Calendar of space events 2027 (Eta Aquariids peak near new Moon): https://www.planetary.org/articles/calendar-of-space-events-2027
+NASA Science, Eclipse Safety: https://science.nasa.gov/eclipses/safety/
+
+Footage: no video footage. Images: the Sun, NASA Solar Dynamics Observatory, NASA Goddard Space Flight Center (GSFC_20171208_Archive_e001770), https://images.nasa.gov/details/GSFC_20171208_Archive_e001770; Mars, Global Color Views of Mars (Viking), NASA/JPL, PIA00407, https://photojournal.jpl.nasa.gov/catalog/PIA00407; Jupiter, Cassini, NASA/JPL/University of Arizona, PIA02873, https://photojournal.jpl.nasa.gov/catalog/PIA02873. All public domain. Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #eclipse #astronomy #shorts
