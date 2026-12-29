@@ -3,7 +3,7 @@ import sys, soundfile as sf
 from kokoro_onnx import Kokoro
 k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices-v1.0.bin')
 L = {
- 'l1': "Twenty twenty-seven: four sky dates to save. Which one turns day into night for six minutes?",
+ 'l1': "Six minutes of night, in the middle of the day. Which of these twenty twenty-seven dates?",
  'l2': "February sixth: a ring of fire. The Moon looks too small to cover the whole Sun.",
  'l3': "February nineteenth: Mars is opposite the Sun, up all night, with bright Jupiter nearby.",
  'l4': "May sixth: the Eta Aquariid meteors peak at new Moon. Dark skies!",

@@ -29,7 +29,7 @@ function sky(t,day){// day 0 = night, 1 = daytime blue
  let g=x.createLinearGradient(0,0,0,HZ);g.addColorStop(0,mix([1,2,10],[22,70,150],day));g.addColorStop(.7,mix([6,16,42],[60,120,200],day));g.addColorStop(1,mix([20,34,80],[150,190,230],day));x.fillStyle=g;x.fillRect(0,0,W,H);
  const nk=1-day;if(nk<=0.02)return;
  x.save();x.translate(540,700);x.rotate(-0.55);const mg=x.createLinearGradient(0,-170,0,170);mg.addColorStop(0,'rgba(170,180,255,0)');mg.addColorStop(.5,'rgba(170,180,255,'+(0.12*nk)+')');mg.addColorStop(1,'rgba(170,180,255,0)');x.fillStyle=mg;x.fillRect(-1200,-170,2400,340);x.restore();
- for(const s of STARS){const tw=0.75+0.25*Math.sin(t*(1.5+s[4]*3)+s[3]*9);x.globalAlpha=cl((.25+.6*s[3])*tw*nk);x.fillStyle=s[4]>.9?'#ffd9b0':'#fff';x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()}x.globalAlpha=1}
+ for(const s of STARS){const tw=0.75+0.25*Math.sin(t*(1.5+s[4]*3)+s[3]*9);x.globalAlpha=cl((.25+.6*s[3])*tw*cl((0.55-day)/0.55));x.fillStyle=s[4]>.9?'#ffd9b0':'#fff';x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill()}x.globalAlpha=1}
 function land(t,day){let g=x.createLinearGradient(0,HZ,0,H);g.addColorStop(0,mix([14,26,58],[70,100,140],day*0.7));g.addColorStop(1,'#03060f');x.fillStyle=g;x.fillRect(0,HZ-40,W,H-HZ+40);
  x.fillStyle=mix([3,5,11],[18,26,38],day);x.beginPath();x.moveTo(0,HZ+30);x.lineTo(0,HZ);for(let i=0;i<=30;i++)x.lineTo(i*W/30,HZ-20-HILL[i]*60-Math.sin(i*0.5)*30);x.lineTo(W,HZ+30);x.closePath();x.fill();
  for(const tr of TREES){const tx=tr[0],th=60+tr[1]*90,ty=HZ+30;x.beginPath();x.moveTo(tx,ty-th);x.lineTo(tx-th*0.28,ty);x.lineTo(tx+th*0.28,ty);x.closePath();x.fill()}
@@ -64,8 +64,8 @@ function tiles(t,al){const y=1190,w=190,h=128,gap=24,x0=495-(4*w+3*gap)/2;for(le
  if(!on){x.strokeStyle='rgba(255,255,255,'+(0.35+0.4*q)+')';x.lineWidth=3;x.stroke()}x.restore();
  if(on){x.save();x.globalAlpha=al;x.fillStyle='#1a1300';x.textAlign='center';x.font='32px Anton';x.fillText(m,xx+w/2,y+44);x.font='62px Anton';x.fillText(d,xx+w/2,y+108);x.restore()}
  else{txt(m,xx+w/2,y+44,32,'#e8eefc',al*0.9,'Anton');txt(d,xx+w/2,y+108,62,'#fff',al*0.9,'Anton')}}}
-const CARDS=[[-1,2.2,'2027 SKY:','4 DATES TO SAVE'],[2.2,S1,'WHICH ONE TURNS','DAY INTO NIGHT?'],[S1,S2,'FEB 6: RING OF FIRE','ANNULAR SOLAR ECLIPSE'],[S2,S3,'FEB 19: MARS','OPPOSITE THE SUN, UP ALL NIGHT'],
- [S3,S4,'MAY 6: ETA AQUARIIDS','NEW MOON, DARK SKIES'],[S4,L6,'AUG 2: TOTAL ECLIPSE','DAY TURNS INTO NIGHT'],[L6,OUT,'LONGEST OVER LAND','UNTIL 2114'],[OUT,FOL,'DAY INTO NIGHT: AUG 2','WHICH ONE WILL YOU WATCH?'],[FOL,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'2027 SKY:','4 DATES TO SAVE']];
+const CARDS=[[-1,2.2,'6 MINUTES OF NIGHT','IN THE MIDDLE OF THE DAY'],[2.2,S1,'WHICH 2027 DATE?','4 SKY DATES TO SAVE'],[S1,S2,'FEB 6: RING OF FIRE','ANNULAR SOLAR ECLIPSE'],[S2,S3,'FEB 19: MARS','OPPOSITE THE SUN, UP ALL NIGHT'],
+ [S3,S4,'MAY 6: ETA AQUARIIDS','NEW MOON, DARK SKIES'],[S4,L6,'AUG 2: TOTAL ECLIPSE','DAY TURNS INTO NIGHT'],[L6,OUT,'LONGEST OVER LAND','UNTIL 2114'],[OUT,FOL,'DAY INTO NIGHT: AUG 2','WHICH ONE WILL YOU WATCH?'],[FOL,LOOP,'FOLLOW →','MORE EVERY DAY'],[LOOP,D+1,'6 MINUTES OF NIGHT','IN THE MIDDLE OF THE DAY']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,80,840),fit(l2,80,840));txt(l1,495,420,sz,'#fff',al);txt(l2,495,420+sz*1.08,sz,'#ffd166',al)}}
 function hookScene(u,al){// partial eclipse in progress: Moon sliding over the Sun
@@ -85,7 +85,7 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOp
  // FEB 6: annular
  if(u>=S1&&u<S2){const a=Math.min(ease((u-S1)/.3),ease((S2-u)/.35)),k=ease((u-S1)/1.8),mx=lerp(SX+170,SX,k);sunDisk(SX,SY,SR,a,1);moonDisk(mx,SY+lerp(-14,0,k),SR*0.928,a,1);
   if(k>0.98){x.save();x.globalAlpha=a*(0.35+0.15*Math.sin(u*4));x.globalCompositeOperation='lighter';const g=x.createRadialGradient(SX,SY,SR*0.9,SX,SY,SR*1.3);g.addColorStop(0,'rgba(255,190,90,0)');g.addColorStop(.25,'rgba(255,190,90,.8)');g.addColorStop(1,'rgba(255,150,60,0)');x.fillStyle=g;x.beginPath();x.arc(SX,SY,SR*1.3,0,7);x.fill();x.restore()}
-  txt('SEEN FROM CHILE + ARGENTINA',495,1105,48,'#fff',a*ease((u-S1-2.2)/.4));txt('ONLY WITH ECLIPSE GLASSES',495,1160,36,'#ffd166',a*ease((u-S1-2.6)/.4),'Mont')}
+  txt('RING: S. AMERICA + W. AFRICA',495,1105,48,'#fff',a*ease((u-S1-2.2)/.4));txt('ONLY WITH ECLIPSE GLASSES',495,1160,36,'#ffd166',a*ease((u-S1-2.6)/.4),'Mont')}
  // FEB 19: Mars + Jupiter
  if(u>=S2&&u<S3){const a=Math.min(ease((u-S2)/.4),ease((S3-u)/.35)),dr=lerp(0,-40,ease((u-S2)/5.5));
   const mxp=330+dr,myp=1010,jx=760+dr,jy=930;point(mxp,myp,'rgba(255,120,60,.8)',70,a);point(jx,jy,'rgba(255,240,205,.8)',90,a);
@@ -101,7 +101,7 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOp
   const dia=Math.sin(Math.PI*cl((u-(S4+2.2))/0.7));if(dia>0){x.save();x.globalCompositeOperation='lighter';x.globalAlpha=a*dia;const bx=SX-SR*0.98,by=SY-SR*0.2;const g=x.createRadialGradient(bx,by,0,bx,by,140);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.2,'rgba(255,250,235,.6)');g.addColorStop(1,'rgba(255,250,235,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,140,0,7);x.fill();x.restore()}
   moonDisk(mx,SY,SR*1.079*0.97,a,tot);
   const ck=cl((u-(S4+3.0))/4.0),secs=Math.round(383*ck),cs=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'),ca=a*ease((u-(S4+2.9))/.3);
-  if(ca>0){const pulse=ck>=1?1+0.06*Math.sin((u-(S4+7))*8)*ease((S4+8.2-u)/.4):1;txt(cs,495,1128,Math.round(96*pulse),ck>=1?'#7CFC9A':'#fff',ca);txt('TOTALITY NEAR LUXOR, EGYPT (SPED UP)',495,1172,34,'#e8eefc',ca,'Mont')}}
+  if(ca>0){const pulse=ck>=1?1+0.06*Math.sin((u-(S4+7))*8)*ease((S4+8.2-u)/.4):1;txt(cs,495,1116,Math.round(96*pulse),ck>=1?'#7CFC9A':'#fff',ca);txt('TOTALITY NEAR LUXOR, EGYPT (SPED UP)',495,1160,34,'#e8eefc',ca,'Mont')}}
  land(u,day);tiles(u,1);
  if(u>=OUT&&u<LOOP){const p=0.5+0.5*Math.sin(u*6);x.save();x.globalAlpha=ease((u-OUT-0.1)/.3)*(0.6+0.4*p)*ease((LOOP-u)/.3);x.strokeStyle='#7CFC9A';x.lineWidth=6;const w=190,gap=24,x0=495-(4*w+3*gap)/2;x.beginPath();x.roundRect(x0+3*(w+gap)-6,1184,w+12,140,20);x.stroke();x.restore()}
  cards(t)}

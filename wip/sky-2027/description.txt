@@ -1,9 +1,9 @@
-Which 2027 date turns day into night for over six minutes? Guess before the end 👇
+Six minutes of night in the middle of the day: which 2027 date? Guess before the end 👇
 
 4 sky dates to save in 2027:
 
-Feb 6: a "ring of fire" annular solar eclipse. The Moon is a bit too far away to cover the whole Sun, so a bright ring stays around it. The ring is seen along a path across Chile, Argentina and the Atlantic; much of South America and Africa sees a partial eclipse.
-Feb 19: Mars at opposition. It sits opposite the Sun, so it rises at sunset and is up all night, at its brightest of the year (magnitude -1.2). Jupiter reached opposition 9 days earlier and shines nearby, about 10 degrees away, both in Leo.
+Feb 6: a "ring of fire" annular solar eclipse. The Moon is a bit too far away to cover the whole Sun, so a bright ring stays around it. The ring is seen along a narrow path across southern South America (Chile, Argentina) and the South Atlantic, ending at sunset in West Africa; much of South America and Africa sees a partial eclipse.
+Feb 19: Mars at opposition. It sits opposite the Sun, so it rises at sunset and is up all night, at its brightest of the year (magnitude -1.2). Jupiter reached opposition about 8 days earlier (Feb 10-11) and shines nearby, about 10 degrees away, both in Leo.
 May 6: the Eta Aquariid meteor shower peaks the morning of a new Moon, so moonlight won't wash it out. About 50 meteors an hour under ideal dark skies, best seen before dawn from the Southern Hemisphere and the tropics; fewer from the north.
 Aug 2: a total solar eclipse. The Moon's shadow crosses southern Spain, North Africa, Egypt, Saudi Arabia, Yemen and Somalia. Near Luxor, Egypt, totality lasts up to 6 minutes 23 seconds, the longest total eclipse seen from land until 2114.
 
@@ -14,6 +14,7 @@ About the video: an original animation drawn in code with real NASA images. The 
 Sources:
 NASA Eclipse Web Site (Fred Espenak), Solar Eclipses 2021-2030 (Feb 6, 2027 annular, path Chile, Argentina, Atlantic; Aug 2, 2027 total, 6 min 23 s, path Morocco, Spain, Algeria, Libya, Egypt, Saudi Arabia, Yemen, Somalia): https://eclipse.gsfc.nasa.gov/SEdecade/SEdecade2021.html
 NASA Eclipse Web Site, Eclipses During 2027 (Aug 2: central duration 6m23s, greatest eclipse 25.5N 33.2E): https://eclipse.gsfc.nasa.gov/OH/OH2027.html
+timeanddate, Annular Solar Eclipse on February 6, 2027 (annular in Argentina and, at sunset, Benin in West Africa): https://www.timeanddate.com/eclipse/solar/2027-february-6
 NASA Science, Types of Solar Eclipses (annular eclipse: the Moon is too far from Earth to block the Sun completely): https://science.nasa.gov/eclipses/types/
 timeanddate, Best Place to See the August 2027 Total Solar Eclipse: Egypt (greatest eclipse about 50 km east of Luxor): https://www.timeanddate.com/news/astronomy/2027-total-eclipse-egypt
 NRIAG Helwan Observatory, Egypt, The Eclipse of the Century (longest total solar eclipse visible from land until 2114): https://www.nriag.sci.eg/luxoreclipse
