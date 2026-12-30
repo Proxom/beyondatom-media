@@ -5,9 +5,9 @@ k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices
 L = {
  'l1': 'Nineteen seventy-seven. A radio telescope in Ohio caught a signal so strong, an astronomer wrote: Wow!',
  'l2': 'The U means about thirty times stronger than the background noise.',
- 'l3': 'Seventy-two seconds: exactly how long a spot in the sky takes to drift past the telescope, as Earth turns.',
- 'l4': 'Right by the radio glow of hydrogen, where scientists expected aliens might call.',
- 'l5': 'They listened again and again, for almost fifty years. Nothing.',
+ 'l3': 'Seventy-two seconds: about how long a spot in the sky takes to drift past the telescope, as Earth turns.',
+ 'l4': 'Right by the radio glow of hydrogen, where scientists had suggested aliens might call.',
+ 'l5': 'Telescopes searched that spot again and again, for almost fifty years. Nothing.',
  'l6': 'One new idea: a flare from a dead star, a magnetar, lit up a cold hydrogen cloud. Nobody knows for sure.',
  'l7': 'So what sent it?',
 }

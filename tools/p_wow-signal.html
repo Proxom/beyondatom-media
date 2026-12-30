@@ -10,7 +10,7 @@
      Revised (Arecibo Wow! II, 2025): 1420.726 MHz, peak flux above 250 Jy.
      Everything is drawn in code: the printout is an illustration (not the original sheet), the telescope is simplified, the sky drift is sped up. -->
 <script>
-const W=1080,H=1920,FPS=30,D=38.4,LOOP=38.2;
+const W=1080,H=1920,FPS=30,D=39.2,LOOP=39.0;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -18,8 +18,8 @@ function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globa
  x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
 function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
 const CX=495;
-// ---- timeline (VO: l1 0.15, l2 7.6, l3 11.5, l4 18.65, l5 24.1, l6 27.95, l7 35.5) ----
-const T_WOW=6.55,T_BARS=7.6,T_SKY=11.5,T_HYD=18.65,T_NEV=24.1,T_MAG=27.95,T_FLARE=29.6,T_IDK=32.6,T_Q=35.4,T_F=37.0;
+// ---- timeline (VO: l1 0.15, l2 7.6, l3 11.5, l4 18.65, l5 24.1, l6 28.85, l7 36.4) ----
+const T_WOW=6.55,T_BARS=7.6,T_SKY=11.5,T_HYD=18.65,T_NEV=24.1,T_MAG=28.85,T_FLARE=30.5,T_IDK=33.5,T_Q=36.3,T_F=37.9;
 // scene weights (cross-fades)
 function win(u,a,b,f){return Math.min(cl((u-a)/f+0.5),cl((b-u)/f+0.5))}
 // ================= PRINTOUT =================
@@ -56,7 +56,7 @@ function bars(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
  // grid
  x.strokeStyle='rgba(90,200,150,.10)';x.lineWidth=2;for(let gx=0;gx<W;gx+=90){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=0;gy<H;gy+=90){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}
  const base=1310,top=760,sc=(base-top)/32,bw=104,gap=36,x0=CX-(6*bw+5*gap)/2;
- const k=ease((u-T_BARS-0.2)/1.4);
+ const k=ease((u-T_BARS+0.3)/1.4);
  for(let i=0;i<6;i++){const v=VAL[i]*cl(k*1.3-i*0.06);const h=v*sc;const bx=x0+i*(bw+gap);
   const g=x.createLinearGradient(0,base-h,0,base);const hot=i===3&&u>T_BARS+1.6;g.addColorStop(0,hot?'#ff5a4e':'#57f0a8');g.addColorStop(1,hot?'#7a1410':'#0f5a3c');
   x.fillStyle=g;x.shadowColor=hot?'rgba(255,80,60,.8)':'rgba(87,240,168,.5)';x.shadowBlur=30;x.fillRect(bx,base-h,bw,h);x.shadowBlur=0;
@@ -154,12 +154,12 @@ function magnetar(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
  txt('A HYPOTHESIS (2024)',CX,1390,40,'#ffd166',cl((u-T_MAG-0.3)/0.4)*al,'Mont')}
 // ================= HOOK OPTIONS =================
 function options(u,a){if(a<=0.01)return;const opts=['ALIENS?','A DEAD STAR?','EARTH?'];
- for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=a*cl((u<5?u:(u-T_Q))/0.25+1-k*0.3);if(al<=0)continue;const p=1+0.04*Math.sin(u*5+k);
+ for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=a*(u<3.4?1:cl((u-T_Q)/0.25+1-k*0.3));if(al<=0)continue;const p=1+0.04*Math.sin(u*5+k);
   x.save();x.globalAlpha=al;x.translate(bx,640);x.scale(p,p);x.fillStyle='rgba(10,14,28,.88)';x.beginPath();x.roundRect(-138,-52,276,104,24);x.fill();x.strokeStyle='rgba(255,209,102,.8)';x.lineWidth=3;x.stroke();x.restore();
   txt(opts[k],bx,640+20,fit(opts[k],52,240),'#fff',al)}}
 // ================= CARDS =================
 const CARDS=[[-9,3.4,'72 SECONDS FROM SPACE','WHAT SENT IT?'],[3.4,T_BARS,'AUGUST 15, 1977','"WOW!"'],[T_BARS,T_SKY,'U = 30 TIMES','THE BACKGROUND NOISE'],
- [T_SKY,T_HYD,'WHY 72 SECONDS?','EARTH TURNS, THE SKY DRIFTS'],[T_HYD,T_NEV,'1420 MHz','THE GLOW OF HYDROGEN'],[T_NEV,T_MAG,'LISTENED FOR 49 YEARS','NEVER HEARD AGAIN'],
+ [T_SKY,T_HYD,'WHY 72 SECONDS?','EARTH TURNS, THE SKY DRIFTS'],[T_HYD,T_NEV,'1420 MHz','THE GLOW OF HYDROGEN'],[T_NEV,T_MAG,'49 YEARS OF SEARCHES','NEVER HEARD AGAIN'],
  [T_MAG,T_IDK,'A DEAD STAR\'S FLARE','LIT UP A GAS CLOUD?'],[T_IDK,T_Q,'NOBODY KNOWS','FOR SURE'],[T_Q,T_F,'WHAT SENT IT?','GUESS BELOW'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'72 SECONDS FROM SPACE','WHAT SENT IT?']];
 function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
  const sz=Math.min(fit(l1,80,840),fit(l2,80,840),80);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+260);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.55*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,260);
@@ -183,7 +183,8 @@ function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D
  yearCounter(u);
  options(u,u<3.4?1:u>=T_Q&&u<T_F?1:0);
  cards(t);
+ if(wP>0.5){x.fillStyle='rgba(8,10,16,.8)';x.beginPath();x.roundRect(CX-270,1394,540,48,20);x.fill()}
  if(wP>0.5)txt('ILLUSTRATION OF THE 1977 PRINTOUT',CX,1428,24,'rgba(255,255,255,.75)',1,'Mont');
- if(wS>0.5||wN>0.5)txt('SKY DRIFT SPED UP',CX,1100,24,'rgba(255,255,255,.6)',1,'Mont')}
+ if(wS>0.5||wN>0.5){if(wS>0.5)txt('SKY DRIFT SPED UP',CX,1000,24,'rgba(255,255,255,.7)',1,'Mont');else txt('BIG EAR DEMOLISHED 1998 · LATER: BIGGER TELESCOPES',CX,1000,fit('BIG EAR DEMOLISHED 1998 · LATER: BIGGER TELESCOPES',28,820,'Mont'),'#ffd166',1,'Mont')}}
 Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
 </script>
