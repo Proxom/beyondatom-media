@@ -1,0 +1,27 @@
+Aliens, a dead star, or something on Earth? Guess before the end 👇
+
+On the night of August 15, 1977, Ohio State University's Big Ear radio telescope recorded a strong, narrow radio signal. Soon after, astronomer Jerry Ehman found it on the computer printout, circled it and wrote "Wow!" next to it.
+"6EQUJ5" is not a message. Each character is the signal's strength in one 12-second step: 1 to 9 are printed as digits, 10 to 35 as the letters A to Z. So U means about 30 times stronger than the background noise.
+Why 72 seconds? Big Ear did not move: it watched one strip of sky while Earth's rotation carried the sky past it. Six steps of 12 seconds make 72 seconds, about how long a source fixed in the sky would take to drift through the telescope's view. The signal rose and fell exactly like that.
+It was near 1420 MHz, the radio frequency where cold hydrogen gas glows. Scientists had suggested since 1959 that other civilizations might use this frequency to call.
+It was never detected again, despite many searches of the same part of the sky (in the constellation Sagittarius), with Big Ear and later with much bigger telescopes.
+One new idea (Arecibo Wow! project, 2024): a powerful burst from a magnetar, a dead star with an extreme magnetic field, made a cold hydrogen cloud suddenly glow brightly for a short time. It is a hypothesis, not proof. Other ideas included interference from Earth. Nobody knows for sure. A 2025 re-analysis of the original data found it was even stronger than thought (peak above 250 jansky) at 1420.726 MHz.
+
+About the numbers: "49 years" is 1977 to 2026. The strength 30 is the printout value U (signal-to-noise 30.5 in the original analysis, 30.1 in the 2025 re-analysis).
+About the video: an original animation drawn in code. The printout is an illustration, not the original sheet. The telescope is simplified, the sky drift and the 72 seconds are sped up, and the magnetar and the cloud are illustrations of the hypothesis.
+
+Sources:
+Big Ear Radio Observatory, Wow! Signal 30th Anniversary Report by Jerry Ehman (date; 6 data points 12 seconds apart = 72 seconds; frequency; Sagittarius): https://www.bigear.org/Wow30th/wow30th.htm
+SETI Institute, The Wow! Signal (August 15, 1977; Ehman wrote Wow! on the printout; the signal rose and fell as a source moved through the beam as Earth rotated; 6EQUJ5 are encoded strengths): https://www.seti.org/research/seti-101/the-wow-signal
+Planetary Habitability Laboratory, University of Puerto Rico at Arecibo, Wow! Signal FAQ (never detected again despite extensive follow-up; how it got its name): https://phl.upr.edu/wow/faq
+Mendez et al. (2024), Arecibo Wow! I: An Astrophysical Explanation for the Wow! Signal (character code 1-9, A-Z = 10-35; hypothesis: sudden brightening of a cold hydrogen cloud by a magnetar flare or soft gamma repeater): https://arxiv.org/abs/2408.08513
+Arecibo Wow! II (2025), Revised Properties of the Wow! Signal from Archival Ohio SETI Data (1420.726 MHz; peak above 250 Jy; SNR 30.1; at least 72 seconds): https://arxiv.org/abs/2508.10657
+Gray and Marvel (2001), A VLA Search for the Ohio State "Wow" (30 sigma, narrowband, six 12-second periods totaling 72 s, not repeated; near the hydrogen line suggested for interstellar signaling by Cocconi and Morrison 1959): https://iopscience.iop.org/article/10.1086/318272/fulltext/40506.text.html
+
+Footage: no footage or photos. Everything is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #wowsignal #astronomy #shorts

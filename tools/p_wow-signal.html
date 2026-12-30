@@ -1,0 +1,189 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- wow-signal ("What If / mystery"): the 1977 Wow! signal.
+     15 Aug 1977, 10:16 pm EST, Ohio State University Big Ear radio telescope (Delaware, Ohio). Printout "6EQUJ5": each character = signal-to-noise
+     (1-9 digits, A=10 ... Z=35), so U = 30 (SNR 30.5). 6 points x 12 s = 72 s = the time a source fixed on the sky takes to drift through the fixed beam
+     as Earth turns (bigear.org Wow30th; Gray & Marvel 2001). Near the 1420 MHz hydrogen line (suggested for interstellar signalling, Cocconi & Morrison 1959).
+     Jerry Ehman circled it and wrote "Wow!" (SETI Institute). Never detected again despite many searches.
+     Hypothesis (Mendez et al. 2024, Arecibo Wow! I): a cold hydrogen cloud suddenly brightened by a strong transient source such as a magnetar flare.
+     Revised (Arecibo Wow! II, 2025): 1420.726 MHz, peak flux above 250 Jy.
+     Everything is drawn in code: the printout is an illustration (not the original sheet), the telescope is simplified, the sky drift is sped up. -->
+<script>
+const W=1080,H=1920,FPS=30,D=38.4,LOOP=38.2;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+const CX=495;
+// ---- timeline (VO: l1 0.15, l2 7.6, l3 11.5, l4 18.65, l5 24.1, l6 27.95, l7 35.5) ----
+const T_WOW=6.55,T_BARS=7.6,T_SKY=11.5,T_HYD=18.65,T_NEV=24.1,T_MAG=27.95,T_FLARE=29.6,T_IDK=32.6,T_Q=35.4,T_F=37.0;
+// scene weights (cross-fades)
+function win(u,a,b,f){return Math.min(cl((u-a)/f+0.5),cl((b-u)/f+0.5))}
+// ================= PRINTOUT =================
+const CH='6EQUJ5',VAL=[6,14,26,30,19,5];
+const COLS=[];(()=>{const r=rnd(5);for(let c=0;c<9;c++){const col=[];for(let k=0;k<40;k++){const v=r();col.push(v<0.55?' ':v<0.85?'1':v<0.95?'2':v<0.99?'3':'4')}COLS.push(col)}for(const c of [1,2,3])for(const k of [8,9,10])COLS[c][k]=' '})();
+const LH=104; // line height on paper
+function paper(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ // camera: slow push-in, slight drift; during bars the paper slides down
+ const z=1.0+0.035*cl(u/7.6)+(u>T_Q?0.035*(1-ease((u-T_Q)/1.6)):0);
+ x.translate(CX,1080);x.scale(z,z);x.rotate(-0.035);x.translate(-CX,-1080);
+ x.fillStyle='#efeadc';x.fillRect(-200,-200,W+400,H+400);
+ // green bars of continuous-form paper
+ for(let k=-4;k<24;k++){const yy=k*LH*2+20;x.fillStyle='rgba(150,195,150,.32)';x.fillRect(-200,yy,W+400,LH)}
+ // tractor-feed holes
+ x.fillStyle='#c9c2b0';for(let k=-4;k<40;k++){x.beginPath();x.arc(-20,k*52,12,0,7);x.fill();x.beginPath();x.arc(W+10,k*52,12,0,7);x.fill()}
+ // dot-matrix columns
+ x.font='78px "Courier New", monospace';x.textAlign='center';x.fillStyle='rgba(40,40,60,.78)';
+ const xs=[95,185,275,365,(CX),625,715,805,895,985];
+ for(let c=0;c<9;c++){const px=c<4?xs[c]:xs[c+1];for(let k=0;k<22;k++){const ch=COLS[c][k];if(ch!==' ')x.fillText(ch,px,k*LH+90)}}
+ // the Wow column
+ for(let k=0;k<22;k++){const i=k-7;let ch=i>=0&&i<6?CH[i]:COLS[4][k];if(ch===' ')continue;
+  if(i>=0&&i<6){x.save();x.font='84px "Courier New", monospace';x.fillStyle='rgba(25,25,45,.95)';x.fillText(ch,CX,k*LH+90);x.restore()}else x.fillText(ch,CX,k*LH+90)}
+ // red circle + "Wow!" (pen); pulses on the spoken word
+ const pk=u>T_WOW-0.1&&u<T_WOW+0.9?Math.sin(Math.PI*cl((u-T_WOW+0.1)/1.0)):0;
+ x.strokeStyle='rgba(205,25,30,.92)';x.lineWidth=9+5*pk;x.lineCap='round';x.beginPath();
+ for(let a=0;a<=6.6;a+=0.05){const rx=95+6*Math.sin(a*3),ry=345+8*Math.cos(a*2);const px=CX+rx*Math.cos(a+0.4),py=7*LH+90-30+2.5*LH+ry*Math.sin(a+0.4);a?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+ x.save();x.translate(CX-230,7*LH+60+2.3*LH);x.rotate(-0.12);x.font='italic 120px Georgia, serif';x.fillStyle='rgba(205,25,30,'+(0.92)+')';x.scale(1+0.12*pk,1+0.12*pk);x.fillText('Wow!',0,0);x.restore();
+ x.restore();
+ // vignette
+ const vg=x.createRadialGradient(CX,1000,300,CX,1000,1250);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(0.55*al)+')');x.fillStyle=vg;x.fillRect(0,0,W,H)}
+// ================= STRENGTH BARS =================
+function bars(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#06101c');bg.addColorStop(1,'#020509');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ // grid
+ x.strokeStyle='rgba(90,200,150,.10)';x.lineWidth=2;for(let gx=0;gx<W;gx+=90){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=0;gy<H;gy+=90){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}
+ const base=1310,top=760,sc=(base-top)/32,bw=104,gap=36,x0=CX-(6*bw+5*gap)/2;
+ const k=ease((u-T_BARS-0.2)/1.4);
+ for(let i=0;i<6;i++){const v=VAL[i]*cl(k*1.3-i*0.06);const h=v*sc;const bx=x0+i*(bw+gap);
+  const g=x.createLinearGradient(0,base-h,0,base);const hot=i===3&&u>T_BARS+1.6;g.addColorStop(0,hot?'#ff5a4e':'#57f0a8');g.addColorStop(1,hot?'#7a1410':'#0f5a3c');
+  x.fillStyle=g;x.shadowColor=hot?'rgba(255,80,60,.8)':'rgba(87,240,168,.5)';x.shadowBlur=30;x.fillRect(bx,base-h,bw,h);x.shadowBlur=0;
+  txt(CH[i],bx+bw/2,base+96,86,hot?'#ff8a7a':'#d8ffe9',1,'Anton')}
+ // background noise line (SNR 1)
+ const ny=base-1*sc;x.setLineDash([16,12]);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=4;x.beginPath();x.moveTo(x0-30,ny);x.lineTo(x0+6*bw+5*gap+30,ny);x.stroke();x.setLineDash([]);
+ // noise wiggle
+ x.strokeStyle='rgba(180,220,255,.35)';x.lineWidth=3;x.beginPath();const r=rnd(Math.floor(u*12));for(let px=x0-30;px<=x0+6*bw+5*gap+30;px+=8){const py=ny+(r()-0.5)*12;px===x0-30?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();
+ txt('NOISE',x0-25,ny-14,30,'rgba(255,255,255,.85)',1,'Mont','left');
+ x.restore()}
+// ================= NIGHT SKY + TELESCOPE =================
+const STARS=[];(()=>{const r=rnd(9);for(let i=0;i<900;i++)STARS.push([r()*3600-1200,r()*1300,Math.pow(r(),3),r()*6.3])})();
+const BEAMX=CX+20,BEAMY=740,BEAMR=86;
+function skyAngle(u){ // sky drift (sped up): during the 72 s pass the red source crosses the beam
+ if(u<T_SKY)return 0;if(u<T_HYD)return ease((u-T_SKY-0.4)/5.4);if(u<T_NEV)return 1;return 1}
+function sky(u,al,mode){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ const sg=x.createLinearGradient(0,0,0,1250);sg.addColorStop(0,'#02040c');sg.addColorStop(0.7,'#0a1430');sg.addColorStop(1,'#1b2748');x.fillStyle=sg;x.fillRect(0,0,W,1400);
+ // drifting stars (right to left), source = red point
+ const drift=mode==='never'?(u-T_NEV)*120:skyAngle(u)*560+(u-T_SKY)*14;
+ for(const [sx,sy,b,ph] of STARS){let px=((sx-drift)%3600+3600)%3600-1200;if(px<-20||px>W+20)continue;const a=0.25+0.75*b;x.fillStyle='rgba(225,232,255,'+a+')';x.beginPath();x.arc(px,sy,0.8+2.4*b,0,7);x.fill()}
+ // Sagittarius-ish Milky Way glow
+ const mg=x.createRadialGradient(700-drift*0.6,420,20,700-drift*0.6,420,520);mg.addColorStop(0,'rgba(190,175,230,.16)');mg.addColorStop(1,'rgba(190,175,230,0)');x.fillStyle=mg;x.fillRect(0,0,W,1300);
+ // beam circle (fixed, the telescope always looks at the same spot overhead)
+ x.setLineDash([14,10]);x.strokeStyle='rgba(125,211,255,.85)';x.lineWidth=4;x.beginPath();x.arc(BEAMX,BEAMY,BEAMR,0,7);x.stroke();x.setLineDash([]);
+ txt("TELESCOPE'S VIEW",BEAMX,BEAMY-BEAMR-20,30,'#7dd3ff',1,'Mont');
+ // the source
+ if(mode==='pass'){const sx=BEAMX+560-drift+(u-T_SKY)*14;const inb=cl(1-Math.abs(sx-BEAMX)/BEAMR);
+  const g=x.createRadialGradient(sx,BEAMY,0,sx,BEAMY,60+70*inb);g.addColorStop(0,'rgba(255,90,70,'+(0.9)+')');g.addColorStop(0.25,'rgba(255,90,70,'+(0.35+0.4*inb)+')');g.addColorStop(1,'rgba(255,90,70,0)');
+  x.fillStyle=g;x.fillRect(sx-140,BEAMY-140,280,280);x.fillStyle='#ffd2c8';x.beginPath();x.arc(sx,BEAMY,7,0,7);x.fill()}
+ x.restore()}
+function telescope(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;const GY=1150;
+ // ground plane (the big metal "parking lot")
+ const gg=x.createLinearGradient(0,GY,0,H);gg.addColorStop(0,'#5b6478');gg.addColorStop(0.15,'#3a4152');gg.addColorStop(1,'#0b0d12');x.fillStyle=gg;x.fillRect(0,GY,W,H-GY);
+ x.strokeStyle='rgba(200,215,240,.18)';x.lineWidth=2;for(let k=0;k<14;k++){const yy=GY+Math.pow(k/13,1.8)*680;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke()}
+ for(let k=-8;k<=8;k++){x.beginPath();x.moveTo(CX+k*40,GY);x.lineTo(CX+k*260,H);x.stroke()}
+ // standing curved reflector (left) and tilted flat reflector (right), simplified
+ x.fillStyle='#8792a8';x.beginPath();x.moveTo(-40,GY+40);x.quadraticCurveTo(80,GY-420,250,GY-470);x.lineTo(270,GY-440);x.quadraticCurveTo(120,GY-360,40,GY+60);x.fill();
+ x.fillStyle='rgba(30,36,50,.9)';for(let k=0;k<9;k++){x.fillRect(-30+k*34,GY-k*48-30,6,k*48+70)}
+ x.fillStyle='#9aa6be';x.beginPath();x.moveTo(760,GY+10);x.lineTo(1120,GY+40);x.lineTo(1120,GY-330);x.lineTo(820,GY-300);x.closePath();x.fill();
+ x.strokeStyle='rgba(40,46,60,.8)';x.lineWidth=5;for(let k=1;k<6;k++){x.beginPath();x.moveTo(760+k*60,GY+10+k*5);x.lineTo(820+k*60,GY-300-k*5);x.stroke()}
+ // feed horn hut
+ x.fillStyle='#2a3040';x.fillRect(560,GY-70,90,70);x.fillStyle='#ffd27a';x.fillRect(578,GY-52,20,16);
+ // beam lines from the ground up to the view circle
+ x.strokeStyle='rgba(125,211,255,.18)';x.lineWidth=3;x.beginPath();x.moveTo(300,GY-200);x.lineTo(BEAMX-BEAMR,BEAMY);x.moveTo(820,GY-200);x.lineTo(BEAMX+BEAMR,BEAMY);x.stroke();
+ txt('BIG EAR, OHIO (SIMPLIFIED)',CX,GY-100,30,'rgba(255,255,255,.85)',1,'Mont');
+ x.restore()}
+// signal trace (strength vs time) in the lower sky
+function trace(u,al,mode){if(al<=0.01)return;x.save();x.globalAlpha=al;const tx0=170,tx1=830,ty=1395,th=150;
+ x.fillStyle='rgba(6,10,22,.72)';x.beginPath();x.roundRect(tx0-40,ty-th-70,tx1-tx0+80,th+95,26);x.fill();
+ x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;x.beginPath();x.moveTo(tx0,ty);x.lineTo(tx1,ty);x.stroke();
+ let k=mode==='pass'?cl((u-T_SKY-0.4)/5.4):1;x.strokeStyle=mode==='pass'?'#ff6f5e':'#9fb3d6';x.lineWidth=6;x.beginPath();
+ const r=rnd(3);for(let i=0;i<=120;i++){const f=i/120;if(f>k)break;const px=lerp(tx0,tx1,f);let s=(r()-0.5)*0.05;
+  if(mode==='pass')s+=Math.exp(-(((f-0.5)/0.17)**2));if(mode==='never')s+=0;const py=ty-th*0.85*s-8;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+ if(mode==='pass'){const secs=Math.round(72*k);txt(secs+' S',tx1-10,ty-th-12,56,'#ffd166',1,'Anton','right');txt('SIGNAL STRENGTH',tx0,ty-th-14,30,'rgba(255,255,255,.85)',1,'Mont','left')}
+ else{txt('SAME SPOT: NOTHING',tx0,ty-th-14,30,'rgba(255,255,255,.85)',1,'Mont','left')}
+ x.restore()}
+// ================= HYDROGEN SPECTRUM =================
+function spectrum(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#030a14');bg.addColorStop(1,'#01040a');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ // glowing hydrogen cloud behind
+ const hg=x.createRadialGradient(CX,900,40,CX,900,700);hg.addColorStop(0,'rgba(80,140,255,.22)');hg.addColorStop(1,'rgba(80,140,255,0)');x.fillStyle=hg;x.fillRect(0,0,W,H);
+ const x0=110,x1=880,by=1260,top=700;x.strokeStyle='rgba(120,190,255,.12)';x.lineWidth=2;for(let gx=x0;gx<=x1;gx+=77){x.beginPath();x.moveTo(gx,top);x.lineTo(gx,by);x.stroke()}
+ for(let gy=top;gy<=by;gy+=70){x.beginPath();x.moveTo(x0,gy);x.lineTo(x1,gy);x.stroke()}
+ // frequency axis 1418..1423 MHz; hydrogen line 1420.4
+ const fx=f=>lerp(x0,x1,(f-1418)/5);const k=ease((u-T_HYD-0.2)/1.2);
+ // broad hydrogen glow band
+ const hx=fx(1420.4);const bgw=x.createLinearGradient(hx-120,0,hx+120,0);bgw.addColorStop(0,'rgba(90,160,255,0)');bgw.addColorStop(0.5,'rgba(90,160,255,'+(0.38*k)+')');bgw.addColorStop(1,'rgba(90,160,255,0)');x.fillStyle=bgw;x.fillRect(hx-120,top,240,by-top);
+ // trace: noise + hydrogen bump + narrow spike (the Wow! signal, narrow band near the line)
+ x.strokeStyle='#57f0a8';x.lineWidth=5;x.shadowColor='rgba(87,240,168,.7)';x.shadowBlur=18;x.beginPath();const r=rnd(Math.floor(u*10));
+ for(let px=x0;px<=x1;px+=4){const f=1418+5*(px-x0)/(x1-x0);let s=0.05+(r()-0.5)*0.05+0.22*k*Math.exp(-(((f-1420.4)/0.35)**2));
+  const sp=ease((u-T_HYD-1.0)/0.8);s+=0.75*sp*Math.exp(-(((f-1420.5)/0.025)**2));const py=by-(by-top)*s;px===x0?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();x.shadowBlur=0;
+ for(const f of [1418,1419,1420,1421,1422,1423])txt(String(f),fx(f),by+56,34,'rgba(255,255,255,.75)',1,'Mont');
+ txt('MHz',x1,by+100,30,'rgba(255,255,255,.6)',1,'Mont','right');
+ txt('HYDROGEN',hx,top-24,40,'#8fc1ff',k,'Mont');
+ x.restore()}
+// ================= MAGNETAR + CLOUD =================
+const CLOUD=[];(()=>{const r=rnd(17);for(let i=0;i<90;i++)CLOUD.push([640+(r()-0.5)*600,830+(r()-0.5)*380,60+r()*170,r()])})();
+function magnetar(u,al){if(al<=0.01)return;x.save();x.globalAlpha=al;
+ x.fillStyle='#010208';x.fillRect(0,0,W,H);
+ for(const [sx,sy,b] of STARS){const px=((sx+3000)%W),py=(sy*1.45)%H;x.fillStyle='rgba(220,228,255,'+(0.2+0.6*b)+')';x.beginPath();x.arc(px,py,0.7+2*b,0,7);x.fill()}
+ const z=1+0.04*cl((u-T_MAG)/7);x.translate(CX,960);x.scale(z,z);x.translate(-CX,-960);
+ // flare wave from the magnetar (lower left) toward the cloud
+ const mx=230,my=1110;const fk=cl((u-T_FLARE)/2.2);
+ // cloud brightness: dim -> bright flash -> fades
+ const cb=0.7+2.2*Math.max(0,Math.sin(Math.PI*cl((u-T_FLARE-1.1)/2.6)))*(u<T_IDK+1.5?1:0.4);
+ for(const [cx_,cy_,rr,h] of CLOUD){const g=x.createRadialGradient(cx_,cy_,0,cx_,cy_,rr);const a=0.06*cb*(0.6+0.8*h);g.addColorStop(0,'rgba(110,170,255,'+a+')');g.addColorStop(1,'rgba(110,170,255,0)');x.fillStyle=g;x.fillRect(cx_-rr,cy_-rr,rr*2,rr*2)}
+ if(u>T_FLARE&&fk<1){x.strokeStyle='rgba(255,230,200,'+(0.85*(1-fk))+')';x.lineWidth=10*(1-fk)+2;x.beginPath();x.arc(mx,my,40+fk*1100,-1.5,0.3);x.stroke()}
+ // magnetic field loops
+ x.strokeStyle='rgba(190,150,255,.55)';x.lineWidth=3;for(let k=1;k<=4;k++){const s=k*38;x.beginPath();x.ellipse(mx-s*0.8,my,s,s*0.55,0.5,0,7);x.stroke();x.beginPath();x.ellipse(mx+s*0.8,my,s,s*0.55,0.5,0,7);x.stroke()}
+ const fl=u>T_FLARE&&u<T_FLARE+0.8?Math.sin(Math.PI*(u-T_FLARE)/0.8):0;const sr=26+60*fl;
+ const g=x.createRadialGradient(mx,my,0,mx,my,sr*4);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.2,'rgba(210,190,255,.8)');g.addColorStop(1,'rgba(150,120,255,0)');x.fillStyle=g;x.fillRect(mx-sr*4,my-sr*4,sr*8,sr*8);
+ txt('MAGNETAR',mx+30,my+140,40,'#d9c8ff',1,'Mont');
+ txt('HYDROGEN CLOUD',650,1090,40,'#9cc8ff',1,'Mont');
+ x.restore();
+ txt('A HYPOTHESIS (2024)',CX,1390,40,'#ffd166',cl((u-T_MAG-0.3)/0.4)*al,'Mont')}
+// ================= HOOK OPTIONS =================
+function options(u,a){if(a<=0.01)return;const opts=['ALIENS?','A DEAD STAR?','EARTH?'];
+ for(let k=0;k<3;k++){const bx=CX-300+k*300;const al=a*cl((u<5?u:(u-T_Q))/0.25+1-k*0.3);if(al<=0)continue;const p=1+0.04*Math.sin(u*5+k);
+  x.save();x.globalAlpha=al;x.translate(bx,640);x.scale(p,p);x.fillStyle='rgba(10,14,28,.88)';x.beginPath();x.roundRect(-138,-52,276,104,24);x.fill();x.strokeStyle='rgba(255,209,102,.8)';x.lineWidth=3;x.stroke();x.restore();
+  txt(opts[k],bx,640+20,fit(opts[k],52,240),'#fff',al)}}
+// ================= CARDS =================
+const CARDS=[[-9,3.4,'72 SECONDS FROM SPACE','WHAT SENT IT?'],[3.4,T_BARS,'AUGUST 15, 1977','"WOW!"'],[T_BARS,T_SKY,'U = 30 TIMES','THE BACKGROUND NOISE'],
+ [T_SKY,T_HYD,'WHY 72 SECONDS?','EARTH TURNS, THE SKY DRIFTS'],[T_HYD,T_NEV,'1420 MHz','THE GLOW OF HYDROGEN'],[T_NEV,T_MAG,'LISTENED FOR 49 YEARS','NEVER HEARD AGAIN'],
+ [T_MAG,T_IDK,'A DEAD STAR\'S FLARE','LIT UP A GAS CLOUD?'],[T_IDK,T_Q,'NOBODY KNOWS','FOR SURE'],[T_Q,T_F,'WHAT SENT IT?','GUESS BELOW'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'72 SECONDS FROM SPACE','WHAT SENT IT?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,80,840),fit(l2,80,840),80);const y0=330;const g=x.createLinearGradient(0,y0,0,y0+260);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.55*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,260);
+ txt(l1,CX,430,sz,'#fff',al);txt(l2,CX,430+sz*1.12,sz,'#ffd166',al)}}
+function yearCounter(u){if(u<T_NEV||u>T_MAG+0.2)return;const al=Math.min(ease((u-T_NEV)/0.3),ease((T_MAG+0.2-u)/0.3));const yr=Math.round(lerp(1977,2026,ease((u-T_NEV-0.3)/3.0)));
+ txt(String(yr),CX,800,150,'#fff',al)}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const wP=u<T_BARS?1-ease((u-T_BARS+0.3)/0.3):u>=T_Q?ease((u-T_Q)/0.35):0;
+ const wB=u>=T_BARS-0.3&&u<T_SKY?Math.min(ease((u-T_BARS+0.3)/0.3),1-ease((u-T_SKY+0.3)/0.3)):0;
+ const wS=u>=T_SKY-0.3&&u<T_HYD?Math.min(ease((u-T_SKY+0.3)/0.3),1-ease((u-T_HYD+0.3)/0.3)):0;
+ const wH=u>=T_HYD-0.3&&u<T_NEV?Math.min(ease((u-T_HYD+0.3)/0.3),1-ease((u-T_NEV+0.3)/0.3)):0;
+ const wN=u>=T_NEV-0.3&&u<T_MAG?Math.min(ease((u-T_NEV+0.3)/0.3),1-ease((u-T_MAG+0.3)/0.3)):0;
+ const wM=u>=T_MAG-0.3&&u<T_Q?Math.min(ease((u-T_MAG+0.3)/0.3),1-ease((u-T_Q+0.3)/0.3)):0;
+ if(wB>0)bars(u,wB);
+ if(wS>0){sky(u,wS,'pass');telescope(u,wS);trace(u,wS,'pass')}
+ if(wH>0)spectrum(u,wH);
+ if(wN>0){sky(u,wN,'never');telescope(u,wN);trace(u,wN,'never')}
+ if(wM>0)magnetar(u,wM);
+ if(wP>0)paper(u,wP);
+ yearCounter(u);
+ options(u,u<3.4?1:u>=T_Q&&u<T_F?1:0);
+ cards(t);
+ if(wP>0.5)txt('ILLUSTRATION OF THE 1977 PRINTOUT',CX,1428,24,'rgba(255,255,255,.75)',1,'Mont');
+ if(wS>0.5||wN>0.5)txt('SKY DRIFT SPED UP',CX,1100,24,'rgba(255,255,255,.6)',1,'Mont')}
+Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true});
+</script>
