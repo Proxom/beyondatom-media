@@ -113,6 +113,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 96 | 29 Ara 17:00 | How Many Stars Can You See Tonight? ✨ | naked-eye star count / light pollution | planlı (Metricool 487933737) |
 | 97 | 30 Ara 17:00 | How Close Will This Asteroid Pass Earth? ☄️ | apophis 2029 flyby | planlı (Metricool 489606242) |
 | 98 | 31 Ara 17:00 | Don't Miss These 4 Sky Dates in 2027 🌘 | 2027 sky events (yearly list) | planlı (Metricool 491705260) |
+| 99 | 01 Oca 17:00 | What Sent This 72-Second Signal From Space? 📡 | wow signal | planlı (Metricool 493756811) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
@@ -179,3 +180,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - apophis 2029 flyby = asteroid close approach = 'asteroid closer than satellites' = friday the 13th asteroid = near-earth asteroid flyby / planetary defense (Apophis: 13 Nis 2029, yüzeyden ~32.000 km, GEO'dan yakın, ort. 340 m ~ Eyfel, Ay'dan ~12 kat yakın, Doğu Yarımküre'den çıplak gözle, 100+ yıl risk yok KULLANILDI; DART/Dimorphos çarpması ya da Bennu numunesi ayrı konu sayılabilir ama önce kontrol et)
 
 - 2027 sky events (yearly list) = '<year> sky: dates to save' = 2027 eclipses = 'eclipse of the century' / longest eclipse = annular 'ring of fire' (6 Şub 2027 halkalı tutulma, Güney Amerika + Batı Afrika; 19 Şub Mars karşı konumu (Jüpiter 10-11 Şub, ~10°); 6 May Eta Aquariid yeni Ay'da, ZHR 50; 2 Ağu 2027 tam tutulma, Luksor yakını 6 dk 23 sn, karada 2114'e kadar en uzun KULLANILDI; Ocak listesi #91 olayları kullanılmadı. Şubat 2027 aylık listesi yapılırsa halkalı tutulma ve Mars burada kullanıldı: başka olay seç. 'Ay neden Güneş'i tam örter' (p_eclipse-fit, yayınlanmadı) ayrı konu sayılabilir ama önce kontrol et; Ağustos 2027 tutulması tek başına (yol haritası, Luksor) yakın tekrar sayılır, Erkan onayı olmadan yapılmaz)
+
+- wow signal = 6EQUJ5 = big ear 1977 signal = 'signal from space no explanation' = seti radio signal mystery = hydrogen line 1420 mhz (Wow!: 15 Ağu 1977, Big Ear, U = gürültünün ~30 katı, 72 sn = gökteki sabit noktanın ışın genişliğinden geçişi, 1420 MHz, 49 yıl tekrar duyulmadı, Big Ear 1998 yıkıldı, Méndez 2024 magnetar + hidrojen bulutu hipotezi, 2025 1420,726 MHz / 250 Jy KULLANILDI; başka bir 'açıklanamayan sinyal' (FRB'ler, BLC1, Tabby yıldızı) ayrı konu sayılabilir ama önce kontrol et; magnetar tek başına (en güçlü mıknatıs) ayrı konu sayılabilir ama önce kontrol et)
