@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const v=process.argv[2],D=+process.argv[3];
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:1080,height:1920}});
 p.on('pageerror',e=>console.log('E',e.message));
-await p.goto((process.env.BASE||'file://'+__dirname)+'/p_'+v+'.html');await p.waitForFunction('window.TEXREADY===true');
+await p.goto((process.env.BASE||(process.env.BASE||'file://'+__dirname))+'/p_'+v+'.html');await p.waitForFunction('window.TEXREADY===true');
 const bad=await p.evaluate((D)=>{const ctx=document.getElementById('c').getContext('2d');const of=ctx.fillText.bind(ctx);const B={};
  ctx.fillText=function(s,px,py){const m=ctx.measureText(s);const tr=ctx.getTransform();const X=tr.a*px+tr.e,Y=tr.d*py+tr.f;const w=m.width*tr.a;
   let x0=ctx.textAlign==='center'?X-w/2:ctx.textAlign==='right'?X-w:X;const x1=x0+w;const sz=parseFloat((ctx.font.match(/([\d.e+-]+)px/)||[0,0])[1]);

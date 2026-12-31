@@ -1,0 +1,160 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- space-smell ("Life in Space"): what does space smell like?
+     You can't smell vacuum: suits are sealed; the smell is noticed after the airlock is repressurized, on suits, helmets and tools
+     (Don Pettit, NASA "Letters to Earth" 2012; Tom Jones, Air & Space/Smithsonian 2016).
+     Descriptions: seared steak, hot metal, sweet welding fumes (Pettit), gunpowder, ozone; Alexander Gerst (ESA): walnuts + motorbike brake pads
+     (NASA Ames "Interesting fact of the month", Dec 2021). Moon dust: spent gunpowder (Apollo 15 Scott, NASA/TM-2005-213610; Schmitt via Space.com 2014).
+     Likely explanation (hypothesis): atomic oxygen clings to suits, meets cabin O2 and makes ozone O3 (Jones; Live Science 2023; BBC 2025: cause still a mystery).
+     Photos (NASA, public domain): iss042e288180 (Terry Virts spacewalk, 2015), iss036e019886 (Quest airlock EVA prep, 2013),
+     sts113-340-029 (Pettit helps Herrington in the Quest airlock, 2002), AS17-145-22224 (Cernan in the LM after an EVA, 1972).
+     Smell wisps, atoms, icons: illustrations. -->
+<script>
+const W=1080,H=1920,FPS=30,D=33.4,LOOP=D;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const IM={};const SRC={eva:'img/smell-eva-iss042e288180.jpg',air:'img/smell-airlock-iss036e019886.jpg',suits:'img/smell-suits-sts113-340-029.jpg',moon:'img/smell-cernan-as17-145-22224.jpg'};
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+function band(y0,h,al){const g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,'+(0.55*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,h)}
+// ---- timeline ----
+const C1=5.0,C2=11.1,C3=18.3,C4=21.8,C5=30.5;
+const XF=0.25;
+function win(u,a,b){ // 0..1 weight of a scene [a,b) with crossfades
+ const i=a<=0?1:ease((u-(a-XF))/(2*XF)), o=b>=D?1:ease(((b+XF)-u)/(2*XF));return Math.min(i,o)}
+function photo(im,cx,cy,z,al,filt){if(al<=0.01)return;const s=Math.max(W/im.width,H/im.height)*z;const dw=im.width*s,dh=im.height*s;
+ let ox=W/2-cx*dw,oy=H/2-cy*dh;ox=cl(ox,W-dw,0);oy=cl(oy,H-dh,0);x.save();x.globalAlpha=al;if(filt)x.filter=filt;x.drawImage(im,ox,oy,dw,dh);x.restore()}
+// soft smell puffs rising from (x0,y0) (illustration); col = "r,g,b"
+function wisp(x0,y0,u,seed,col,al,scale){if(al<=0.01)return;const r=rnd(seed);const sc=scale||1;col=col.replace(/rgba\(|,1\)/g,'');
+ x.save();for(let k=0;k<5;k++){const ph=r(),sp=0.32+r()*0.2,dx=(r()-0.5)*60*sc;const life=(u*sp+ph)%1;
+  const px=x0+dx+Math.sin(u*1.3+k*2)*22*sc*life,py=y0-life*300*sc;const rr=(30+90*life)*sc;
+  const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,'rgba('+col+','+(0.30*al*Math.sin(Math.PI*life))+')');g.addColorStop(1,'rgba('+col+',0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,7);x.fill()}
+ x.restore()}
+// ---------- icons ----------
+function plate(cx,cy,r,al){const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(0,0,0,'+0.6*al+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function iconSteak(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);x.rotate(-0.15);
+ x.beginPath();x.moveTo(-95,-20);x.bezierCurveTo(-100,-75,-10,-85,40,-62);x.bezierCurveTo(105,-40,110,30,70,55);x.bezierCurveTo(30,85,-70,80,-92,35);x.closePath();
+ x.fillStyle='#f3e2c8';x.fill();x.save();x.scale(0.86,0.8);x.translate(4,0);x.beginPath();x.moveTo(-95,-20);x.bezierCurveTo(-100,-75,-10,-85,40,-62);x.bezierCurveTo(105,-40,110,30,70,55);x.bezierCurveTo(30,85,-70,80,-92,35);x.closePath();
+ const g=x.createLinearGradient(-90,-60,90,60);g.addColorStop(0,'#8a3b1e');g.addColorStop(1,'#5a2410');x.fillStyle=g;x.fill();x.clip();
+ x.strokeStyle='#2a0d05';x.lineWidth=11;for(let k=-3;k<=3;k++){x.beginPath();x.moveTo(-120+k*38,-90);x.lineTo(-20+k*38,100);x.stroke()}x.restore();
+ x.restore();for(let k=0;k<3;k++)wisp(cx-40+k*40,cy-60,u+k,31+k,'rgba(220,220,220,1)',al*0.8,0.45)}
+function iconMetal(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);
+ const g=x.createLinearGradient(-130,0,130,0);g.addColorStop(0,'#5a5a5e');g.addColorStop(.35,'#c0391b');g.addColorStop(.55,'#ffb347');g.addColorStop(.75,'#c0391b');g.addColorStop(1,'#5a5a5e');
+ x.shadowColor='#ff7a1a';x.shadowBlur=50+10*Math.sin(u*6);x.fillStyle=g;x.beginPath();x.roundRect(-140,-30,280,60,10);x.fill();x.shadowBlur=0;
+ x.globalAlpha=al*0.5;x.fillStyle='#fff3c4';x.fillRect(-40,-24,60,10);x.restore()}
+function iconWeld(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle='#55575c';x.fillRect(-150,30,300,26);x.fillStyle='#3d3f44';x.fillRect(-150,56,300,10);
+ const r=rnd(7);x.globalCompositeOperation='lighter';
+ for(let k=0;k<26;k++){const a=-Math.PI*(0.08+0.84*r()),sp=120+r()*120,ph=r();const life=(u*1.6+ph)%1;const d=life*sp;const px=Math.cos(a)*d,py=Math.sin(a)*d+life*life*90+20;
+  x.strokeStyle='rgba(255,'+(170+80*r()|0)+',80,'+(1-life)+')';x.lineWidth=4;x.beginPath();x.moveTo(px,py);x.lineTo(px-Math.cos(a)*18,py-Math.sin(a)*18+6);x.stroke()}
+ const gl=x.createRadialGradient(0,26,0,0,26,90);gl.addColorStop(0,'rgba(255,255,240,1)');gl.addColorStop(.25,'rgba(255,220,140,.8)');gl.addColorStop(1,'rgba(255,140,40,0)');x.fillStyle=gl;x.beginPath();x.arc(0,26,90+6*Math.sin(u*23),0,7);x.fill();
+ x.restore();wisp(cx+20,cy+10,u,77,'rgba(200,200,210,1)',al*0.7,0.5)}
+function iconNutBrake(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);
+ // walnut
+ x.save();x.translate(-120,0);x.fillStyle='#b9824a';x.beginPath();x.ellipse(0,0,70,82,0,0,7);x.fill();x.strokeStyle='#7a4f25';x.lineWidth=5;
+ x.beginPath();x.moveTo(0,-82);x.lineTo(0,82);x.stroke();for(let k=0;k<7;k++){const yy=-60+k*20;x.beginPath();x.moveTo(-8,yy);x.quadraticCurveTo(-40,yy+8,-58,yy-4);x.moveTo(8,yy);x.quadraticCurveTo(40,yy+8,58,yy-4);x.stroke()}x.restore();
+ txt('+',0,30,90,'#fff',al);
+ // brake disc
+ x.save();x.translate(125,0);x.rotate(u*1.2);const g=x.createRadialGradient(0,0,20,0,0,85);g.addColorStop(0,'#9a9ca2');g.addColorStop(1,'#606268');x.fillStyle=g;x.beginPath();x.arc(0,0,85,0,7);x.fill();
+ x.fillStyle='#2b2c30';for(let k=0;k<12;k++){const a=k/12*6.283;x.beginPath();x.arc(Math.cos(a)*58,Math.sin(a)*58,6,0,7);x.fill()}x.fillStyle='#3a3b40';x.beginPath();x.arc(0,0,26,0,7);x.fill();x.restore();
+ x.fillStyle='#c62f2f';x.beginPath();x.roundRect(165,-55,40,110,12);x.fill();
+ x.restore()}
+function iconPowder(cx,cy,s,al,u){x.save();x.globalAlpha=al;const r=rnd(5);
+ for(let k=0;k<9;k++){const ph=r();const life=(u*0.35+ph)%1;const px=cx+(r()-0.5)*200*s+life*40,py=cy+50-life*150*s;const rr=(40+70*life)*s;
+  const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,'rgba(190,190,195,'+0.55*Math.sin(Math.PI*life)+')');g.addColorStop(1,'rgba(150,150,155,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,7);x.fill()}
+ x.restore()}
+// ---------- hook overlay (frame 0 == last frame) ----------
+const OPTS=['NOTHING','ROSES','SEARED STEAK'];
+function hook(u,al,green){if(al<=0.01)return;band(300,360,al);
+ txt('WHAT DOES',495,450,92,'#fff',al);txt('SPACE SMELL LIKE?',495,560,fit('SPACE SMELL LIKE?',112,860),'#ffd166',al);
+ for(let i=0;i<3;i++){const y=1060+i*96;const pulse=1+0.035*Math.sin(u*4.2-i*1.1);const s=OPTS[i];const isG=green&&i==2;
+  x.save();x.globalAlpha=al;x.translate(495,y);x.scale(pulse,pulse);x.font='58px Anton';const w=Math.max(x.measureText(s).width+90,330);
+  x.fillStyle=isG?'rgba(40,170,90,.92)':'rgba(0,0,0,.6)';x.strokeStyle=isG?'#7dffb0':'rgba(255,255,255,.85)';x.lineWidth=4;x.beginPath();x.roundRect(-w/2,-46,w,80,40);x.fill();x.stroke();x.restore();
+  txt(s,495,y+18*pulse,58,'#fff',al)}}
+function credit(s,al){txt(s,930,1432,22,'rgba(255,255,255,.75)',al,'Mont','right')}
+// ---------- scenes ----------
+function sEva(u,al){if(al<=0)return;let z;if(u<C2)z=1+0.016*u;else z=1+0.014*(D-u);photo(IM.eva,0.49,0.5,z,al);
+ // vacuum outside: faint particles do nothing — no wisps here
+}
+function sAir(u,al){if(al<=0)return;const v=u-C1;photo(IM.air,0.42,0.42,1.02+0.018*v,al);
+ // air streaming in from the left (illustration)
+ const k=al*cl((u-7.0)/0.6)*cl((C2+0.2-u)/0.6);if(k>0.01){const r=rnd(11);x.save();x.globalCompositeOperation='lighter';
+  for(let i=0;i<70;i++){const yy=520+r()*820,sp=260+r()*260,ph=r()*1200;const xx=((u-7.0)*sp+ph)%1300-120;x.fillStyle='rgba(120,190,255,'+(0.35*k)+')';x.beginPath();x.arc(xx,yy+Math.sin(u*2+i)*14,3+r()*5,0,7);x.fill();
+   x.strokeStyle='rgba(140,200,255,'+(0.18*k)+')';x.lineWidth=2;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx-40,yy);x.stroke()}x.restore()}
+ // smell on the suit
+ const w=al*cl((u-9.3)/0.5);for(let i=0;i<4;i++)wisp(250+i*170,1380-(i%2)*60,u,101+i,'255,214,150',w,1.1)}
+function sSuits(u,al){if(al<=0)return;const v=u-C2;photo(IM.suits,0.6,0.62,1.22+0.016*v,al);
+ for(let i=0;i<5;i++)wisp(180+i*170,1400-(i%2)*60,u,201+i,'255,210,150',al,1.1)}
+function sMoon(u,al){if(al<=0)return;const v=u-C3;photo(IM.moon,0.42,0.5,1.03+0.02*v,al);
+ for(let i=0;i<4;i++)wisp(220+i*190,1420+(i%2)*40,u,301+i,'215,215,220',al,1.1)}
+// ---------- ozone diagram ----------
+const FY=980; // fabric top
+const AT=[170,305,440,575,710,845].map((ax,i)=>({x:ax,t:22.25+i*0.22,sx:150+((i*397)%700),o2t:25.0+i*0.25,side:i%2?1:-1,mt:26.9+i*0.12}));
+function atom(px,py,r,col,lab,al){x.save();x.globalAlpha=al;const g=x.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,'rgba(0,0,0,.6)');
+ x.shadowColor=col;x.shadowBlur=24;x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.restore();if(lab)txt(lab,px,py+r*0.38,r*1.05,'#fff',al)}
+function sOzone(u,al){if(al<=0)return;
+ photo(IM.air,0.42,0.42,1.12,al,'blur(14px) brightness(0.32)');
+ x.save();x.globalAlpha=al;
+ // suit fabric patch
+ const g=x.createLinearGradient(0,FY,0,FY+330);g.addColorStop(0,'#e9e9e4');g.addColorStop(1,'#9d9d98');x.fillStyle=g;x.fillRect(60,FY,870,330);
+ x.strokeStyle='rgba(120,120,115,.35)';x.lineWidth=2;for(let k=0;k<44;k++){x.beginPath();x.moveTo(60+k*20,FY);x.lineTo(60+k*20,FY+330);x.stroke()}for(let k=0;k<17;k++){x.beginPath();x.moveTo(60,FY+k*20);x.lineTo(930,FY+k*20);x.stroke()}
+ x.restore();
+ txt('SPACESUIT FABRIC',495,FY+200,48,'rgba(40,40,40,.85)',al,'Mont');
+ for(const a of AT){
+  // lone O atom falls and sticks (red)
+  const k=ease((u-a.t)/1.0);const ay=lerp(660,FY-44,k),ax=lerp(a.sx,a.x,k);
+  // O2 molecule arrives (blue)
+  const m=ease((u-a.o2t)/1.5);const ox=lerp(a.side<0?-60:W+60,a.x+(a.side<0?-48:48),m),oy=lerp(740,FY-120,m)+Math.sin(u*3+a.x)*10*(1-m);
+  const merged=u>=a.mt+1.2;
+  const rise=merged?ease((u-(a.mt+1.2))/2.2):0;
+  if(!merged){
+   if(u>=a.t-0.1)atom(ax,ay,44,'#ff5a4a','O',al*cl((u-a.t+0.1)/0.3));
+   if(u>=a.o2t){const al2=al*cl((u-a.o2t)/0.3);const jx=lerp(0,(a.x-ox)*0.55,ease((u-a.mt)/1.2)),jy=lerp(0,(FY-30-oy)*0.55,ease((u-a.mt)/1.2));
+    atom(ox+jx-34,oy+jy,38,'#4aa8ff','',al2);atom(ox+jx+34,oy+jy,38,'#4aa8ff','',al2)}
+  }else{
+   const cx=a.x,cy=lerp(FY-70,700,rise)+Math.sin(u*2+a.x)*12*rise;const al3=al*(1-ease((u-29.6)/0.8));
+   atom(cx-34,cy+16,34,'#3fd27a','',al3);atom(cx+34,cy+16,34,'#3fd27a','',al3);atom(cx,cy-28,34,'#3fd27a','',al3);
+   wisp(cx,cy-40,u,400+a.x,'rgba(140,255,190,1)',al3*rise,0.6)}
+ }
+ // text beats
+ txt('ONE LIKELY IDEA',495,395,58,'#ffd166',al);
+ const beats=[[22.0,24.75,'OUTSIDE: LONE OXYGEN ATOMS','STICK TO THE SUIT','#ff8a7a'],[24.75,26.8,'INSIDE: CABIN AIR','OXYGEN PAIRS (O2)','#8cc8ff'],[26.8,28.7,'O + O2 = OZONE (O3)','A SHARP, METALLIC SMELL','#7dffb0'],[28.7,C5+0.3,'NOBODY KNOWS FOR SURE','A HYPOTHESIS, NOT PROOF','#ffffff']];
+ for(const[a,b,l1,l2,c]of beats){const k=al*Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(410,230,k);txt(l1,495,500,fit(l1,78,860),c,k);txt(l2,495,570,fit(l2,46,860,'Mont'),'#fff',k,'Mont')}
+ txt('ATOMS: ILLUSTRATION, NOT TO SCALE',930,1432,22,'rgba(255,255,255,.7)',al,'Mont','right')}
+// ---------- cards ----------
+function cardsAt(u){
+ // S2
+ const C=[[C1+0.2,7.2,'BACK INSIDE','THE AIRLOCK','#fff','#ffd166'],[7.2,9.4,'THE AIRLOCK','FILLS WITH AIR','#fff','#8cc8ff'],[9.4,C2,'THE SMELL?','ON THE SUITS','#fff','#ffd166']];
+ for(const[a,b,l1,l2,c1,c2]of C){const k=Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(320,330,k);const s=Math.min(fit(l1,84,860),fit(l2,96,860));txt(l1,495,445,s*0.85,c1,k);txt(l2,495,445+s*1.02,s,c2,k)}
+ // S3: what astronauts describe
+ const S=[[11.25,12.3,'SEARED STEAK','',iconSteak,'#7dffb0'],[12.3,13.1,'HOT METAL','',iconMetal,'#ffd166'],[13.1,14.35,'WELDING FUMES','ASTRONAUT DON PETTIT',iconWeld,'#ffd166'],[14.35,C3,'WALNUTS + BRAKE PADS','ESA ASTRONAUT ALEXANDER GERST',iconNutBrake,'#ffd166']];
+ for(const[a,b,l1,l2,ic,c]of S){const k=Math.min(ease((u-a)/0.15),ease((b-u)/0.15));if(k<=0.01)continue;band(320,330,k);
+  const pop=1+0.12*(1-ease((u-a)/0.25));txt(l1,495,470,fit(l1,104,760)*pop,c,k);if(l2)txt(l2,495,540,30,'#fff',k,'Mont');
+  plate(495,1170,300,k);ic(495,1170,1.55,k,u)}
+ if(u>=11.25&&u<12.3){const k=Math.min(ease((u-11.25)/0.15),ease((12.3-u)/0.15));txt('YES, REALLY',495,1365,46,'#7dffb0',k,'Mont')}
+ // S4
+ const k4=Math.min(ease((u-(C3+0.2))/0.25),ease((C4-u)/0.2));if(k4>0.01){band(320,340,k4);txt('MOON DUST SMELLED LIKE',495,440,fit('MOON DUST SMELLED LIKE',70,860),'#fff',k4);
+  const k5=k4*ease((u-19.6)/0.25);txt('SPENT GUNPOWDER',495,555,fit('SPENT GUNPOWDER',112,780)*(1+0.1*(1-ease((u-19.6)/0.3))),'#ffd166',k5);
+  plate(495,1200,260,k5);iconPowder(495,1230,1.3,k5,u)}
+ // S6: question
+ const k6=Math.min(ease((u-30.75)/0.2),ease((32.2-u)/0.25));if(k6>0.01){band(820,200,k6);txt('WOULD YOU SNIFF IT?',495,945,fit('WOULD YOU SNIFF IT?',96,860),'#fff',k6)}
+ // follow line (must be gone before the loop frame)
+ const kf=Math.min(ease((u-32.1)/0.2),ease((33.2-u)/0.15));if(kf>0.01)txt('FOLLOW → NEW SPACE SHORT TOMORROW',495,1420,30,'#fff',kf,'Mont')}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';const u=Math.min(t,D);
+ x.fillStyle='#000';x.fillRect(0,0,W,H);
+ const wE=Math.max(win(u,-1,C1),win(u,C5,D+1)),wA=win(u,C1,C2),wS=win(u,C2,C3),wM=win(u,C3,C4),wO=win(u,C4,C5);
+ sEva(u,wE);sAir(u,wA);sSuits(u,wS);sMoon(u,wM);sOzone(u,wO);
+ // hook overlay at start and end (identical at u=0 and u=D)
+ const hk=u<C1?Math.min(1,ease((C1+0.1-u)/0.3)):u>=C5?Math.min(ease((u-(32.15))/0.35),1):0;
+ const hk2=u>=C5&&u<32.2?0:hk;hook(u<C1?u:u-D,hk2,false);
+ cardsAt(u);
+ if(wE>0.5&&(u<C1||u>=C5)&&!(u>32.05&&u<33.25))credit('PHOTO: SPACEWALK, ISS · NASA',wE);
+ if(wA>0.5)credit('PHOTO: ISS AIRLOCK · NASA',wA);
+ if(wS>0.5)credit('PHOTO: SPACESUITS, ISS AIRLOCK · NASA',wS);
+ if(wM>0.5)credit('PHOTO: APOLLO 17, 1972 · NASA',wM)}
+let n=0;const keys=Object.keys(SRC);for(const kk of keys){const im=new Image();im.onload=()=>{if(++n==keys.length)Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true})};im.src=SRC[kk];IM[kk]=im}
+</script>
