@@ -27,7 +27,7 @@ def pad(freqs, t0, t1, amp, fc=750):
 
 
 # warm, curious pads (major-ish), one chord per scene; no bright tones
-P = pad([55.0, 82.41, 138.59], 0, 5.3, .05, 650) + pad([61.74, 92.5, 146.83], 4.8, 11.4, .05, 650) + pad([65.41, 98.0, 164.81], 10.9, 18.6, .05, 700)
+P = pad([55.0, 82.41, 138.59], 0, 5.3, .05, 650) + pad([61.74, 92.5, 146.83], 4.8, 8.9, .05, 650) + pad([65.41, 98.0, 164.81], 8.4, 18.6, .05, 700)
 P += pad([49.0, 73.42, 123.47], 18.1, 22.1, .05, 600) + pad([58.27, 87.31, 146.83], 21.6, 30.8, .05, 650) + pad([55.0, 82.41, 138.59], 30.3, D, .05, 650)
 add(P, -.25); add(np.roll(P, 900), .25)
 add(env([(0, .25), (D, .25)]) * .3 * np.sin(2 * np.pi * 41.2 * t), 0)
@@ -38,9 +38,9 @@ def thump(t0, amp, f0=90, f1=45, dur=1.4, pan=0):
 def whoosh(tc, amp, dur=.9, pan=0, fc=600):
     n = int(dur * SR); w = lp(rng.standard_normal(n), fc); e = np.sin(np.pi * np.linspace(0, 1, n)) ** 2
     add(w * e * amp * 2.5, pan - .3, int((tc - dur / 2) * SR)); add(np.roll(w, 500) * e * amp * 2.5, pan + .3, int((tc - dur / 2) * SR))
-for t0 in (5.0, 11.1, 18.3, 21.8, 30.5): thump(t0, .5); whoosh(t0 - .05, .2, .7)
+for t0 in (5.0, 8.6, 18.3, 21.8, 30.5): thump(t0, .5); whoosh(t0 - .05, .2, .7)
 # airlock refills: long, low air rush (low-passed, no hiss)
-whoosh(8.3, .5, 2.6, 0, 500)
+whoosh(7.7, .5, 2.0, 0, 500)
 # card pops (soft, low)
 for t0 in (11.25, 12.3, 13.1, 14.35): thump(t0, .35, 110, 60, .9)
 thump(19.6, .55, 75, 35, 2.0)   # gunpowder

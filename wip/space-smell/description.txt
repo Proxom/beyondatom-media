@@ -1,9 +1,9 @@
 Nothing, roses, or seared steak? Guess before the end 👇
 
 You can't smell space directly: in a spacesuit the helmet is sealed, and in the vacuum there is no air to carry a smell. But after a spacewalk, when the airlock fills with air again and the helmets come off, astronauts notice a smell on their suits, helmets and tools.
-How do they describe it? Seared steak, hot metal and sweet welding fumes (NASA astronaut Don Pettit: "a rather pleasant sweet metallic sensation"). Others say ozone, hot electrical insulation or gunpowder. ESA astronaut Alexander Gerst: "a mixture between walnuts and the brake pads of my motorbike."
+How do they describe it? Seared steak, something metallic, and sweet welding fumes (NASA astronaut Don Pettit: "a rather pleasant sweet metallic sensation"). Others say ozone, hot electrical insulation or gunpowder. ESA astronaut Alexander Gerst: "a mixture between walnuts and the brake pads of my motorbike."
 On the Moon: when the Apollo astronauts took their helmets off inside the lunar module, the Moon dust on their suits smelled like spent gunpowder.
-Why? Nobody knows for sure. One likely idea: around the space station there are traces of oxygen, and sunlight splits some of it into single oxygen atoms. These cling to suits, airlock walls and tools. When the airlock is filled with air again, they react with the oxygen in the cabin air (O2) and make ozone (O3), which has a sharp, metallic smell. Other chemicals may add to the mix.
+Why? Nobody knows for sure. One leading idea: around the space station there are traces of air, mostly single oxygen atoms, made when sunlight splits oxygen molecules. These cling to suits, airlock walls and tools. When the airlock is filled with air again, they react with the oxygen in the cabin air (O2) and make ozone (O3), which has a sharp, metallic smell. It is a hypothesis, not proof, and other chemicals may add to the mix.
 
 About the video: real NASA photos plus original animation drawn in code. The smell clouds, icons and atoms are illustrations (atoms not to scale). The suit photo shows astronauts in the space station's airlock.
 

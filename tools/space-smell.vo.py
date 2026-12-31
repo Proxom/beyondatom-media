@@ -5,11 +5,11 @@ k = Kokoro('/tmp/claude-0/kokoro/kokoro-v1.0.onnx', '/tmp/claude-0/kokoro/voices
 L = {
  'l1': 'What does space smell like? Out here, astronauts can\'t tell. Their helmets are sealed.',
  'l2': 'But back inside, the airlock fills with air, the helmets come off, and there it is. On their suits.',
- 'l3': 'Seared steak. Hot metal. Sweet welding fumes.',
+ 'l3': 'Seared steak. Something metallic. Sweet welding fumes.',
  'l4': 'One astronaut said: walnuts and motorbike brake pads.',
  'l5': 'And on the Moon, the dust smelled like spent gunpowder.',
- 'l6': 'One likely idea: single oxygen atoms cling to the suit, then meet the cabin air and make ozone. Nobody knows for sure.',
- 'l7': 'So, would you sniff it?',
+ 'l6': 'One leading idea: single oxygen atoms cling to the suit, then meet the cabin air and make ozone. Nobody knows for sure.',
+ 'l7': 'Steak, metal, or gunpowder?',
 }
 for n, s in L.items():
     if len(sys.argv) > 1 and n not in sys.argv[1:]: continue

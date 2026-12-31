@@ -21,7 +21,7 @@ function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globa
 function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
 function band(y0,h,al){const g=x.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,'+(0.55*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,h)}
 // ---- timeline ----
-const C1=5.0,C2=11.1,C3=18.3,C4=21.8,C5=30.5;
+const C1=5.0,C2=8.6,C3=18.3,C4=21.8,C5=30.5;
 const XF=0.25;
 function win(u,a,b){ // 0..1 weight of a scene [a,b) with crossfades
  const i=a<=0?1:ease((u-(a-XF))/(2*XF)), o=b>=D?1:ease(((b+XF)-u)/(2*XF));return Math.min(i,o)}
@@ -55,8 +55,8 @@ function iconWeld(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.s
  x.restore();wisp(cx+20,cy+10,u,77,'rgba(200,200,210,1)',al*0.7,0.5)}
 function iconNutBrake(cx,cy,s,al,u){x.save();x.globalAlpha=al;x.translate(cx,cy);x.scale(s,s);
  // walnut
- x.save();x.translate(-120,0);x.fillStyle='#b9824a';x.beginPath();x.ellipse(0,0,70,82,0,0,7);x.fill();x.strokeStyle='#7a4f25';x.lineWidth=5;
- x.beginPath();x.moveTo(0,-82);x.lineTo(0,82);x.stroke();for(let k=0;k<7;k++){const yy=-60+k*20;x.beginPath();x.moveTo(-8,yy);x.quadraticCurveTo(-40,yy+8,-58,yy-4);x.moveTo(8,yy);x.quadraticCurveTo(40,yy+8,58,yy-4);x.stroke()}x.restore();
+ x.save();x.translate(-120,0);const wg=x.createRadialGradient(-20,-25,10,0,0,80);wg.addColorStop(0,'#c99a62');wg.addColorStop(1,'#7d5228');x.fillStyle=wg;x.beginPath();x.moveTo(0,-80);x.bezierCurveTo(60,-78,74,-10,62,30);x.bezierCurveTo(50,72,14,82,0,82);x.bezierCurveTo(-14,82,-50,72,-62,30);x.bezierCurveTo(-74,-10,-60,-78,0,-80);x.fill();x.strokeStyle='#5e3b18';x.lineWidth=6;
+ x.beginPath();x.moveTo(0,-80);x.lineTo(0,82);x.stroke();x.lineWidth=3;x.globalAlpha*=0.6;for(let k=0;k<9;k++){const r2=rnd(50+k);const px=(r2()-0.5)*90,py=(r2()-0.5)*120;x.beginPath();x.arc(px,py,6+r2()*10,r2()*6,r2()*6+2);x.stroke()}x.restore();
  txt('+',0,30,90,'#fff',al);
  // brake disc
  x.save();x.translate(125,0);x.rotate(u*1.2);const g=x.createRadialGradient(0,0,20,0,0,85);g.addColorStop(0,'#9a9ca2');g.addColorStop(1,'#606268');x.fillStyle=g;x.beginPath();x.arc(0,0,85,0,7);x.fill();
@@ -82,11 +82,11 @@ function sEva(u,al){if(al<=0)return;let z;if(u<C2)z=1+0.016*u;else z=1+0.014*(D-
 }
 function sAir(u,al){if(al<=0)return;const v=u-C1;photo(IM.air,0.42,0.42,1.02+0.018*v,al);
  // air streaming in from the left (illustration)
- const k=al*cl((u-7.0)/0.6)*cl((C2+0.2-u)/0.6);if(k>0.01){const r=rnd(11);x.save();x.globalCompositeOperation='lighter';
-  for(let i=0;i<70;i++){const yy=520+r()*820,sp=260+r()*260,ph=r()*1200;const xx=((u-7.0)*sp+ph)%1300-120;x.fillStyle='rgba(120,190,255,'+(0.35*k)+')';x.beginPath();x.arc(xx,yy+Math.sin(u*2+i)*14,3+r()*5,0,7);x.fill();
+ const k=al*cl((u-6.8)/0.5)*cl((C2+0.2-u)/0.5);if(k>0.01){const r=rnd(11);x.save();x.globalCompositeOperation='lighter';
+  for(let i=0;i<70;i++){const yy=520+r()*820,sp=260+r()*260,ph=r()*1200;const xx=((u-6.8)*sp+ph)%1300-120;x.fillStyle='rgba(120,190,255,'+(0.35*k)+')';x.beginPath();x.arc(xx,yy+Math.sin(u*2+i)*14,3+r()*5,0,7);x.fill();
    x.strokeStyle='rgba(140,200,255,'+(0.18*k)+')';x.lineWidth=2;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx-40,yy);x.stroke()}x.restore()}
  // smell on the suit
- const w=al*cl((u-9.3)/0.5);for(let i=0;i<4;i++)wisp(250+i*170,1380-(i%2)*60,u,101+i,'255,214,150',w,1.1)}
+ const w=al*cl((u-8.0)/0.5);for(let i=0;i<4;i++)wisp(250+i*170,1380-(i%2)*60,u,101+i,'255,214,150',w,1.1)}
 function sSuits(u,al){if(al<=0)return;const v=u-C2;photo(IM.suits,0.6,0.62,1.22+0.016*v,al);
  for(let i=0;i<5;i++)wisp(180+i*170,1400-(i%2)*60,u,201+i,'255,210,150',al,1.1)}
 function sMoon(u,al){if(al<=0)return;const v=u-C3;photo(IM.moon,0.42,0.5,1.03+0.02*v,al);
@@ -95,7 +95,7 @@ function sMoon(u,al){if(al<=0)return;const v=u-C3;photo(IM.moon,0.42,0.5,1.03+0.
 const FY=980; // fabric top
 const AT=[170,305,440,575,710,845].map((ax,i)=>({x:ax,t:22.25+i*0.22,sx:150+((i*397)%700),o2t:25.0+i*0.25,side:i%2?1:-1,mt:26.9+i*0.12}));
 function atom(px,py,r,col,lab,al){x.save();x.globalAlpha=al;const g=x.createRadialGradient(px-r*.35,py-r*.35,r*.1,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(.25,col);g.addColorStop(1,'rgba(0,0,0,.6)');
- x.shadowColor=col;x.shadowBlur=24;x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.restore();if(lab)txt(lab,px,py+r*0.38,r*1.05,'#fff',al)}
+ x.shadowColor=col;x.shadowBlur=24;x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.restore();if(lab)txt(lab,px,py+r*0.36,r*0.95,'#fff',al,'Mont')}
 function sOzone(u,al){if(al<=0)return;
  photo(IM.air,0.42,0.42,1.12,al,'blur(14px) brightness(0.32)');
  x.save();x.globalAlpha=al;
@@ -112,8 +112,24 @@ function sOzone(u,al){if(al<=0)return;
   const merged=u>=a.mt+1.2;
   const rise=merged?ease((u-(a.mt+1.2))/2.2):0;
   if(!merged){
-   if(u>=a.t-0.1)atom(ax,ay,44,'#ff5a4a','O',al*cl((u-a.t+0.1)/0.3));
+   
    if(u>=a.o2t){const al2=al*cl((u-a.o2t)/0.3);const jx=lerp(0,(a.x-ox)*0.55,ease((u-a.mt)/1.2)),jy=lerp(0,(FY-30-oy)*0.55,ease((u-a.mt)/1.2));
+    atom(ox+jx-34,oy+jy,38,'#4aa8ff','',al2);atom(ox+jx+34,oy+jy,38,'#4aa8ff','',al2)}
+  }else{
+   const cx=a.x,cy=lerp(FY-70,700,rise)+Math.sin(u*2+a.x)*12*rise;const al3=0;
+   atom(cx-34,cy+16,34,'#3fd27a','',al3);atom(cx+34,cy+16,34,'#3fd27a','',al3);atom(cx,cy-28,34,'#3fd27a','',al3);
+   wisp(cx,cy-40,u,400+a.x,'rgba(140,255,190,1)',al3*rise,0.6)}
+ }
+ for(const a of AT){
+  // lone O atom falls and sticks (red)
+  const k=ease((u-a.t)/1.0);const ay=lerp(660,FY-44,k),ax=lerp(a.sx,a.x,k);
+  // O2 molecule arrives (blue)
+  const m=ease((u-a.o2t)/1.5);const ox=lerp(a.side<0?-60:W+60,a.x+(a.side<0?-48:48),m),oy=lerp(740,FY-120,m)+Math.sin(u*3+a.x)*10*(1-m);
+  const merged=u>=a.mt+1.2;
+  const rise=merged?ease((u-(a.mt+1.2))/2.2):0;
+  if(!merged){
+   if(u>=a.t-0.1)atom(ax,ay,44,'#ff5a4a','O',al*cl((u-a.t+0.1)/0.3));
+   if(false){const al2=al*cl((u-a.o2t)/0.3);const jx=lerp(0,(a.x-ox)*0.55,ease((u-a.mt)/1.2)),jy=lerp(0,(FY-30-oy)*0.55,ease((u-a.mt)/1.2));
     atom(ox+jx-34,oy+jy,38,'#4aa8ff','',al2);atom(ox+jx+34,oy+jy,38,'#4aa8ff','',al2)}
   }else{
    const cx=a.x,cy=lerp(FY-70,700,rise)+Math.sin(u*2+a.x)*12*rise;const al3=al*(1-ease((u-29.6)/0.8));
@@ -121,27 +137,31 @@ function sOzone(u,al){if(al<=0)return;
    wisp(cx,cy-40,u,400+a.x,'rgba(140,255,190,1)',al3*rise,0.6)}
  }
  // text beats
- txt('ONE LIKELY IDEA',495,395,58,'#ffd166',al);
- const beats=[[22.0,24.75,'OUTSIDE: LONE OXYGEN ATOMS','STICK TO THE SUIT','#ff8a7a'],[24.75,26.8,'INSIDE: CABIN AIR','OXYGEN PAIRS (O2)','#8cc8ff'],[26.8,28.7,'O + O2 = OZONE (O3)','A SHARP, METALLIC SMELL','#7dffb0'],[28.7,C5+0.3,'NOBODY KNOWS FOR SURE','A HYPOTHESIS, NOT PROOF','#ffffff']];
- for(const[a,b,l1,l2,c]of beats){const k=al*Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(410,230,k);txt(l1,495,500,fit(l1,78,860),c,k);txt(l2,495,570,fit(l2,46,860,'Mont'),'#fff',k,'Mont')}
+ txt('ONE LEADING IDEA',495,395,58,'#ffd166',al);
+ const beats=[[22.0,24.75,'OUTSIDE: LONE OXYGEN ATOMS','STICK TO THE SUIT','#ff8a7a'],[24.75,26.8,'INSIDE: CABIN AIR','OXYGEN PAIRS','#8cc8ff'],[26.8,28.7,'FORMULA','A SHARP, METALLIC SMELL','#7dffb0'],[28.7,C5+0.3,'NOBODY KNOWS FOR SURE','A HYPOTHESIS, NOT PROOF','#ffffff']];
+ for(const[a,b,l1,l2,c]of beats){const k=al*Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(410,230,k);if(l1=='FORMULA')formula(495,500,k);else txt(l1,495,500,fit(l1,78,860),c,k);txt(l2,495,570,fit(l2,46,860,'Mont'),'#fff',k,'Mont')}
  txt('ATOMS: ILLUSTRATION, NOT TO SCALE',930,1432,22,'rgba(255,255,255,.7)',al,'Mont','right')}
+function formula(cx,y,al){ // O + O2 = OZONE (O3) with real subscripts, Montserrat (no 0/O confusion)
+ const parts=[['O',0],[' + O',0],['2',1],[' = OZONE (O',0],['3',1],[')',0]];const B=66,S=40;x.save();let w=0;
+ for(const[t,sub]of parts){x.font=(sub?S:B)+'px Mont';w+=x.measureText(t).width}let px=cx-w/2;x.restore();
+ for(const[t,sub]of parts){x.save();x.font=(sub?S:B)+'px Mont';const tw=x.measureText(t).width;x.restore();txt(t,px,y+(sub?14:0),sub?S:B,'#7dffb0',al,'Mont','left');px+=tw}}
 // ---------- cards ----------
 function cardsAt(u){
  // S2
- const C=[[C1+0.2,7.2,'BACK INSIDE','THE AIRLOCK','#fff','#ffd166'],[7.2,9.4,'THE AIRLOCK','FILLS WITH AIR','#fff','#8cc8ff'],[9.4,C2,'THE SMELL?','ON THE SUITS','#fff','#ffd166']];
+ const C=[[C1+0.2,6.9,'BACK INSIDE','THE AIRLOCK','#fff','#ffd166'],[6.9,8.6,'THE AIRLOCK','FILLS WITH AIR','#fff','#8cc8ff'],[8.6,11.1,'HELMETS OFF. THE SMELL?','ON THE SUITS','#fff','#ffd166']];
  for(const[a,b,l1,l2,c1,c2]of C){const k=Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(320,330,k);const s=Math.min(fit(l1,84,860),fit(l2,96,860));txt(l1,495,445,s*0.85,c1,k);txt(l2,495,445+s*1.02,s,c2,k)}
  // S3: what astronauts describe
- const S=[[11.25,12.3,'SEARED STEAK','',iconSteak,'#7dffb0'],[12.3,13.1,'HOT METAL','',iconMetal,'#ffd166'],[13.1,14.35,'WELDING FUMES','ASTRONAUT DON PETTIT',iconWeld,'#ffd166'],[14.35,C3,'WALNUTS + BRAKE PADS','ESA ASTRONAUT ALEXANDER GERST',iconNutBrake,'#ffd166']];
+ const S=[[11.25,12.3,'SEARED STEAK','',iconSteak,'#7dffb0'],[12.3,13.1,'METALLIC','',iconMetal,'#ffd166'],[13.1,14.35,'WELDING FUMES','ASTRONAUT DON PETTIT',iconWeld,'#ffd166'],[14.35,C3,'WALNUTS + BRAKE PADS','ESA ASTRONAUT ALEXANDER GERST',iconNutBrake,'#ffd166']];
  for(const[a,b,l1,l2,ic,c]of S){const k=Math.min(ease((u-a)/0.15),ease((b-u)/0.15));if(k<=0.01)continue;band(320,330,k);
   const pop=1+0.12*(1-ease((u-a)/0.25));txt(l1,495,470,fit(l1,104,760)*pop,c,k);if(l2)txt(l2,495,540,30,'#fff',k,'Mont');
   plate(495,1170,300,k);ic(495,1170,1.55,k,u)}
- if(u>=11.25&&u<12.3){const k=Math.min(ease((u-11.25)/0.15),ease((12.3-u)/0.15));txt('YES, REALLY',495,1365,46,'#7dffb0',k,'Mont')}
+ if(u>=11.25&&u<12.3){const k=Math.min(ease((u-11.25)/0.15),ease((12.3-u)/0.15));txt('A REAL ASTRONAUT DESCRIPTION',495,1365,40,'#7dffb0',k,'Mont')}
  // S4
  const k4=Math.min(ease((u-(C3+0.2))/0.25),ease((C4-u)/0.2));if(k4>0.01){band(320,340,k4);txt('MOON DUST SMELLED LIKE',495,440,fit('MOON DUST SMELLED LIKE',70,860),'#fff',k4);
   const k5=k4*ease((u-19.6)/0.25);txt('SPENT GUNPOWDER',495,555,fit('SPENT GUNPOWDER',112,780)*(1+0.1*(1-ease((u-19.6)/0.3))),'#ffd166',k5);
   plate(495,1200,260,k5);iconPowder(495,1230,1.3,k5,u)}
  // S6: question
- const k6=Math.min(ease((u-30.75)/0.2),ease((32.2-u)/0.25));if(k6>0.01){band(820,200,k6);txt('WOULD YOU SNIFF IT?',495,945,fit('WOULD YOU SNIFF IT?',96,860),'#fff',k6)}
+ const k6=Math.min(ease((u-30.75)/0.2),ease((32.2-u)/0.25));if(k6>0.01){band(780,260,k6);txt('STEAK, METAL',495,900,92,'#fff',k6);txt('OR GUNPOWDER?',495,1000,92,'#ffd166',k6)}
  // follow line (must be gone before the loop frame)
  const kf=Math.min(ease((u-32.1)/0.2),ease((33.2-u)/0.15));if(kf>0.01)txt('FOLLOW → NEW SPACE SHORT TOMORROW',495,1420,30,'#fff',kf,'Mont')}
 function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';const u=Math.min(t,D);
