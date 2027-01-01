@@ -1,0 +1,132 @@
+<!doctype html><meta charset=utf8>
+<style>@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}@font-face{font-family:Mont;src:url(fonts/Montserrat-ExtraBold.ttf)}body{margin:0;background:#000}</style>
+<body><canvas id=c width=1080 height=1920></canvas>
+<!-- landing-four-worlds (series "Who Wins?" / same thing on 4 worlds): four real landings race on one sped-up clock.
+     Moon: Apollo 11 powered descent 102:33:05 -> touchdown 102:45:40 = 12 min 35 s (NASA Apollo 11 Mission Report / ALSJ). No air: engine only.
+     Mars: Curiosity "seven minutes of terror", top of the atmosphere to the surface, about 7 min (NASA JPL). Heat shield, parachute, rockets.
+     Earth: Artemis I Orion, entry interface 12:20:14 -> splashdown 12:39:41 EST = 19 min 27 s (NASA Artemis I press kit). Heat, then parachutes.
+     Titan: Huygens, entry to landing 2 h 27 min 50 s (Cassini Final Mission Report, Huygens volume; ESA). Main chute, then a smaller drogue chute.
+     Titan air ~4x denser than Earth's near the surface, gravity ~1/7 of Earth's (NASA Dragonfly).
+     Landers, skies and the heights are illustrations; the clock is sped up (the factor is shown on screen).
+     Images (public domain): Moon NASA GSFC e001861; Mars Viking PIA00407; Earth NASA SVS Blue Marble 2915; Titan Cassini PIA14602 (NASA/JPL-Caltech/Space Science Institute). -->
+<script>
+const W=1080,H=1920,FPS=30,D=30.2,LOOP=30.0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const STARS=(()=>{const r=rnd(11),L=[];for(let k=0;k<340;k++)L.push([r()*W,r()*H,0.5+r()*1.6,r()*6.28]);return L})();
+const IM={};const SRC={moon:'img/moon-gsfc-e001861.jpg',mars:'img/mars-pia00407.jpg',earth:'img/earth-disk-1200.jpg',titan:'img/titan-pia14602.jpg'};
+const GEO={earth:[600,600,596],mars:[700,700,697],moon:[600,600,600],titan:[521,524,250]};
+function txt(s,px,py,size,col,al,font,align){if(al<=0.01)return;x.save();x.globalAlpha=cl(al);x.font=size+'px '+(font||'Anton');x.textAlign=align||'center';x.textBaseline='alphabetic';
+ x.fillStyle=col||'#fff';x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=22;x.fillText(s,px,py);x.shadowBlur=6;x.fillText(s,px,py);x.restore()}
+function fit(s,size,maxw,font){x.font=size+'px '+(font||'Anton');const w=x.measureText(s).width;return w>maxw?size*maxw/w:size}
+// ---- timeline (s) ----
+const T_MARS=6.6,T_MOON=10.2,T_EARTH=13.8,T_TITAN=24.4,T_G=15.1,T_WHY=18.9,T_Q=26.9,T_F=28.7;
+// one shared mission clock c(t) in real seconds: monotone cubic through the four landing moments
+const KN=[[0,0],[T_MARS,420],[T_MOON,755],[T_EARTH,1167],[T_TITAN,8870]];
+const SL=(()=>{const n=KN.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((KN[i+1][1]-KN[i][1])/(KN[i+1][0]-KN[i][0]));
+ m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2/(1/d[i-1]+1/d[i]);return m})();
+function clock(t){if(t<=0)return 0;if(t>=T_TITAN)return 8870;let i=0;while(t>KN[i+1][0])i++;const [t0,c0]=KN[i],[t1,c1]=KN[i+1],h=t1-t0,s=(t-t0)/h;
+ const h00=2*s*s*s-3*s*s+1,h10=s*s*s-2*s*s+s,h01=-2*s*s*s+3*s*s,h11=s*s*s-s*s;return h00*c0+h10*h*SL[i]+h01*c1+h11*h*SL[i+1]}
+// lanes
+const LX=[175,385,595,805],LW=196,LY0=600,SURF=1352,TOPY=850;
+const LN=[
+ {k:'moon',n:'MOON',m:'APOLLO 11 (1969)',T:755,tl:T_MOON,air:0},
+ {k:'mars',n:'MARS',m:'CURIOSITY (2012)',T:420,tl:T_MARS,air:0.25},
+ {k:'earth',n:'EARTH',m:'ORION (2022)',T:1167,tl:T_EARTH,air:0.7},
+ {k:'titan',n:'TITAN',m:'HUYGENS (2005)',T:8870,tl:T_TITAN,air:1}];
+function fmtT(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;const p=v=>String(v).padStart(2,'0');return h?h+':'+p(m)+':'+p(ss):m+':'+p(ss)}
+function skyGrad(i){const g=x.createLinearGradient(0,LY0,0,SURF);
+ if(i==0){g.addColorStop(0,'#020309');g.addColorStop(1,'#06070e')}
+ else if(i==1){g.addColorStop(0,'#05040a');g.addColorStop(.6,'rgba(90,52,34,1)');g.addColorStop(1,'rgba(196,132,86,1)')}
+ else if(i==2){g.addColorStop(0,'#040818');g.addColorStop(.45,'#163a78');g.addColorStop(1,'#5b9be0')}
+ else {g.addColorStop(0,'#3a2209');g.addColorStop(.4,'#8a5418');g.addColorStop(1,'#d89a40')}
+ return g}
+const ANC={moon:[560,420,2.0],mars:[700,560,2.0],earth:[540,640,2.0],titan:[521,420,2.6]};
+function ground(i,al){const L=LN[i],im=IM[L.k],R=620,cx=LX[i],cy=SURF+R;const [ax,ay,s]=ANC[L.k];
+ x.save();x.globalAlpha=al;x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(im,cx-ax*s,SURF+40-ay*s,im.width*s,im.height*s);
+ const g=x.createLinearGradient(0,SURF,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(cx-R,SURF,2*R,H-SURF);x.restore();
+ // thin atmosphere rim glow on the horizon
+ if(L.air>0){const c=i==1?'230,160,110':i==2?'140,195,255':'255,190,110';x.save();x.globalAlpha=al*(0.35+0.4*L.air);x.strokeStyle='rgba('+c+',.9)';x.lineWidth=6;x.shadowColor='rgba('+c+',1)';x.shadowBlur=18;x.beginPath();x.arc(cx,cy,R+2,Math.PI*1.25,Math.PI*1.75);x.stroke();x.restore()}}
+// ---- landers (drawn around their bottom point bx,by) ----
+function glow(bx,by,k,sz){if(k<=0.01)return;x.save();x.globalAlpha=k;const g=x.createRadialGradient(bx,by+4,2,bx,by+4,sz);g.addColorStop(0,'rgba(255,245,200,1)');g.addColorStop(.3,'rgba(255,150,40,.9)');g.addColorStop(1,'rgba(255,60,0,0)');
+ x.fillStyle=g;x.beginPath();x.arc(bx,by+4,sz,0,7);x.fill();
+ // plasma trail upward
+ const t=x.createLinearGradient(0,by,0,by-sz*3.2);t.addColorStop(0,'rgba(255,150,50,.75)');t.addColorStop(1,'rgba(255,90,20,0)');x.fillStyle=t;
+ x.beginPath();x.moveTo(bx-sz*.55,by);x.lineTo(bx+sz*.55,by);x.lineTo(bx+sz*.2,by-sz*3.2);x.lineTo(bx-sz*.2,by-sz*3.2);x.closePath();x.fill();x.restore()}
+function flame(bx,by,len,u){const f=len*(0.85+0.15*Math.sin(u*40));x.save();const g=x.createLinearGradient(0,by,0,by+f);g.addColorStop(0,'rgba(255,255,230,1)');g.addColorStop(.35,'rgba(255,190,80,.95)');g.addColorStop(1,'rgba(255,90,20,0)');
+ x.fillStyle=g;x.beginPath();x.moveTo(bx-11,by);x.quadraticCurveTo(bx,by+f*1.2,bx+11,by);x.closePath();x.fill();x.restore()}
+function chute(bx,topY,w,h,col,al,sw){if(al<=0.01)return;x.save();x.globalAlpha=al;const cy=topY-h*2.1,rw=w/2;
+ x.strokeStyle='rgba(235,235,235,.85)';x.lineWidth=2;x.beginPath();for(const f of [-1,-.5,0,.5,1]){x.moveTo(bx,topY);x.lineTo(bx+f*rw,cy)}x.stroke();
+ x.translate(bx,cy);x.rotate(sw);x.beginPath();x.ellipse(0,0,rw,h,0,Math.PI,0);x.closePath();
+ const g=x.createLinearGradient(-rw,0,rw,0);g.addColorStop(0,col[0]);g.addColorStop(.5,col[1]);g.addColorStop(1,col[0]);x.fillStyle=g;x.fill();
+ x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=2;x.stroke();x.restore()}
+function capsule(bx,by,s,c1,c2){x.save();x.translate(bx,by);x.scale(s,s);
+ x.fillStyle=c1;x.beginPath();x.moveTo(-34,-4);x.lineTo(-14,-52);x.lineTo(14,-52);x.lineTo(34,-4);x.closePath();x.fill();
+ x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.moveTo(6,-52);x.lineTo(14,-52);x.lineTo(34,-4);x.lineTo(20,-4);x.closePath();x.fill();
+ x.fillStyle=c2;x.beginPath();x.ellipse(0,-3,36,9,0,0,7);x.fill();x.restore()}
+function lm(bx,by,s){x.save();x.translate(bx,by);x.scale(s,s);x.strokeStyle='#c9ccd2';x.lineWidth=4;x.lineCap='round';
+ x.beginPath();x.moveTo(-18,-22);x.lineTo(-34,0);x.moveTo(18,-22);x.lineTo(34,0);x.moveTo(-40,0);x.lineTo(-28,0);x.moveTo(28,0);x.lineTo(40,0);x.stroke();
+ x.fillStyle='#d8a93a';x.beginPath();x.moveTo(-26,-14);x.lineTo(26,-14);x.lineTo(22,-34);x.lineTo(-22,-34);x.closePath();x.fill();
+ x.fillStyle='#e4e6ea';x.beginPath();x.moveTo(-18,-34);x.lineTo(18,-34);x.lineTo(14,-58);x.lineTo(-14,-58);x.closePath();x.fill();
+ x.fillStyle='#22262e';x.beginPath();x.moveTo(-6,-52);x.lineTo(6,-52);x.lineTo(4,-44);x.lineTo(-4,-44);x.closePath();x.fill();x.restore()}
+function huygens(bx,by,s){x.save();x.translate(bx,by);x.scale(s,s);x.fillStyle='#e9e3d4';x.beginPath();x.ellipse(0,-14,34,12,0,0,7);x.fill();
+ x.fillStyle='#b9a888';x.beginPath();x.moveTo(-34,-14);x.lineTo(-20,-30);x.lineTo(20,-30);x.lineTo(34,-14);x.closePath();x.fill();x.fillStyle='#d9c79d';x.beginPath();x.ellipse(0,-30,20,6,0,0,7);x.fill();x.restore()}
+function rover(bx,by,s){x.save();x.translate(bx,by);x.scale(s,s);x.fillStyle='#d9dde4';x.fillRect(-26,-26,52,14);x.fillStyle='#8b93a1';x.fillRect(-16,-40,8,14);x.fillRect(-18,-46,14,8);
+ x.fillStyle='#3a3f48';for(const w of [-22,0,22]){x.beginPath();x.arc(w,-6,7,0,7);x.fill()}x.restore()}
+// descent position 0..1 -> y (fast high up, slower near the ground)
+function yAt(p){return lerp(TOPY,SURF,1-Math.pow(1-cl(p),1.35))}
+function lander(i,u){const L=LN[i],c=clock(u),p=cl(c/L.T),bx=LX[i],by=yAt(p),sw=0.08*Math.sin(u*1.3+i);const landed=p>=1;
+ const land=u-L.tl; // time since landing
+ if(i==0){ // Moon: engine braking all the way, no air
+  if(!landed)flame(bx,by,44,u);lm(bx,by,1.05);
+  if(landed&&land<1.6)puff(bx,SURF,land,'190,190,195')}
+ else if(i==1){ // Mars: heat shield glow -> parachute -> rockets
+  if(p<0.5){glow(bx,by,1-ease((p-0.3)/0.2),48);capsule(bx,by,1,'#e7e2d6','#8a4b2a')}
+  else if(p<0.86){chute(bx,by-52,110,34,['#f2f2f2','#d9542f'],1,sw);capsule(bx,by,1,'#e7e2d6','#8a4b2a')}
+  else {const k=ease((p-0.86)/0.1);if(!landed){chute(bx+60*k,by-52-200*k,110,34,['#f2f2f2','#d9542f'],1-k,sw);flame(bx-16,by-14,34,u);flame(bx+16,by-14,34,u)}rover(bx,by,1.1)}
+  if(landed&&land<1.6)puff(bx,SURF,land,'214,140,90')}
+ else if(i==2){ // Earth: fiery entry -> falling -> drogue -> 3 mains -> splashdown
+  const k=p>=0.886?ease((p-0.886)/0.05):0;
+  if(p>=0.818&&p<0.886)chute(bx,by-52,46,16,['#ffffff','#ff8c3a'],1,sw);
+  if(p>=0.886){for(const [dx,r] of [[-42,-0.35],[0,0],[42,0.35]])chute(bx+dx*k,by-52,lerp(40,78,k),lerp(14,26,k),['#ffffff','#ff7a2a'],k,r*k+sw)}
+  glow(bx,by,p<0.35?1-ease((p-0.2)/0.15):0,50);capsule(bx,by,1,'#f3f4f6','#6b4a34');
+  if(landed&&land<1.8)splash(bx,SURF,land)}
+ else { // Titan: short fiery entry, main parachute, then a smaller one for the long drift
+  glow(bx,by,p<0.027?1:0,46);
+  if(p>=0.027&&p<0.13)chute(bx,by-30,120,38,['#f4efe2','#e0a54a'],ease((p-0.027)/0.01),sw);
+  if(p>=0.13)chute(bx,by-30,70,24,['#f4efe2','#e0a54a'],1,sw);
+  huygens(bx,by,1.05);if(landed&&land<1.6)puff(bx,SURF,land,'230,170,90')}}
+function puff(bx,by,k,rgb){const a=1-cl(k/1.6);for(let j=0;j<7;j++){const d=(j-3)*18*(0.4+k),r=14+26*k;x.fillStyle='rgba('+rgb+','+(0.5*a)+')';x.beginPath();x.arc(bx+d,by-6-6*k,r,0,7);x.fill()}}
+function splash(bx,by,k){const a=1-cl(k/1.8);x.save();x.strokeStyle='rgba(235,248,255,'+a+')';x.lineWidth=5;for(const f of [1,0.6]){x.beginPath();x.ellipse(bx,by+4,(30+90*k)*f,(8+22*k)*f,0,0,7);x.stroke()}
+ x.fillStyle='rgba(235,248,255,'+(0.8*a)+')';for(let j=-3;j<=3;j++){x.beginPath();x.arc(bx+j*12,by-20*Math.sin(Math.PI*cl(k/0.9))*(1-Math.abs(j)/4)-4,5,0,7);x.fill()}x.restore()}
+// chips on top of each lane
+function chips(u){for(let i=0;i<4;i++){const L=LN[i],cx=LX[i],c=clock(u),landed=c>=L.T;const hide=i==3&&u>=T_EARTH&&!landed;const fin=u>=T_TITAN;
+ x.save();x.fillStyle=landed?'rgba(34,30,10,.92)':'rgba(12,16,26,.88)';x.beginPath();x.roundRect(cx-LW/2+6,LY0-12,LW-12,122,22);x.fill();
+ x.strokeStyle=fin&&i==3?'#7dffa8':landed?'#ffd166':'rgba(255,255,255,.35)';x.lineWidth=landed?6:3;x.stroke();x.restore();
+ txt(L.n,cx,LY0+32,fit(L.n,36,176,'Mont'),'#fff',1,'Mont');
+ const s=hide?'?':fmtT(Math.min(c,L.T));txt(s,cx,LY0+92,fit(s,54,172),hide?'#ffd166':landed?(fin&&i==3?'#7dffa8':'#ffd166'):'#fff',1);
+ txt(L.m,cx,LY0+146,fit(L.m,22,180,'Mont'),'rgba(255,255,255,.78)',1,'Mont')}}
+const CARDS=[[-9,3.8,'LANDING ON 4 WORLDS','WHICH TAKES LONGEST?'],[3.8,7.4,'MARS: THIN AIR','SHIELD, PARACHUTE, ROCKETS'],[7.4,12.1,'THE MOON: NO AIR','ONLY THE ENGINE BRAKES'],
+ [12.1,T_G,'EARTH','FIRE, THEN PARACHUTES'],[T_G,T_WHY,"TITAN, SATURN'S MOON",'30 MIN, 1 HOUR OR MORE?'],[T_WHY,T_TITAN,'AIR: 4 TIMES DENSER','GRAVITY: 1/7 OF EARTH'],
+ [T_TITAN,T_Q,'TITAN: 2 H 27 MIN','THE LONGEST OF THE FOUR'],[T_Q,T_F,'WHICH LANDING','WOULD YOU WATCH?'],[T_F,LOOP,'FOLLOW →','NEW SPACE EVERY DAY'],[LOOP,D+1,'LANDING ON 4 WORLDS','WHICH TAKES LONGEST?']];
+function cards(t){for(const [a,b,l1,l2] of CARDS){if(t<a||t>=b)continue;const al=Math.min(a<=0||b>D?1:ease((t-a)/.2),b>D?1:ease((b-t)/.18));
+ const sz=Math.min(fit(l1,72,840),fit(l2,72,840),72);const y0=320;const g=x.createLinearGradient(0,y0,0,y0+260);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.45,'rgba(0,0,0,'+(0.7*al)+')');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,y0,W,260);
+ txt(l1,495,405,sz,'#fff',al);txt(l2,495,405+sz*1.08,sz,'#ffd166',al)}}
+function speedLabel(u){if(u<0||u>=T_TITAN)return;const r=(clock(u+0.05)-clock(u-0.05))/0.1;const mag=Math.pow(10,Math.floor(Math.log10(r))-1);const v=Math.round(r/mag)*mag;
+ txt('CLOCK SPED UP '+v.toLocaleString('en-US')+' TIMES',495,1418,28,'rgba(255,255,255,.85)',ease(u/0.3)*Math.min(1,ease((T_TITAN-u)/0.3)),'Mont')}
+function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const u=t>=LOOP?t-D:t;
+ x.fillStyle='#03040a';x.fillRect(0,0,W,H);
+ for(const s of STARS){x.fillStyle='rgba(255,255,255,'+(0.2+0.35*(0.5+0.5*Math.sin(s[3]+u*0.8)))+')';x.fillRect(s[0],s[1],s[2],s[2])}
+ const z=1+0.03*ease(cl(u,0,LOOP)/LOOP);x.translate(495,1000);x.scale(z,z);x.translate(-495,-1000);
+ for(let i=0;i<4;i++){const cx=LX[i];x.save();x.beginPath();x.roundRect(cx-LW/2+4,LY0-14,LW-8,H,24);x.clip();
+  x.fillStyle=skyGrad(i);x.fillRect(cx-LW/2,LY0,LW,SURF-LY0+10);
+  // stars only where the air is thin
+  for(const s of STARS){if(s[0]<cx-LW/2||s[0]>cx+LW/2||s[1]<LY0||s[1]>SURF)continue;const a=(1-LN[i].air)*(1-(s[1]-LY0)/(SURF-LY0)*LN[i].air*1.2);if(a<=0)continue;x.fillStyle='rgba(255,255,255,'+(0.5*a)+')';x.fillRect(s[0],s[1],s[2],s[2])}
+  if(i==3){for(let b=0;b<5;b++){const yy=LY0+180+b*140+18*Math.sin(u*0.7+b);const hg=x.createLinearGradient(0,yy-60,0,yy+60);hg.addColorStop(0,'rgba(255,210,140,0)');hg.addColorStop(.5,'rgba(255,210,140,.13)');hg.addColorStop(1,'rgba(255,210,140,0)');x.fillStyle=hg;x.fillRect(cx-LW/2,yy-60,LW,120)}}
+  ground(i,1);{const c=clock(u),bx=LX[i],by=yAt(cl(c/LN[i].T));x.save();x.translate(bx,by);x.scale(1.3,1.3);x.translate(-bx,-by);lander(i,u);x.restore()}x.restore();
+  x.save();x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;x.beginPath();x.roundRect(cx-LW/2+4,LY0-14,LW-8,H,24);x.stroke();x.restore()}
+ x.setTransform(1,0,0,1,0,0);
+ chips(u);speedLabel(u);cards(t)}
+let n=0;const keys=Object.keys(SRC);for(const kk of keys){const im=new Image();im.onload=()=>{if(++n==keys.length)Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true})};im.src=SRC[kk];IM[kk]=im}
+</script>
