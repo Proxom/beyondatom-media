@@ -8,7 +8,7 @@ L = {
  'l4': "Earth: fire, then parachutes. About twenty minutes.",
  'l5': "And Saturn's moon Titan? Thirty minutes, one hour, or more?",
  'l6': "Its air is four times denser than ours, and gravity is weak. So it drifts down slowly.",
- 'l7': "Two hours and twenty-seven minutes!",
+ 'l7': "Two hours and thirty-two minutes!",
  'l8': "Which landing would you watch?",
 }
 only = sys.argv[1:] or list(L)

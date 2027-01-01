@@ -1,21 +1,24 @@
 Titan: 30 minutes, 1 hour, or more? Guess before the end 👇
 
-Four real landings, one sped-up clock. From the start of the landing to touchdown:
-Mars (NASA's Curiosity rover, 2012): about 7 minutes, the "seven minutes of terror". The air is thin, so it needs a heat shield, a parachute and rockets.
+Four real landings, one sped-up clock. From the top of the atmosphere to touchdown (for the Moon, from engine start):
+Mars (NASA's Curiosity rover, 2012): 7 minutes 12 seconds, the "seven minutes of terror". The air is thin, so it needs a heat shield, a parachute and rockets: a rocket-powered descent stage lowered the rover on cables (the "sky crane").
 The Moon (Apollo 11, 1969): 12 minutes 35 seconds. There is no air, so only the engine can slow the lander down. (Here the clock starts when the descent engine fired for the landing, about 15 km up.)
-Earth (NASA's Orion capsule, Artemis I, 2022): 19 minutes 27 seconds from the top of the atmosphere to splashdown in the Pacific. It glowed in a fireball, then floated down under parachutes.
-Titan, Saturn's biggest moon (ESA's Huygens probe, 2005): 2 hours 27 minutes 50 seconds, the longest of the four. Titan's air near the ground is about 4 times denser than Earth's, and its gravity is only about 1/7 of Earth's, so a probe under a parachute drifts down slowly. Huygens even swapped its big main parachute for a smaller one, so it would reach the surface before its batteries ran out.
+Earth (NASA's Orion capsule, Artemis I, 2022): about 20 minutes from the top of the atmosphere to splashdown in the Pacific. It glowed in a fireball, even skipped back out of the atmosphere once, then floated down under parachutes.
+Titan, Saturn's biggest moon (ESA's Huygens probe, 2005): 2 hours 32 minutes 18 seconds, the longest of the four (2 hours 27 minutes 50 seconds of it under parachutes). Titan's air near the ground is about 4 times denser than Earth's, and its gravity is only about 1/7 of Earth's, so a probe under a parachute drifts down slowly. Huygens even swapped its big main parachute for a smaller one, so it would reach the surface before its batteries ran out.
 
 About the video: an original animation drawn in code over real NASA images. The landers, skies, parachutes and heights are illustrations, not to scale. The clock is sped up, and faster and faster (the factor is shown on screen). The Earth image shows the Atlantic, not the Pacific splashdown site.
 
 Sources:
-NASA JPL, Challenges of Getting to Mars: Curiosity's Seven Minutes of Terror (top of the atmosphere to the surface in seven minutes): https://mars.nasa.gov/resources/20049/challenges-of-getting-to-mars-curiositys-seven-minutes-of-terror
+NASA JPL, Timeline of Major Mission Events During Curiosity's Landing (atmospheric entry 10:10:45.7 p.m., touchdown 10:17:57.3 p.m. PDT, time at Mars): https://www.jpl.nasa.gov/news/timeline-of-major-mission-events-during-curiositys-landing
+NASA JPL, Curiosity's Seven Minutes of Terror: https://mars.nasa.gov/resources/20049/challenges-of-getting-to-mars-curiositys-seven-minutes-of-terror
 NASA, Apollo 11 Mission Report (powered descent initiation 102:33:05, landing 102:45:40): https://www.nasa.gov/wp-content/uploads/static/apollo50th/pdf/A11_MissionReport.pdf
 NASA Apollo Lunar Surface Journal, The First Lunar Landing (powered descent about 12.5 minutes): https://www.nasa.gov/wp-content/uploads/static/history/alsj/a11/a11.landing.html
-NASA, Artemis I Press Kit (crew module entry interface 12:20:14 p.m., splashdown 12:39:41 p.m. EST): https://www.nasa.gov/artemis-i-press-kit
+NASA, Artemis I Press Kit (entry interface 12:20 p.m. EST; skip entry; parachutes): https://www.nasa.gov/artemis-i-press-kit
+NASA, Artemis I Flight Day 26 (splashdown at 12:40 p.m. EST): https://www.nasa.gov/blogs/artemis/2022/12/11/artemis-i-flight-day-26-orion-splashes-down-concluding-historic-artemis-i-mission
 NASA, Splashdown! NASA's Orion Returns to Earth After Historic Moon Mission (within about 20 minutes, from nearly 25,000 mph to about 20 mph): https://www.nasa.gov/press-release/splashdown-nasa-s-orion-returns-to-earth-after-historic-moon-mission
-Cassini Final Mission Report, Huygens Probe (descent from atmospheric entry to landing took 2 hours 27 minutes 50 seconds): https://pds-rings.seti.org/cassini/report/Cassini%20Final%20Report%20-%20Volume%201%20-%20Huygens.pdf
-ESA, Cassini-Huygens operations (descent about 2 hours 27 minutes under parachute): https://www.esa.int/articles/about-us/directorates/operations/cassini-huygens-operations
+Lebreton et al. (2005), An overview of the descent and landing of the Huygens probe on Titan, Nature 438 (entry interface at 1,270 km at 09:05:53 UTC; pilot parachute 09:10:21; surface impact 11:38:11, 2:27:50 after the parachute): https://doi.org/10.1038/nature04347
+Kazeminejad et al. (2007), Huygens' entry and descent through Titan's atmosphere (interface 09:05:52.523 UTC, impact 11:38:10.77 UTC): https://www.sciencedirect.com/science/article/abs/pii/S0032063307001171
+ESA, Cassini-Huygens operations (about 2 hours 27 minutes under parachute): https://www.esa.int/articles/about-us/directorates/operations/cassini-huygens-operations
 ESA, Huygens descent timeline (the large main parachute would slow Huygens so much that the batteries would not last; a smaller drogue parachute took over): https://www.esa.int/Science_Exploration/Space_Science/Cassini-Huygens/Huygens_descent_timeline
 NASA, Dragonfly (Titan's atmosphere four times denser than Earth's): https://www.nasa.gov/press-release/nasas-dragonfly-will-fly-around-titan-looking-for-origins-signs-of-life
 NASA Science, Why is NASA Sending Dragonfly to Titan? (gravity 1/7th of Earth's): https://science.nasa.gov/solar-system/why-is-nasa-sending-dragonfly-to-titan-here-are-five-reasons/
