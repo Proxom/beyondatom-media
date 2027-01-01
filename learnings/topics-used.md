@@ -115,6 +115,7 @@ Her yeni video planlandığında buraya satır eklenir. Kaynaklar: dashboard vid
 | 98 | 31 Ara 17:00 | Don't Miss These 4 Sky Dates in 2027 🌘 | 2027 sky events (yearly list) | planlı (Metricool 491705260) |
 | 99 | 01 Oca 17:00 | What Sent This 72-Second Signal From Space? 📡 | wow signal | planlı (Metricool 493756811) |
 | 100 | 02 Oca 17:00 | What Does Space Smell Like? 👃 | smell of space | planlı (Metricool 495810106) |
+| 101 | 03 Oca 17:00 | Landing on 4 Worlds: Which Takes Longest? 🪂 | landing time on worlds | planlı (Metricool 497463347) |
 | 0e | 31 Eki (kayıt defterinde eksikti, 21 Ara'da bulundu) | moon-same-face (media/moon-same-face, v3; yayın durumu bilinmiyor) | moon same face / tidal locking | kullanılmış say (emin değilsek tekrar sayılır) |
 
 Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mons (hazırlandı, yayınlanmadı), speed of light to moon ilk sürüm.
@@ -185,3 +186,5 @@ Reddedilen / yayınlanmayan (konu yine de kullanılmış sayılır): olympus mon
 - wow signal = 6EQUJ5 = big ear 1977 signal = 'signal from space no explanation' = seti radio signal mystery = hydrogen line 1420 mhz (Wow!: 15 Ağu 1977, Big Ear, U = gürültünün ~30 katı, 72 sn = gökteki sabit noktanın ışın genişliğinden geçişi, 1420 MHz, 49 yıl tekrar duyulmadı, Big Ear 1998 yıkıldı, Méndez 2024 magnetar + hidrojen bulutu hipotezi, 2025 1420,726 MHz / 250 Jy KULLANILDI; başka bir 'açıklanamayan sinyal' (FRB'ler, BLC1, Tabby yıldızı) ayrı konu sayılabilir ama önce kontrol et; magnetar tek başına (en güçlü mıknatıs) ayrı konu sayılabilir ama önce kontrol et)
 
 - smell of space = what space smells like = spacewalk smell = airlock smell after EVA = moon dust smell (gunpowder) = atomic oxygen / ozone on suits (vakum koklanamaz, hava kilidi dolunca giysilerde: seared steak, metalik, Pettit tatlı kaynak dumanı, Gerst ceviz + motosiklet balatası, Apollo Ay tozu barut, öncü fikir atomik oksijen + kabin O2 = ozon (hipotez) KULLANILDI; astronotların yediği yemek / uzayda tat alma ve uzayda geğirme ayrı konu sayılabilir ama önce kontrol et; Ay tozunun tehlikesi (akciğer, aşındırma) yakın konu sayılır, önce kontrol et)
+
+- landing time on worlds = entry to touchdown duration = descent time = 'seven minutes of terror' = huygens descent on titan = 'landing on 4 worlds' (Mars Curiosity 7 dk 12 sn, Ay Apollo 11 motor ateşlemeden 12 dk 35 sn, Dünya Orion Artemis I ~20 dk, Titan Huygens girişten 2 sa 32 dk 18 sn (paraşütle 2 sa 27 dk 50 sn), Titan havası 4 kat yoğun + 1/7 yerçekimi, küçük paraşüte geçiş, Mars sky crane KULLANILDI; tek başına 'sky crane / Perseverance inişi', Venera inişi, Galileo sondası ve Orion ısı kalkanı / skip entry ayrı konu sayılabilir ama önce kontrol et; titan surface conditions #77 ve jupiter fall ayrı)
