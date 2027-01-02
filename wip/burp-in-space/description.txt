@@ -1,0 +1,25 @@
+Just air, nothing, or lunch too? Guess before the end 👇
+
+On Earth, gravity sorts out your stomach: the gas floats to the top and the heavier food and drink settle below. So when you burp, mostly air comes up.
+In orbit, astronauts are weightless (in constant free fall), so nothing floats up and nothing sinks. Gas, food and liquid stay mixed together. Astronaut Chris Hadfield: they float together "like chunky bubbles. If you burp, you throw up into your mouth."
+So a burp in space often brings some liquid or food up with it: a "wet burp". The ring of muscle at the top of the stomach does not close completely, and without gravity nothing keeps the food down below the gas.
+The fizzy water ball in the video shows the same thing: on the space station, the bubbles from an antacid tablet stay mixed inside the water instead of rising out of it.
+The trick: NASA astronaut Jim Newman found that pushing off a wall lets him burp without the mess. While the push lasts, the acceleration acts like gravity for a moment, so the food stays down and the gas can come up. You have to burp while you are still being pushed; once you float freely, it all mixes again. (In the animation he pushes with his feet and moves head first, so the food is pressed toward his feet and the gas gathers at the top.)
+
+About the video: real NASA photos plus original animation drawn in code. The stomach and the astronaut are simplified illustrations (not to scale), and the push is shown in slow motion.
+
+Sources:
+Smithsonian National Air and Space Museum, How Things Fly, Can astronauts burp in space? (no gravity to separate gas from food and liquid; burping in space means throwing up a little): https://howthingsfly.si.edu/ask-an-explainer/i-heard-astronauts-cannot-burp-space-it-true
+Live Science (2025), Can you burp in space? (Canadian Space Agency chief medical officer Raffi Kuyumjian: air and liquids in the stomach can't separate; pushing off a wall mimics gravity, burp while still accelerating): https://www.livescience.com/space/space-exploration/can-you-burp-in-space
+The Atlantic (2017), Everything You Never Thought to Ask About Astronaut Food (NASA space food systems manager Vickie Kloeris: a wet burp; the sphincter at the top of the stomach is not a full closure): https://www.theatlantic.com/science/archive/2017/12/astronaut-food-international-space-station/548255
+Discover (2015), The Care and Feeding of Astronauts (Skylab astronaut William Pogue's wet burp; Kloeris: the sphincter is gravity-assisted): https://www.discovermagazine.com/the-sciences/the-care-and-feeding-of-astronauts
+Quartz (2018), An astronaut explains why you can't burp in space (Chris Hadfield: chunky bubbles): https://qz.com/1449587/can-you-burp-in-space
+CBS News (2016), Zero-gravity burping and other little-known space secrets (from Ariel Waldman's book What's It Like in Space?: Jim Newman pushed himself off a wall to burp): https://www.cbsnews.com/news/astronauts-share-what-its-really-like-in-space
+
+Footage: no video footage. Photos, all NASA, public domain: Terry Virts with a sphere of water and bubbles from an antacid tablet on the space station, iss043e276537, https://images.nasa.gov/details/iss043e276537 ; Jim Newman (left) eating beef jerky on the space shuttle Endeavour, STS-88, sts088-342-034, https://images.nasa.gov/details/sts088-342-034 ; blurred background: Loral O'Hara with a water bubble in the Kibo module, iss070e133764, https://images.nasa.gov/details/iss070e133764 . Everything else is drawn in code.
+Narration: AI voice (Kokoro). Music and sound: original.
+
+Follow for more: new space Shorts every day.
+More space every day on BeyondAtom.
+
+#space #astronaut #nasa #shorts
