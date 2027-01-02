@@ -11,7 +11,7 @@
      Photos (NASA, public domain): iss043e276537 (Terry Virts, sphere of bubbles from water + antacid tablet, 2015), sts088-342-034 (Jim Newman eats beef jerky, STS-88, 1998),
      iss070e133764 (Loral O'Hara, water bubble, 2024; blurred background only). Stomach, astronaut figure: simplified illustrations. -->
 <script>
-const W=1080,H=1920,FPS=30,D=36.4;
+const W=1080,H=1920,FPS=30,D=37.0;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
 const cv=document.getElementById('c'),x=cv.getContext('2d');
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
@@ -117,57 +117,59 @@ function sDiagram(u,al){if(al<=0)return;bg(al);
  const ga=al*(1-ease((u-10.0)/0.6));arrow(170,880,170,1230,'#8cc8ff',16,ga);txt('GRAVITY',170,1295,44,'#8cc8ff',ga);
  const wa=al*ease((u-10.4)/0.5);if(wa>0.01){x.save();x.globalAlpha=wa;x.translate(170,1060);x.rotate(u*0.6);x.strokeStyle='#8cc8ff';x.lineWidth=8;x.setLineDash([18,14]);x.beginPath();x.arc(0,0,60,0,7);x.stroke();x.restore();txt('NO UP,',170,1180,40,'#8cc8ff',wa);txt('NO DOWN',170,1226,40,'#8cc8ff',wa)}
  // labels in the stomach
- const le=al*(1-m)*ease((u-3.9)/0.4);txt('GAS',SCX+60*SS,SCY-250*SS,56,'#dff2ff',le);txt('FOOD + DRINK',SCX+30*SS,SCY+60*SS,52,'#fff1d6',le);
+ const le=al*(1-m)*ease((u-3.9)/0.4)*(1-ease((u-10.2)/0.4));txt('GAS',SCX+60*SS,SCY-250*SS,56,'#dff2ff',le);txt('FOOD + DRINK',SCX+30*SS,SCY+60*SS,52,'#fff1d6',le);
  const lo=al*ease((u-11.6)/0.5)*(1-ease((u-20.4)/0.3));txt('ALL MIXED',SCX+40*SS,SCY-60*SS,64,'#fff',lo);
  txt('TO MOUTH',SCX-170*SS,SCY-470*SS,34,'rgba(255,255,255,.85)',al,'Mont','right');
  txt('STOMACH: SIMPLIFIED ILLUSTRATION',930,1432,22,'rgba(255,255,255,.72)',al,'Mont','right')}
 function sFizz(u,al){if(al<=0)return;const v=u-T_F;photo(IM.fizz,0.46,0.43,1.55+0.03*v,al)}
 function sNewman(u,al){if(al<=0)return;const v=u-T_N;photo(IM.newman,0.5,0.33,1.05+0.025*v,al)}
-function sPush(u,al){if(al<=0)return;const v=u-T_P;bg(al);
- // ext: crouch, then slow push 26.2-31.9; feet leave the wall at 31.9; then the wall falls away (camera follows the astronaut)
+function sPush(u,al){if(al<=0)return;bg(al);
+ // weightless: the wall is a vertical panel on the left; the astronaut lies sideways, feet on the wall, head to the right.
+ // ext: crouch, then slow push 26.2-31.9 (feet on the wall); feet leave at 31.9, then the wall falls away to the left (camera follows the astronaut)
  const ext=u<26.2?lerp(0.35,0.0,ease((u-25.0)/0.9)):ease((u-26.2)/5.7);
- const lift=u>31.9?Math.pow(u-31.9,1.0)*900:0;
- const FY=1330,AX=330,SC=1.0;
+ const lift=u>31.9?(u-31.9)*900:0;
+ const AY=810,SC=0.92,WX0=165,wx=WX0-lift;
  // wall (ISS panel) + handrail
- x.save();x.globalAlpha=al;const wy=FY+lift;x.fillStyle='#4e5663';x.fillRect(0,wy,W,H-wy+10);x.fillStyle='#434a56';for(let i=0;i<6;i++)x.fillRect(i*190+20,wy+40,150,70);
- x.fillStyle='#7fa6c8';x.fillRect(80,wy+150,700,18);x.restore();
- txt('WALL',560,wy+95,44,'rgba(255,255,255,.8)',al*(1-ease((u-31.9)/0.3)));
+ x.save();x.globalAlpha=al;x.fillStyle='#5a6270';x.fillRect(wx-400,0,400,H);x.fillStyle='#4c5360';for(let i=0;i<9;i++)x.fillRect(wx-150,i*210+30,110,160);
+ x.fillStyle='#8fb3d4';x.fillRect(wx-35,520,16,560);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(wx-6,0,6,H);x.restore();
+ // floating drink pouch (reads as orbit)
+ {const px=800+Math.sin(u*0.5)*20,py=1560+Math.cos(u*0.6)*20;x.save();x.globalAlpha=al*0.9;x.translate(px,py);x.rotate(u*0.35);x.fillStyle='#c9ccd2';x.beginPath();x.roundRect(-38,-55,76,110,14);x.fill();x.fillStyle='#e8c33a';x.fillRect(-8,-75,16,22);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(-28,-20,56,26);x.restore()}
  // speed lines after lift-off
- if(u>31.9){const k=al*ease((u-31.9)/0.2);const r=rnd(5);x.save();x.strokeStyle='rgba(200,220,255,'+(0.35*k)+')';x.lineWidth=4;for(let i=0;i<14;i++){const lx=60+r()*800,ly=((u-31.9)*1400+r()*1400)%1400+300;x.beginPath();x.moveTo(lx,ly);x.lineTo(lx,ly+90);x.stroke()}x.restore()}
+ if(u>31.9){const k=al*ease((u-31.9)/0.2);const r=rnd(5);x.save();x.strokeStyle='rgba(200,220,255,'+(0.35*k)+')';x.lineWidth=4;for(let i=0;i<14;i++){const ly=660+r()*700,lx=W-(((u-31.9)*1400+r()*1400)%1400);x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+90,ly);x.stroke()}x.restore()}
  const puff=ease((u-30.9)/0.35)*(1-ease((u-32.2)/0.3));
- const[sx,sy,mx,my]=astronaut(AX,FY,SC,ext,al,puff);
- puffCloud(mx,my,ease((u-31.0)/1.0),al*(1-ease((u-32.3)/0.3)));
+ x.save();x.translate(WX0,AY);x.rotate(Math.PI/2);const[lsx,lsy,lmx,lmy]=astronaut(0,0,SC,ext,al,puff);x.restore();
+ const sx=WX0-lsy,sy=AY+lsx,mx=WX0-lmy,my=AY+lmx;
+ puffCloud(mx+85,my-40,ease((u-31.0)/1.0),al*(1-ease((u-32.3)/0.3)));
  // push arrow (direction of motion)
- const pa=al*ease((u-26.0)/0.3);arrow(110,1250,110,880,'#ffd166',16,pa);txt('PUSH',110,1310,44,'#ffd166',pa);
- // lens with the stomach
- const LX=720,LY=1010,LR=195;const la=al*ease((u-26.3)/0.4);
- if(la>0.01){x.save();x.globalAlpha=la;x.strokeStyle='rgba(255,180,190,.7)';x.lineWidth=4;x.setLineDash([12,10]);x.beginPath();x.moveTo(sx,sy);x.lineTo(LX-LR*0.95,LY+LR*0.3);x.stroke();x.restore();
+ const pa=al*ease((u-26.0)/0.3);arrow(150,1010,400,1010,'#ffd166',16,pa);txt('PUSH',275,1080,44,'#ffd166',pa);
+ txt('SLOW MOTION',275,1130,30,'rgba(255,255,255,.85)',al*ease((u-26.2)/0.3)*(1-ease((u-31.9)/0.3)),'Mont');
+ // lens with the stomach (rotated with the body: feet = left)
+ const LX=660,LY=1120,LR=180;const la=al*ease((u-26.3)/0.4);
+ if(la>0.01){x.save();x.globalAlpha=la;x.strokeStyle='rgba(255,180,190,.7)';x.lineWidth=4;x.setLineDash([12,10]);x.beginPath();x.moveTo(sx,sy);x.lineTo(LX-LR*0.5,LY-LR*0.87);x.stroke();x.restore();
   x.save();x.globalAlpha=la;x.beginPath();x.arc(LX,LY,LR,0,7);x.fillStyle='rgba(10,10,20,.88)';x.fill();x.clip();
-  // mixed -> sorted while the push lasts: chunks/drink first, then bubbles
   const mc=1-ease((u-28.9)/1.2),mbb=1-ease((u-29.9)/1.0);
-  stomach(LX+5,LY+55,0.42,u,mc,1,{mb:mbb,burp:30.9,wet:false});x.restore();
+  x.translate(LX-55,LY+5);x.rotate(Math.PI/2);stomach(0,0,0.40,u,mc,1,{mb:mbb,burp:30.9,wet:false});x.restore();
   x.save();x.globalAlpha=la;x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=5;x.beginPath();x.arc(LX,LY,LR,0,7);x.stroke();x.restore();
-  const fa=la*ease((u-27.0)/0.4)*(1-ease((u-32.2)/0.3));arrow(LX-LR-28,LY-70,LX-LR-28,LY+90,'#8cc8ff',12,fa);txt('FEELS LIKE GRAVITY',LX,LY-LR-26,40,'#8cc8ff',fa,'Anton')}
- txt('SLOW MOTION',80,1398,30,'rgba(255,255,255,.8)',al*ease((u-26.2)/0.3)*(1-ease((u-31.9)/0.3)),'Mont','left');
+  const fa=la*ease((u-27.0)/0.4)*(1-ease((u-32.2)/0.3));arrow(LX+90,LY+LR+45,LX-90,LY+LR+45,'#8cc8ff',12,fa);txt('FEELS LIKE GRAVITY',LX,LY+LR+105,40,'#8cc8ff',fa,'Anton')}
  txt('ILLUSTRATION',930,1432,22,'rgba(255,255,255,.72)',al,'Mont','right')}
 // ---------- cards ----------
-const CARDS=[[T_E+0.05,8.6,'ON EARTH','GRAVITY SORTS YOUR STOMACH','#fff','#ffd166'],[8.6,T_O,'A BURP =','JUST AIR','#fff','#7dffb0'],
+const CARDS=[[T_E+0.05,8.6,'ON EARTH','GRAVITY SORTS YOUR STOMACH','#fff','#ffd166'],[8.6,T_O,'A BURP =','MOSTLY AIR','#fff','#7dffb0'],
  [T_O,T_F,'IN ORBIT: WEIGHTLESS','NOTHING RISES OR SINKS','#8cc8ff','#fff'],[T_F,T_W,'LIKE THIS FIZZY WATER:','THE BUBBLES STAY MIXED IN','#fff','#ffd166'],
- [T_W,20.6,'SO WHEN YOU BURP...','','#fff','#fff'],[20.6,T_N,'A WET BURP','SOME LUNCH COMES UP TOO','#ff8a7a','#fff'],
- [T_N,T_P,'ASTRONAUT JIM NEWMAN','FOUND A TRICK','#fff','#ffd166'],[T_P,28.7,'PUSH OFF A WALL','FOR A MOMENT = GRAVITY','#ffd166','#fff'],
- [28.7,31.0,'FOOD DOWN, GAS UP','','#ffd166','#fff'],[31.0,T_END,'A CLEAN BURP!','','#7dffb0','#fff'],
- [32.8,35.15,'ON EARTH: AIR','IN SPACE: LUNCH TOO','#fff','#ffd166']];
+ [T_W,20.6,'SO WHEN YOU BURP...','','#fff','#fff'],[20.6,T_N,'A WET BURP','USUALLY SOME LUNCH TOO','#ff8a7a','#fff'],
+ [T_N,T_P,'ASTRONAUT JIM NEWMAN','FOUND A TRICK','#fff','#ffd166'],[T_P,28.7,'PUSH OFF A WALL','THE PUSH FEELS LIKE GRAVITY','#ffd166','#fff'],
+ [28.7,31.0,'FOOD DOWN, GAS UP','BURP BEFORE YOU LET GO','#ffd166','#fff'],[31.0,T_END,'A CLEAN BURP!','','#7dffb0','#fff'],
+ [32.8,35.75,'ON EARTH: AIR','IN SPACE: LUNCH, UNLESS YOU PUSH','#fff','#ffd166']];
 function cardsAt(u){for(const[a,b,l1,l2,c1,c2]of CARDS){const k=Math.min(ease((u-a)/0.2),ease((b-u)/0.2));if(k<=0.01)continue;band(320,330,k);
- const pop=1+0.08*(1-ease((u-a)/0.25));const s1=fit(l1,96,860)*pop;txt(l1,495,l2?445:500,s1,c1,k);if(l2){const s2=fit(l2,70,860);txt(l2,495,445+s2*1.15,s2,c2,k)}}
- const kf=Math.min(ease((u-35.2)/0.2),ease((36.15-u)/0.15));if(kf>0.01)txt('FOLLOW → NEW SPACE SHORT TOMORROW',495,1420,30,'#fff',kf,'Mont')}
+ const pop=1+0.08*(1-ease((u-a)/0.25));const s1=fit(l1,96,800)*pop;txt(l1,495,l2?445:500,s1,c1,k);if(l2){const s2=fit(l2,70,860);txt(l2,495,445+s2*1.15,s2,c2,k)}}
+ const kf=Math.min(ease((u-35.8)/0.2),ease((36.75-u)/0.15));if(kf>0.01)txt('FOLLOW → NEW SPACE SHORT TOMORROW',495,1420,30,'#fff',kf,'Mont')}
 function draw(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.filter='none';const u=Math.min(t,D);
  x.fillStyle='#000';x.fillRect(0,0,W,H);
  const wH=Math.max(win(u,-1,T_E),win(u,T_END,D+1)),wD=Math.max(win(u,T_E,T_F),win(u,T_W,T_N)),wF=win(u,T_F,T_W),wN=win(u,T_N,T_P),wP=win(u,T_P,T_END);
  sFizzHook(u,wH);sDiagram(u,wD);sFizz(u,wF);sNewman(u,wN);sPush(u,wP);
  // hook overlay at start and end (identical at u=0 and u=D)
- const hk=u<T_E?Math.min(1,ease((T_E+0.1-u)/0.3)):u>=35.9?ease((u-35.95)/0.35):0;hook(u<T_E?u:u-D,hk);
+ const hk=u<T_E?Math.min(1,ease((T_E+0.1-u)/0.3)):u>=36.5?ease((u-36.55)/0.35):0;hook(u<T_E?u:u-D,hk);
  cardsAt(u);
- if(wH>0.5&&!(u>35.15&&u<36.2))credit('PHOTO: TERRY VIRTS, ISS, 2015 · NASA',wH);
+ if(wH>0.5&&!(u>35.75&&u<36.8))credit('PHOTO: TERRY VIRTS, ISS, 2015 · NASA',wH);
  if(wF>0.5)credit('PHOTO: TERRY VIRTS, ISS, 2015 · NASA',wF);
  if(wN>0.5)credit('PHOTO: JIM NEWMAN (LEFT), STS-88, 1998 · NASA',wN)}
 let n=0;const keys=Object.keys(SRC);for(const kk of keys){const im=new Image();im.onload=()=>{if(++n==keys.length)Promise.all([document.fonts.load('80px Anton'),document.fonts.load('30px Mont')]).then(()=>{window.TEXREADY=true})};im.src=SRC[kk];IM[kk]=im}

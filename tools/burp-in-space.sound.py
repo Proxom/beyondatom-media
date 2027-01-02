@@ -1,10 +1,10 @@
-# Original bed for "What Happens If You Burp in Space?" (burp-in-space, 36.4 s; template space-smell.sound.py).
+# Original bed for "What Happens If You Burp in Space?" (burp-in-space, 37.0 s; template space-smell.sound.py).
 # Light, curious pads (one chord per scene), low thumps on scene changes, soft low "bloop" bubbles (sine glides below 400 Hz) in the stomach scenes,
 # a low gurgle on the wet burp, a long low air push under the slow-motion push, a soft low puff on the clean burp, a whoosh on lift-off and on the loop.
 # No beeps, chimes, crackles or bright tones: everything sits below ~1.5 kHz before the master low-pass.
 # usage: python3 burp-in-space.sound.py bed.wav
 import numpy as np, wave, sys
-SR = 48000; D = 36.4; N = int(SR * D); t = np.arange(N) / SR
+SR = 48000; D = 37.0; N = int(SR * D); t = np.arange(N) / SR
 rng = np.random.default_rng(2701)
 L = np.zeros(N); R = np.zeros(N)
 def env(points):
@@ -56,7 +56,7 @@ add(env([(0, 0), (26.0, 0), (31.0, 1), (31.9, .3), (32.8, 0), (D, 0)]) * .12 * n
 whoosh(28.9, .18, 5.6, 0, 350)
 bloop(31.0, .5, 105, 68, .6); whoosh(31.3, .22, .6, -.2, 500)
 whoosh(32.2, .45, .8)
-whoosh(36.2, .35); whoosh(0.0, .3, .5)
+whoosh(36.8, .35); whoosh(0.0, .3, .5)
 mx = np.stack([L, R], 1); mx /= np.abs(mx).max() * 1.12
 with wave.open(sys.argv[1], 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mx * 32767).astype('<i2').tobytes())
